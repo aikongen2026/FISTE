@@ -180,3 +180,14 @@
 .national-marker-outlet{background:#22c9d6}.national-marker-barrier-human{background:#e85b58}.national-marker-barrier-natural{background:#f59f42}.national-marker-barrier-other{background:#e5c84b;color:#172019}.national-marker-observation{background:#a778e8}.national-marker-fish-presence{background:#9be600;color:#06120d;border-color:#071b16;border-radius:9px;width:26px;font-size:12px}
 .national-context{border-color:rgba(34,201,214,.35)}
 .national-context p{margin:.45rem 0;color:#c8ddd6}
+
+.source-details a, .water-reference a { color: var(--accent); }
+
+#aerialViewer{width:min(75rem,96vw);max-width:96vw;padding:.8rem;border:1px solid var(--line);border-radius:.8rem;background:var(--panel);color:var(--text)}
+#aerialViewer::backdrop{background:#03100dcc}
+.aerial-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.55rem}
+.aerial-toolbar h2{margin:0;font-size:1.05rem}
+#aerialFrame{display:block;width:100%;height:min(70dvh,48rem);border:0;border-radius:.4rem;background:#0e2921}
+#aerialExternal{display:inline-block;margin-top:.6rem;color:var(--accent)}
+.photo-hint{margin:.45rem 0;color:var(--muted);line-height:1.4}
+.photo-hint button{margin-top:.45rem}

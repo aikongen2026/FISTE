@@ -746,22 +746,44 @@ function renderMarine(marine,moon) {
   ].map(([label,value])=>`<div class="weather-item"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
   $('marineCaveat').innerHTML=`<b>Kilde:</b> ${escapeHtml(marine.source||'Open-Meteo Marine')} · ${formatSourceTime(marine.observedAt)}<br>${escapeHtml(marine.caveat||'Marine data er modellverdier og skal ikke brukes til navigasjon.')} Månefase har bare svak vekt i fiskescore.`;
 }
+function waterReadingIsStale(reading) {
+  return reading?.stale||Number.isFinite(reading?.validUntil)&&Date.now()>reading.validUntil;
+}
+function waterReadingLabel(reading,unit,digits) {
+  if(!Number.isFinite(reading?.value)) return '–';
+  const value=reading.value.toLocaleString('nb-NO',{maximumFractionDigits:digits});
+  if(!reading.time) return `${value} ${unit}`;
+  const time=new Date(reading.time);
+  if(Number.isNaN(time.getTime())) return `${value} ${unit}`;
+  const date=time.toLocaleString('nb-NO',{timeZone:'Europe/Oslo',dateStyle:'short',timeStyle:'short'});
+  return `${value} ${unit} · ${waterReadingIsStale(reading)?'sist målt':'målt'} ${date}`;
+}
+function hydrologySourceHtml(data) {
+  const source=escapeHtml(data.source||'NVE HydAPI');
+  return /^https:\/\//.test(data.sourceUrl||'')
+    ? `<a href="${escapeHtml(data.sourceUrl)}" target="_blank" rel="noopener noreferrer">${source}</a>`
+    : source;
+}
 function renderHydrology(data) {
   latestHydrology=data||null;
   const card=$('hydrologyCard');
   const freshwater=freshwaterFishTypes.has($('fishType').value);
-  card.hidden=!freshwater;
+  card.hidden=!freshwater&&!data?.available;
   if(card.hidden) return;
-  if(!data?.available){$('hydrologyGrid').innerHTML=`<p class="muted span-all">${escapeHtml(data?.reason||'NVE-data er ikke tilgjengelig akkurat nå.')}</p>`;$('hydrologyCaveat').textContent=data?.setup||'';return;}
-  const row=(item,suffix)=>item&&Number.isFinite(item.value)?`${item.value} ${suffix}`:'–';
+  if(!data?.available){
+    $('hydrologyGrid').innerHTML=`<p class="muted span-all">${escapeHtml(data?.reason||'Måledata er ikke tilgjengelige for dette området.')}</p>`;
+    $('hydrologyCaveat').innerHTML=data?.sourceUrl?hydrologySourceHtml(data):escapeHtml(data?.setup||'');
+    return;
+  }
   $('hydrologyGrid').innerHTML=[
     ['Målestasjon',data.stationName||data.stationId||'–'],
     ['Avstand',Number.isFinite(data.distanceM)?formatDistance(data.distanceM):'–'],
-    ['Vannstand',row(data.stage,'m')],
-    ['Vannføring',row(data.discharge,'m³/s')],
-    ['Vanntemperatur',row(data.waterTemp,'°C')]
+    ['Vanntemperatur',waterReadingLabel(data.waterTemp,'°C',1)],
+    ...(data.turbidity?[['Turbiditet (partikler i vannet)',waterReadingLabel(data.turbidity,'NTU',1)]]:[]),
+    ...(data.stage?[['Vannstand',waterReadingLabel(data.stage,'m',2)]]:[]),
+    ...(data.discharge?[['Vannføring',waterReadingLabel(data.discharge,'m³/s',1)]]:[])
   ].map(([label,value])=>`<div class="weather-item"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
-  $('hydrologyCaveat').innerHTML=`<b>Kilde:</b> NVE HydAPI. ${escapeHtml(data.caveat||'Bruk målestasjonen som referanse og kontroller lokalt vassdrag.')}`;
+  $('hydrologyCaveat').innerHTML=`<b>Kilde:</b> ${hydrologySourceHtml(data)}. ${escapeHtml(data.caveat||'Bruk målestasjonen som referanse og kontroller lokalt vassdrag.')}`;
 }
 
 function nationalSeaTroutRelevant(){
@@ -1021,13 +1043,6 @@ async function loadBoatRamps() {
     if(!(data.ramps||[]).length){$('boatRampToggle').title='Ingen OSM-registrerte båtramper i dette utsnittet.';}else $('boatRampToggle').title='';
   }catch(error){clearWarning('ramps');if(showBoatRamps)$('boatRampToggle').title='Båtramper kunne ikke hentes akkurat nå.';}
 }
-async function loadHydrologyAtCenter() {
-  if(!freshwaterFishTypes.has($('fishType').value)) return;
-  const c=map.getCenter();
-  try{const response=await fetch(`/api/hydrology?lat=${c.lat.toFixed(5)}&lon=${c.lng.toFixed(5)}`,{cache:'no-store'});const data=await response.json();renderHydrology(response.ok?data:{available:false,reason:data.error||'NVE-data kunne ikke lastes.'});}
-  catch{renderHydrology({available:false,reason:'NVE-data kunne ikke lastes mens du er offline.'});}
-}
-
 function escapeHtml(value) {
   return String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
 }
@@ -1259,6 +1274,18 @@ async function loadFreshwaterDepthOverlay({force=false}={}){
   }
 }
 
+function openAerialMap(position=map.getCenter(),zoom=map.getZoom()-1) {
+  const lon=position.lon??position.lng;
+  if(!Number.isFinite(position.lat)||!Number.isFinite(lon)) return;
+  const url=new URL('https://www.gulesider.no/kart');
+  url.searchParams.set('l','aerial');
+  url.searchParams.set('c',`${position.lat.toFixed(6)},${lon.toFixed(6)}`);
+  url.searchParams.set('z',String(Math.min(19,Math.max(3,zoom))));
+  $('aerialExternal').href=url.href;
+  url.searchParams.set('embed','true');
+  $('aerialFrame').src=url.href;
+  $('aerialViewer').showModal();
+}
 function applyMapStyle() {
   const freshwater=freshwaterFishTypes.has($('fishType').value);
   const allowed=new Set(['fishing','topo','3d','satellite','chart']);
@@ -1470,6 +1497,7 @@ function readCachedAnalysis() { try{const cached=JSON.parse(localStorage.getItem
 function applyAnalysisData(data,{cached=false,offline=false,errorMessage=''}={}) {
   latestWeather=data.weather||null;latestMarine=data.marine||null;latestMoon=data.moon||null;
   renderWeather(latestWeather);renderMarine(latestMarine,latestMoon);renderSources(latestWeather,data.stats||{});renderBestTimes(data.bestTimes||{});renderZones(data.zones||[]);renderConditionVectors();
+  renderHydrology(data.waterReference);
   $('mask').textContent=data.stats?.waterMaskAvailable===false?'Vannkontrollen er midlertidig redusert.':`Aktiv · ${data.stats?.tested??0} kandidater kontrollert · ${data.stats?.rejected??0} forkastet`;
   const warnings=[...(data.warnings||[])].filter(Boolean).filter(item=>!/NVE har ikke registrert oppmålt dybdekart|NVE-dybde:/i.test(String(item)));
   setWarning('analysis',warnings.join(' '));
@@ -1538,18 +1566,28 @@ async function loadDepthProfileForZone(zone,slot){
 function compactReasonText(value=''){
   const parts=String(value||'').split(/(?<=[.!?])\s+/).filter(Boolean);return parts.slice(0,2).join(' ').trim()||String(value||'');
 }
+function biteGuideWaterReferenceHtml(reference) {
+  if(!reference?.available) return '';
+  const distance=Number.isFinite(reference.distanceM)?` · ${formatDistance(reference.distanceM)} unna`:'';
+  const temperature=reference.waterTemp?waterReadingLabel(reference.waterTemp,'°C',1):'';
+  const turbidity=reference.turbidity?waterReadingLabel(reference.turbidity,'NTU',1):'';
+  const use=reference.usedInBiteGuide&&!waterReadingIsStale(reference.waterTemp)
+    ? 'Temperaturen er brukt i slukrådet.' : 'Vises som referanse.';
+  return `<p class="detail-caveat water-reference"><b>${escapeHtml(reference.stationName)}${escapeHtml(distance)}</b><br>${temperature?escapeHtml(`Vanntemperatur ${temperature}`)+'<br>':''}${turbidity?escapeHtml(`Turbiditet ${turbidity}`)+'<br>':''}${escapeHtml(use)} ${escapeHtml(reference.caveat)} · ${hydrologySourceHtml(reference)}</p>`;
+}
 function biteGuideHtml(zone={}){
   const guide=zone.biteGuide||{},rec=guide.recommended||{},timeline=Array.isArray(guide.timeline)?guide.timeline.slice(0,10):[];
   const best=guide.bestTime?formatClock(guide.bestTime):'–',score=Math.round(Number(guide.score)||zone.score||0);
   const bars=timeline.length?`<div class="bite-time-strip">${timeline.map(item=>`<article title="${escapeHtml(item.label||'')}"><time>${formatClock(item.time)}</time><i><em style="height:${Math.max(10,Math.min(100,Number(item.score)||0))}%"></em></i><b>${Math.round(Number(item.score)||0)}</b></article>`).join('')}</div>`:'<p class="muted">Ingen timeprognose tilgjengelig akkurat nå.</p>';
   const sourceLabels=(rec.sources||[]).map(src=>src.label).filter(Boolean).slice(0,2).join(' · ');
-  const waterTempLabel=Number.isFinite(rec.waterTemp)
-    ? `${rec.waterTemp.toFixed(1).replace('.',',')} °C vann`
+  const referenceExpired=zone.waterReference?.usedInBiteGuide&&waterReadingIsStale(zone.waterReference.waterTemp);
+  const waterTempLabel=Number.isFinite(rec.waterTemp)&&!referenceExpired
+    ? `${rec.waterTemp.toFixed(1).replace('.',',')} °C ${zone.fishType&&!freshwaterFishTypes.has(zone.fishType)?'modellert sjøtemperatur':'vann'}`
     : 'Vanntemperatur ukjent';
   const context=[rec.clarity?.label,waterTempLabel].filter(Boolean).join(' · ');
   const refs=Array.isArray(guide.references)?guide.references:[];
   const referenceHtml=refs.length?`<div class="bite-reference-wrap"><div class="bite-reference-head"><b>REFERANSEAGN · IKKE FRA DIN SLUKBOKS</b><span>Viser agntyper/modeller som passer profilen nå</span></div><div class="bite-reference-grid">${refs.map((ref,index)=>`<article class="bite-reference-card"><div class="bite-ref-mode">${escapeHtml(ref.mode||`Alternativ ${index+1}`)}</div>${ref.image?`<img class="zoomable-lure" src="${escapeHtml(ref.image)}" alt="Referanseagn: ${escapeHtml(ref.title||ref.type||'sluk')}" loading="lazy" tabindex="0">`:''}<div><b>${escapeHtml(ref.title||ref.type||'Referanseagn')}</b><small>${escapeHtml([ref.color,ref.size].filter(Boolean).join(' · '))}</small><p>${escapeHtml(ref.why||'')}</p>${ref.sourceLabel?`<em>${escapeHtml(ref.sourceLabel)}</em>`:''}</div></article>`).join('')}</div></div>`:'';
-  return `<details class="zone-detail bite-guide-detail"><summary><span>🎯 BiteGuide</span><small>${score}/100 · best ${best}</small></summary><div class="bite-score-card"><strong>${score}</strong><div><b>${escapeHtml(guide.label||'Huggforhold')}</b><small>Best neste timer: ${best}${Number.isFinite(Number(rec.confidence))?` · datatillit ${Math.round(Number(rec.confidence))}%`:''}</small></div></div>${bars}<div class="bite-rec bite-rec-profile"><section><span>ANBEFALT PROFIL · UAVHENGIG AV DIN SLUKBOKS</span><b>${escapeHtml(rec.type||'Sluk/wobbler')}</b><p><strong>Farge:</strong> ${escapeHtml(rec.color||'–')}<br><strong>Størrelse:</strong> ${escapeHtml(rec.size||'–')}${rec.targetDepth?`<br><strong>Måldybde:</strong> ${escapeHtml(rec.targetDepth)}`:''}${Number.isFinite(Number(rec.activity))?`<br><strong>Aktivitetsnivå:</strong> ${Math.round(Number(rec.activity))}/100`:''}${rec.habitatClass?`<br><strong>Mikrohabitat:</strong> ${escapeHtml(rec.habitatClass)}`:''}${context?`<br><strong>Forhold:</strong> ${escapeHtml(context)}`:''}</p><small>${escapeHtml(rec.method||'')}</small>${rec.whyNow?`<p class="bite-why">${escapeHtml(rec.whyNow)}</p>`:''}${sourceLabels?`<em>Grunnlag: ${escapeHtml(sourceLabels)}</em>`:''}</section></div>${referenceHtml}<p class="detail-caveat">${escapeHtml(guide.disclaimer||'Veiledende score – ingen garanti for fangst.')}</p></details>`;
+  return `<details class="zone-detail bite-guide-detail"><summary><span>🎯 BiteGuide</span><small>${score}/100 · best ${best}</small></summary><div class="bite-score-card"><strong>${score}</strong><div><b>${escapeHtml(guide.label||'Huggforhold')}</b><small>Best neste timer: ${best}${Number.isFinite(Number(rec.confidence))?` · datatillit ${Math.round(Number(rec.confidence))}%`:''}</small></div></div>${bars}<div class="bite-rec bite-rec-profile"><section><span>ANBEFALT PROFIL · UAVHENGIG AV DIN SLUKBOKS</span><b>${escapeHtml(rec.type||'Sluk/wobbler')}</b><p><strong>Farge:</strong> ${escapeHtml(rec.color||'–')}<br><strong>Størrelse:</strong> ${escapeHtml(rec.size||'–')}${rec.targetDepth?`<br><strong>Måldybde:</strong> ${escapeHtml(rec.targetDepth)}`:''}${Number.isFinite(Number(rec.activity))?`<br><strong>Aktivitetsnivå:</strong> ${Math.round(Number(rec.activity))}/100`:''}${rec.habitatClass?`<br><strong>Mikrohabitat:</strong> ${escapeHtml(rec.habitatClass)}`:''}${context?`<br><strong>Forhold:</strong> ${escapeHtml(context)}`:''}</p><small>${escapeHtml(rec.method||'')}</small>${rec.whyNow?`<p class="bite-why">${escapeHtml(rec.whyNow)}</p>`:''}${sourceLabels?`<em>Grunnlag: ${escapeHtml(sourceLabels)}</em>`:''}</section></div>${referenceHtml}${biteGuideWaterReferenceHtml(zone.waterReference)}<p class="detail-caveat">${escapeHtml(guide.disclaimer||'Veiledende score – ingen garanti for fangst.')}</p></details>`;
 }
 
 function lureComponentStripHtml(lure={}){
@@ -1578,8 +1616,11 @@ function renderSelectedZone(zone){
   const number=Math.max(1,latestZones.findIndex(x=>x.id===zone.id)+1);
   const distance=Number.isFinite(zone.distanceM)?formatDistance(zone.distanceM):'Ingen avstandsgrense';
   const summary=compactReasonText(zone.analysis?.summary||zone.reason||'');
-  holder.innerHTML=`<div class="selected-title-row"><div><span class="card-label">#${number} · ${escapeHtml(fishLabel)}</span><h2>${escapeHtml(zone.waterName||zone.name||'Anbefalt sone')}</h2></div><strong class="score-badge">${Math.round(zone.score||0)}/100</strong></div><div class="selected-chips"><span>${escapeHtml(zone.name||'')}</span><span>${escapeHtml(distance)}</span></div><p class="selected-reason">${escapeHtml(summary)}</p>${biteGuideHtml(zone)}${lureDetailsHtml(lure,presentation,fly)}${analysisDetailsHtml(zone)}<button class="secondary selected-map-button" type="button" id="selectedGo">Vis punkt på kartet</button>`;
+  const photo=zone.photoHint;
+  const photoHint=photo?`<div class="photo-hint"><b>${escapeHtml(photo.label)}</b><br>${escapeHtml(photo.detail)} Tolket fra flyfoto. Se Dybde og struktur for eventuell NVE-dybde.<br><button class="secondary" type="button" id="selectedAerial">Vis punkt på flyfoto</button></div>`:'';
+  holder.innerHTML=`<div class="selected-title-row"><div><span class="card-label">#${number} · ${escapeHtml(fishLabel)}</span><h2>${escapeHtml(zone.waterName||zone.name||'Anbefalt sone')}</h2></div><strong class="score-badge">${Math.round(zone.score||0)}/100</strong></div><div class="selected-chips"><span>${escapeHtml(zone.name||'')}</span><span>${escapeHtml(distance)}</span></div><p class="selected-reason">${escapeHtml(summary)}</p>${photoHint}${biteGuideHtml(zone)}${lureDetailsHtml(lure,presentation,fly)}${analysisDetailsHtml(zone)}<button class="secondary selected-map-button" type="button" id="selectedGo">Vis punkt på kartet</button>`;
   $('selectedGo')?.addEventListener('click',()=>focusMapOnZone(zone,15));
+  $('selectedAerial')?.addEventListener('click',()=>openAerialMap(zone.marker,16));
   const depthDetails=holder.querySelector('.depth-detail');
   depthDetails?.addEventListener('toggle',()=>{if(depthDetails.open)loadDepthProfileForZone(zone,depthDetails.querySelector('[data-depth-profile]'));});
 }
@@ -1633,7 +1674,6 @@ async function loadZones({ immediate=false }={}) {
       }
       if(lastError)throw lastError;
       applyAnalysisData(data);cacheAnalysis(data);clearTransientWarnings();
-      if(freshwater) loadHydrologyAtCenter(); else renderHydrology(null);
       setState('ready',`Oppdatert ${new Date().toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'})} · ${(data.zones || []).length} soner`);
     } catch (error) {
       if (error.name === 'AbortError') return;
@@ -1667,6 +1707,8 @@ $('fishGoal').addEventListener('change',()=>{saveUiState();loadZones({immediate:
 $('baseRadius').addEventListener('change',()=>{saveUiState();updateBaseRadiusCircle();if(basePoint&&Number($('baseRadius').value)>0)focusBaseRadius();loadZones({immediate:true});});
 $('setBase').addEventListener('click',()=>{if(basePoint)clearBasePoint();else setBasePoint(map.getCenter(),{label:'Valgt base'});});
 $('mapStyle').addEventListener('change',()=>{updateFilterSummary();updateMapLegend();applyMapStyle();saveUiState();});
+$('showAerial').addEventListener('click',()=>openAerialMap());
+$('aerialViewer').addEventListener('close',()=>$('aerialFrame').removeAttribute('src'));
 $('threeDTopView')?.addEventListener('click',()=>{if(threeDMap)threeDMap.easeTo({pitch:0,bearing:0,duration:450});else native3DCamera('top');});
 $('bathyTopView')?.addEventListener('click',()=>bathyCamera('top'));
 $('bathyPitchView')?.addEventListener('click',()=>bathyCamera('pitch'));
@@ -1692,7 +1734,7 @@ window.addEventListener('offline', () => {const cached=readCachedAnalysis();setS
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveActive) acquireLiveWakeLock();});
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=46.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=47.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
