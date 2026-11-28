@@ -601,3 +601,16 @@ test('REV49 pike and perch match actual conditions, including soft plastics',()=
   assert.ok(results.every(r=>r.candidates.every(x=>!['L110','L111','L117'].includes(x.id))));
  }
 });
+
+
+test('REV49 native aerial comparison preserves the fishing map and selects the official aerial embed',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),js=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(html,/option value="aerial">Flyfoto/);assert.match(html,/id="aerialCompareFrame"/);assert.match(html,/id="map"/);
+ const start=js.indexOf('function syncAerialCompare(');const render=js.slice(start,js.indexOf('\n}',start)+2);
+ const controls={mapStyle:{value:'aerial'},aerialCompareExternal:{},aerialCompareFrame:{}};
+ const sync=require('node:vm').runInNewContext(`let aerialCompareLastUrl='';(${render})`,{URL,$:id=>controls[id]});
+ sync({lat:59.303631,lon:10.995241},13.71);
+ const u=new URL(controls.aerialCompareFrame.src);assert.equal(u.origin,'https://www.gulesider.no');assert.equal(u.searchParams.get('l'),'aerial');assert.equal(u.searchParams.get('embed'),'true');assert.equal(u.searchParams.get('c'),'59.303631,10.995241');assert.equal(u.searchParams.get('z'),'13.71');
+ assert.equal(new URL(controls.aerialCompareExternal.href).searchParams.has('embed'),false);
+ controls.mapStyle.value='fishing';sync({lat:59,lon:11},15);assert.equal(controls.aerialCompareFrame.src,u.href);
+});
