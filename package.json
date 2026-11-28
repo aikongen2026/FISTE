@@ -1,8 +1,8 @@
 {
   "name": "sjoorret-live-kart-v11",
   "version": "21.0.0",
-  "appRevision": 49,
-  "description": "Fiste guiden REV49 – REV43 strategimotor + nasjonal portal for sjøørretbekker i hele Norge.",
+  "appRevision": 50,
+  "description": "Fiste guiden REV50 – REV43 strategimotor + nasjonal portal for sjøørretbekker i hele Norge.",
   "main": "server.js",
   "scripts": {
     "start": "node scripts/verify-layout.js && node server.js",
