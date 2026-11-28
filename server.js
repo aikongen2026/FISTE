@@ -116,12 +116,15 @@ function createBoundedCache({ maxEntries = 220, now = Date.now } = {}) {
 }
 
 const cache = createBoundedCache();
+// Coalesce overlapping calls for the same upstream data instead of fetching it twice.
+const pendingCache = new Map();
 async function cached(key, ttlMs, producer) {
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
-  const value = await producer();
-  cache.set(key, value, ttlMs);
-  return value;
+  if(pendingCache.has(key))return pendingCache.get(key);
+  const job=Promise.resolve().then(producer).then(value=>cache.set(key,value,ttlMs));
+  pendingCache.set(key,job);
+  try{return await job;}finally{if(pendingCache.get(key)===job)pendingCache.delete(key);}
 }
 
 function windExposure(windFromDirection, coastNormalDirection) {
@@ -726,7 +729,7 @@ function deriveStrategyProfile({fishType,goal='numbers',hour,cloud,wind,temp,wat
   }
   const visibility=clarity.id==='stained'?{natural:.35,contrast:.90,flash:.62,warm:.78,dark:.66}:dark?{natural:.52,contrast:.82,flash:.45,warm:.68,dark:.78}:bright?{natural:.90,contrast:.35,flash:.70,warm:.26,dark:.22}:{natural:.76,contrast:.58,flash:.62,warm:.42,dark:.42};
   const activityBase=(Number.isFinite(actualWaterTemp)?(fishType==='orret'?rangeSuitability(actualWaterTemp,6,15,1,22):fishType==='abbor'?rangeSuitability(actualWaterTemp,12,23,4,29):fishType==='gjedde'?rangeSuitability(actualWaterTemp,7,19,1,27):80):70);
-  const activity=clamp(Math.round((activityBase||70)*.55+(lowLight?92:cloud>=65?82:68)*.25+(wind>=1&&wind<=7?86:wind>10?52:72)*.20),20,100);
+  const activity=clamp(Math.round((activityBase??70)*.55+(lowLight?92:cloud>=65?82:68)*.25+(wind>=1&&wind<=7?86:wind>10?52:72)*.20),20,100);
   const targetDepthText=fishType==='orret'?(targetDepth>.62?'1–3 m, særlig langs kant/renne':targetDepth<.3?'0,2–1,2 m langs grunt land/odde':'0,5–2 m, søk trinnvis'):fishType==='gjedde'?(targetDepth>.55?'langs dypkant, men over bunnen':'0,5–2 m over vegetasjon/strandkant'):fishType==='abbor'?(targetDepth>.55?'0,5–1,5 m over bunn langs kant':'grunt til midtvann rundt struktur'):targetDepth>.6?'midtre/nedre vannlag langs kant':'øvre/midtre vannlag';
   let presentation=targetPause>.65?'Rolig til moderat fart med tydelige stopp og kontrollert synk.':targetVibration>.72?'Søk aktivt med tydelig vibrasjon; senk farten og legg inn korte stopp ved kontakt.':'Jevn moderat fart med korte fartsendringer og stopp.';
   const confidenceParts=[{ok:Number.isFinite(depthMeters),w:24},{ok:Boolean(structureLabel)&&!/ikke|ingen|ukjent/i.test(structureLabel),w:20},{ok:Number.isFinite(actualWaterTemp),w:13},{ok:clarity.confidence!=='lav',w:8},{ok:Number.isFinite(wind),w:12},{ok:Number.isFinite(cloud),w:8},{ok:Boolean(waterName),w:7},{ok:Number.isFinite(coastQuality),w:8}];
@@ -1106,8 +1109,13 @@ function formatReason({ breakdown = {}, weather = {}, coastQuality = 0.5, exposu
   return `${parts.join(', ')}.${strongest ? ` Sterkest bidrag: ${strongest}.` : ''}`;
 }
 
+function resolveDepthFocus({west,south,east,north},lat,lon){
+  const y=optionalNumber(lat),x=optionalNumber(lon);
+  if(y!==null&&x!==null&&y>=south&&y<=north&&x>=west&&x<=east)return {focusLat:y,focusLon:x};
+  return {focusLat:(south+north)/2,focusLon:(west+east)/2};
+}
 function validateZoneRequest(bboxText, zoomText) {
-  const bbox = String(bboxText || '').split(',').map(Number);
+  const bbox = String(bboxText || '').split(',').map(optionalNumber);
   const zoom = Number(zoomText);
   if (bbox.length !== 4 || bbox.some(v => !Number.isFinite(v))) throw new Error('Mangler gyldig bbox med vest,sør,øst,nord');
   const [west, south, east, north] = bbox;
@@ -1283,7 +1291,7 @@ async function fetchText(url, headers = {}, timeoutMs = 7000) {
 }
 async function fetchJson(url, headers, timeoutMs) { return JSON.parse(await fetchText(url, headers, timeoutMs)); }
 function parseDepthFeatureInfo(json) {
-  const value = Number(json?.features?.[0]?.properties?.Depth);
+  const value = optionalNumber(json?.features?.[0]?.properties?.Depth);
   if (!Number.isFinite(value) || value < 0 || value > 12000) return null;
   const meters = Number(value.toFixed(1));
   const category = meters <= 2.5 ? 'very-shallow' : meters <= 5 ? 'shallow' : meters <= 12 ? 'medium' : 'deep';
@@ -2098,8 +2106,8 @@ function inverseDistanceDepth(samples,lon,lat,centerLat,maxDepth){
 }
 async function nveFreshwaterBathymetryGrid({west,south,east,north,zoom=13,quality='standard',focusLat=null,focusLon=null}) {
   const plan=bathymetryGridPlan({west,south,east,north,zoom,quality});
-  const centerLon=Number.isFinite(focusLon)?focusLon:(west+east)/2,centerLat=Number.isFinite(focusLat)?focusLat:(south+north)/2;
-  const key=`bathy-grid-nve:${plan.quality}:${west.toFixed(4)},${south.toFixed(4)},${east.toFixed(4)},${north.toFixed(4)},${plan.width}x${plan.height}`;
+  const {focusLon:centerLon,focusLat:centerLat}=resolveDepthFocus({west,south,east,north},focusLat,focusLon);
+  const key=`bathy-grid-nve:${plan.quality}:${west.toFixed(4)},${south.toFixed(4)},${east.toFixed(4)},${north.toFixed(4)},${plan.width}x${plan.height}:focus=${centerLat.toFixed(5)},${centerLon.toFixed(5)}`;
   return cached(key,12*60*60*1000,async()=>{
     // Resolve the lake from NVE's complete lake database first, then verify that the SAME lake
     // has a Dybdekart record. This prevents accidentally borrowing depths from a nearby lake.
@@ -2148,8 +2156,8 @@ function freshwaterStructureFromGrid(grid,lat,lon){
   return {depth:center,structure};
 }
 async function freshwaterDepthOverlay({west,south,east,north,zoom=13,focusLat=null,focusLon=null}){
-  const centerLon=Number.isFinite(focusLon)?focusLon:(west+east)/2,centerLat=Number.isFinite(focusLat)?focusLat:(south+north)/2;
-  const key=`nve-overlay:${west.toFixed(3)},${south.toFixed(3)},${east.toFixed(3)},${north.toFixed(3)}@${Math.round(zoom)}`;
+  const {focusLon:centerLon,focusLat:centerLat}=resolveDepthFocus({west,south,east,north},focusLat,focusLon);
+  const key=`nve-overlay:${west.toFixed(3)},${south.toFixed(3)},${east.toFixed(3)},${north.toFixed(3)}@${Math.round(zoom)}:focus=${centerLat.toFixed(5)},${centerLon.toFixed(5)}`;
   return cached(key,2*60*60*1000,async()=>{
     const context=await resolveNveDepthContext({west,south,east,north,centerLon,centerLat});
     const base=context.lake,baseProps=nveFeatureProperties(base||{});
@@ -2428,7 +2436,7 @@ async function nationalSeaTroutFeatures(input){
 }
 
 function send(res, code, data, type='application/json; charset=utf-8', extraHeaders={}) {
-  res.writeHead(code, {'Content-Type':type,'Access-Control-Allow-Origin':'*','Cache-Control':type.startsWith('application/json')?'no-store':'public, max-age=3600', ...extraHeaders});
+  res.writeHead(code, {'Content-Type':type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Access-Control-Allow-Origin':'*','Cache-Control':type.startsWith('application/json')?'no-store':'public, max-age=3600', ...extraHeaders});
   const body=type.startsWith('application/json')&&!Buffer.isBuffer(data)&&typeof data!=='string'?JSON.stringify(data):data;
   res.end(body);
 }
@@ -2461,16 +2469,14 @@ async function handleApi(req,res,url) {
     }
     if(url.pathname==='/api/freshwater-depth-overlay') {
       let input;try{input=validateZoneRequest(url.searchParams.get('bbox'),url.searchParams.get('zoom')||'13');}catch(error){return send(res,400,{error:error.message});}
-      const focusLat=Number(url.searchParams.get('focusLat')),focusLon=Number(url.searchParams.get('focusLon'));
-      if(Number.isFinite(focusLat)&&Number.isFinite(focusLon))input={...input,focusLat,focusLon};
+      input={...input,...resolveDepthFocus(input,url.searchParams.get('focusLat'),url.searchParams.get('focusLon'))};
       try{return send(res,200,await freshwaterDepthOverlay(input),'application/json; charset=utf-8',{'Cache-Control':'public, max-age=7200'});}catch(error){return send(res,502,{error:error.message});}
     }
     if(url.pathname==='/api/bathymetry-grid') {
       let input;try{input=validateZoneRequest(url.searchParams.get('bbox'),url.searchParams.get('zoom')||'13');}catch(error){return send(res,400,{error:error.message});}
       const quality=url.searchParams.get('quality')==='mobile'?'mobile':'standard';
       const water=url.searchParams.get('water')==='freshwater'?'freshwater':'saltwater';
-      const focusLat=Number(url.searchParams.get('focusLat')),focusLon=Number(url.searchParams.get('focusLon'));
-      const focus=Number.isFinite(focusLat)&&Number.isFinite(focusLon)?{focusLat,focusLon}:{};
+      const focus=resolveDepthFocus(input,url.searchParams.get('focusLat'),url.searchParams.get('focusLon'));
       try{const data=water==='freshwater'?await nveFreshwaterBathymetryGrid({...input,quality,...focus}):await kartverketBathymetryGrid({...input,quality});return send(res,200,data,'application/json; charset=utf-8',{'Cache-Control':'public, max-age=21600'});}catch(error){return send(res,502,{error:error.message});}
     }
     if(url.pathname==='/api/bathymetry-raster') {
@@ -2532,8 +2538,8 @@ async function handleApi(req,res,url) {
 }
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.svg':'image/svg+xml; charset=utf-8','.jpg':'image/jpeg','.jpeg':'image/jpeg'};
 function createServer() {
-  return http.createServer((req,res)=>{ const url=new URL(req.url,`http://${req.headers.host||'localhost'}`); if(url.pathname.startsWith('/api/')) return handleApi(req,res,url); const relative=url.pathname==='/'?'index.html':url.pathname.replace(/^\/+/, ''); const full=path.resolve(PUBLIC_DIR,relative); if(!full.startsWith(PUBLIC_DIR+path.sep)&&full!==path.join(PUBLIC_DIR,'index.html')) return send(res,403,'Forbudt','text/plain; charset=utf-8'); fs.readFile(full,(error,data)=>{ if(error) return send(res,404,'Ikke funnet','text/plain; charset=utf-8'); const noStore = ['index.html','sw.js','manifest.webmanifest'].includes(relative) || /^(app|style|fishing-insights)\.(js|css)$/.test(relative); return send(res,200,data,mime[path.extname(full)]||'application/octet-stream',noStore?{'Cache-Control':'no-store, max-age=0'}:{}); }); });
+  return http.createServer((req,res)=>{ let url;try{url=new URL(req.url,'http://localhost');}catch{return send(res,400,{error:'Ugyldig forespørsel'});} if(!['GET','HEAD'].includes(req.method))return send(res,405,{error:'Metoden er ikke tillatt'},'application/json; charset=utf-8',{Allow:'GET, HEAD'}); if(url.pathname.startsWith('/api/')) return handleApi(req,res,url); const relative=url.pathname==='/'?'index.html':url.pathname.replace(/^\/+/, ''); const full=path.resolve(PUBLIC_DIR,relative); if(!full.startsWith(PUBLIC_DIR+path.sep)&&full!==path.join(PUBLIC_DIR,'index.html')) return send(res,403,'Forbudt','text/plain; charset=utf-8'); fs.readFile(full,(error,data)=>{ if(error) return send(res,404,'Ikke funnet','text/plain; charset=utf-8'); const noStore = ['index.html','sw.js','manifest.webmanifest'].includes(relative) || /^(app|style|fishing-insights)\.(js|css)$/.test(relative); return send(res,200,data,mime[path.extname(full)]||'application/octet-stream',noStore?{'Cache-Control':'no-store, max-age=0'}:{}); }); });
 }
 function startServer(port=PORT) { const server=createServer(); return server.listen(port,()=>{ let ip='localhost'; for(const list of Object.values(os.networkInterfaces())) for(const item of list||[]) if(item.family==='IPv4'&&!item.internal) ip=item.address; console.log(`Fiste guiden kjører på http://${ip}:${port}`); }); }
 if(require.main===module) startServer();
-module.exports={selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
+module.exports={resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
