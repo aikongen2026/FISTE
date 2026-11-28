@@ -651,6 +651,7 @@ function setBasePoint(latlng,{label='Base',focus=true}={}){
   updateBaseRadiusCircle();
   sync3DReferenceAndLive();
   if(focus) focusBaseRadius();
+  syncAerialCompare(latlng);
   loadZones({immediate:true});
 }
 function drawNavigation(zones=[]){
@@ -1286,15 +1287,39 @@ function openAerialMap(position=map.getCenter(),zoom=map.getZoom()-1) {
   $('aerialFrame').src=url.href;
   $('aerialViewer').showModal();
 }
+// Gule Sider offers a share/embed view, not a licensed Leaflet tile API.
+let aerialCompareLastUrl='';
+function syncAerialCompare(position=map.getCenter(),zoom=map.getZoom()-1){
+  if($('mapStyle').value!=='aerial')return;
+  const lon=position.lon??position.lng;
+  if(!Number.isFinite(position.lat)||!Number.isFinite(lon))return;
+  const url=new URL('https://www.gulesider.no/kart');
+  url.searchParams.set('l','aerial');
+  url.searchParams.set('c',`${position.lat.toFixed(6)},${lon.toFixed(6)}`);
+  url.searchParams.set('z',String(Math.min(19,Math.max(3,zoom))));
+  $('aerialCompareExternal').href=url.href;
+  url.searchParams.set('embed','true');
+  if(url.href!==aerialCompareLastUrl){$('aerialCompareFrame').src=url.href;aerialCompareLastUrl=url.href;}
+}
+function setAerialCompare(active){
+  const panel=$('aerialComparePanel'),column=panel.closest('.map-column');
+  panel.hidden=!active;column.classList.toggle('aerial-compare-active',active);
+  $('showAerial').setAttribute('aria-pressed',String(active));
+  $('showAerial').textContent=active?'Lukk flyfoto':'Flyfoto – Gule Sider';
+  if(active)syncAerialCompare();
+  else{aerialCompareLastUrl='';$('aerialCompareFrame').removeAttribute('src');}
+  requestAnimationFrame(()=>map.invalidateSize({pan:false}));
+}
 function applyMapStyle() {
   const freshwater=freshwaterFishTypes.has($('fishType').value);
-  const allowed=new Set(['fishing','topo','3d','satellite','chart']);
+  const allowed=new Set(['fishing','topo','3d','satellite','aerial','chart']);
   let style=$('mapStyle').value;
   if(!allowed.has(style))style=freshwater?'fishing':'topo';
   if(freshwater&&style==='chart')style='fishing';
   $('mapStyle').value=style;
   for(const layer of [standardLayer,topoLayer,satelliteLayer,seaChartLayer,detailedDepthLayer]) if(map.hasLayer(layer)) map.removeLayer(layer);
   if(map.hasLayer(freshwaterDepthLayer))map.removeLayer(freshwaterDepthLayer);
+  setAerialCompare(style==='aerial');
   if(style==='3d'){
     topoLayer.addTo(map); // 2D fallback under the built-in 3D renderer
     enable3DMap();saveUiState();return;
@@ -1305,7 +1330,7 @@ function applyMapStyle() {
     if(freshwater){freshwaterDepthLayer.addTo(map);loadFreshwaterDepthOverlay({force:true});}
     else detailedDepthLayer.addTo(map);
   } else if(style==='chart'&&!freshwater) seaChartLayer.addTo(map);
-  else if(style==='satellite') satelliteLayer.addTo(map);
+  else if(style==='satellite'||style==='aerial') satelliteLayer.addTo(map);
   else topoLayer.addTo(map);
   if(!(freshwater&&style==='fishing'))clearFreshwaterDepthOverlay();
   saveUiState();
@@ -1624,12 +1649,13 @@ function renderSelectedZone(zone){
   const depthDetails=holder.querySelector('.depth-detail');
   depthDetails?.addEventListener('toggle',()=>{if(depthDetails.open)loadDepthProfileForZone(zone,depthDetails.querySelector('[data-depth-profile]'));});
 }
-function selectZone(zoneId,{scroll=false}={}) {
+function selectZone(zoneId,{scroll=false,syncPhoto=true}={}) {
   selectedZoneId=zoneId;
   document.querySelectorAll('.zone-row').forEach(row=>row.classList.toggle('selected',row.dataset.zone===zoneId));
   zoneLayer.eachLayer(layer=>{if(!layer._zoneId||typeof layer.setStyle!=='function')return;layer.setStyle({weight:layer._zoneId===zoneId?4:2,fillOpacity:(layer._zoneId===zoneId ? .48 : .24)});});
   const selected=latestZones.find(zone=>zone.id===zoneId);
   renderSelectedZone(selected||null);
+  if(syncPhoto&&selected?.marker)syncAerialCompare(selected.marker,Math.max(15,map.getZoom()-1));
   if(selected&&!$('catchPlace').value) $('catchPlace').value=selected?.waterName||selected?.name||'';
   if(selected&&!$('catchLure').value) $('catchLure').value=lureText(selected);
   if(selected?.fishType&&$('fishType').value==='all') $('catchFish').value=selected.fishType;
@@ -1642,7 +1668,7 @@ function renderZones(zones) {
   const allMode=$('fishType').value==='all';
   $('zones').innerHTML=zones.map((zone,index)=>{const fish=zone.fishType||$('fishType').value,fishBadge=allMode?`<span class="species-badge species-badge-${fish}">${escapeHtml(zone.fishLabel||fishLabels[fish]||fish)}</span>`:'';return `<button type="button" class="zone-row lean-zone-row" data-zone="${zone.id}"><span class="zone-rank">${index+1}</span><span class="lean-zone-copy"><b>${escapeHtml(zone.waterName||`Sone ${index+1}`)}</b><small>${escapeHtml(zone.name||'')}</small>${fishBadge}</span><span class="lean-zone-lure">${zone.lure?.image?`<img src="${escapeHtml(zone.lure.image)}" alt="" loading="lazy">`:''}<small>${escapeHtml(zone.lure?.name||zone.lure?.type||'')}</small></span><strong>${Math.round(zone.score||0)}</strong></button>`;}).join('');
   zones.forEach((zone,index)=>{const fish=zone.fishType||$('fishType').value,mapColor=allMode?(speciesColors[fish]||scoreColor(zone.score)):scoreColor(zone.score);const marker=L.circleMarker([zone.marker.lat,zone.marker.lon],{radius:7,color:'#10251f',weight:2,fillColor:mapColor,fillOpacity:1,opacity:1}).bindTooltip(String(index+1),{permanent:true,direction:'center',className:`zone-number ${allMode?`zone-number-${fish}`:''}`});const layer=Array.isArray(zone.polygon)&&zone.polygon.length>=3?L.polygon(zone.polygon,{color:mapColor,weight:2,fillColor:mapColor,fillOpacity:.24,opacity:.96}):L.circleMarker([zone.marker.lat,zone.marker.lon],{radius:15,color:mapColor,weight:2,fillColor:mapColor,fillOpacity:.10,opacity:.96});layer._zoneId=zone.id;marker._zoneId=zone.id;layer.on('click',e=>{if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);selectZone(zone.id,{scroll:false});});marker.on('click',e=>{if(e.originalEvent)L.DomEvent.stopPropagation(e.originalEvent);selectZone(zone.id,{scroll:false});});layer.addTo(zoneLayer);marker.addTo(zoneLayer);document.querySelector(`[data-zone="${zone.id}"]`)?.addEventListener('click',()=>{selectZone(zone.id,{scroll:false});focusMapOnZone(zone,15);});});
-  if(!zones.some(z=>z.id===selectedZoneId))selectedZoneId=zones[0].id;selectZone(selectedZoneId);sync3DZones();sync3DReferenceAndLive();
+  if(!zones.some(z=>z.id===selectedZoneId))selectedZoneId=zones[0].id;selectZone(selectedZoneId,{syncPhoto:false});sync3DZones();sync3DReferenceAndLive();
 }
 async function loadZones({ immediate=false }={}) {
   if(!Object.hasOwn(fishLabels,$('fishType').value)) {
@@ -1698,16 +1724,18 @@ function configureMobilePanels(){
 // ResizeObserver/invalidateSize can emit moveend without user interaction.
 // Listening to dragend instead prevents a render → resize → reload feedback loop.
 map.on('click',event=>{setBasePoint(event.latlng,{label:'Kartklikk',focus:false});setState('ready','Kartklikk satt som referansepunkt. Oppdaterer 10 beste soner …');if(freshwaterFishTypes.has($('fishType').value)&&$('mapStyle').value==='fishing')loadFreshwaterDepthOverlay({force:true});});
-map.on('dragend zoomend', () => {if(threeDSyncing)return;saveUiState();renderConditionVectors();if(showBoatRamps)loadBoatRamps();if(showNationalSeaTrout)loadNationalSeaTrout();if(freshwaterFishTypes.has($('fishType').value)&&$('mapStyle').value==='fishing')loadFreshwaterDepthOverlay();loadZones();scheduleBathyRefresh(750);scheduleNative3DRefresh(750);});
+map.on('dragend zoomend', () => {if(threeDSyncing)return;syncAerialCompare();saveUiState();renderConditionVectors();if(showBoatRamps)loadBoatRamps();if(showNationalSeaTrout)loadNationalSeaTrout();if(freshwaterFishTypes.has($('fishType').value)&&$('mapStyle').value==='fishing')loadFreshwaterDepthOverlay();loadZones();scheduleBathyRefresh(750);scheduleNative3DRefresh(750);});
 $('locate').addEventListener('click', () => { setState('locating','Finner posisjonen din …'); map.locate({ setView:true, maxZoom:14, enableHighAccuracy:true }); });
 $('live').addEventListener('click',startLiveMode);
 $('retry').addEventListener('click', () => loadZones({immediate:true}));
-$('fishType').addEventListener('change', () => { if($('fishType').value!=='all') $('catchFish').value=$('fishType').value; $('mapStyle').value='fishing'; updateFilterSummary(); renderFishingInsights(); updateWaterModeUI(); loadNationalSeaTrout({force:true}); saveUiState(); loadZones({immediate:true}); });
+$('fishType').addEventListener('change', () => { if($('fishType').value!=='all') $('catchFish').value=$('fishType').value; if(!['aerial','satellite'].includes($('mapStyle').value)) $('mapStyle').value='fishing'; updateFilterSummary(); renderFishingInsights(); updateWaterModeUI(); loadNationalSeaTrout({force:true}); saveUiState(); loadZones({immediate:true}); });
 $('fishGoal').addEventListener('change',()=>{saveUiState();loadZones({immediate:true});});
 $('baseRadius').addEventListener('change',()=>{saveUiState();updateBaseRadiusCircle();if(basePoint&&Number($('baseRadius').value)>0)focusBaseRadius();loadZones({immediate:true});});
 $('setBase').addEventListener('click',()=>{if(basePoint)clearBasePoint();else setBasePoint(map.getCenter(),{label:'Valgt base'});});
 $('mapStyle').addEventListener('change',()=>{updateFilterSummary();updateMapLegend();applyMapStyle();saveUiState();});
-$('showAerial').addEventListener('click',()=>openAerialMap());
+$('showAerial').addEventListener('click',()=>{$('mapStyle').value=$('mapStyle').value==='aerial'?'fishing':'aerial';updateFilterSummary();updateMapLegend();applyMapStyle();});
+$('aerialCompareCenter').addEventListener('click',()=>syncAerialCompare());
+$('aerialCompareExpand').addEventListener('click',()=>{const url=new URL($('aerialCompareExternal').href);const [lat,lng]=(url.searchParams.get('c')||'').split(',').map(Number);if(Number.isFinite(lat)&&Number.isFinite(lng))openAerialMap({lat,lng},Number(url.searchParams.get('z')));else openAerialMap();});
 $('aerialViewer').addEventListener('close',()=>$('aerialFrame').removeAttribute('src'));
 $('threeDTopView')?.addEventListener('click',()=>{if(threeDMap)threeDMap.easeTo({pitch:0,bearing:0,duration:450});else native3DCamera('top');});
 $('bathyTopView')?.addEventListener('click',()=>bathyCamera('top'));
@@ -1743,7 +1771,7 @@ if(['0','250','500','1000','2000'].includes(String(savedUiState.baseRadius))) $(
 const legacyBathyMapStyle=savedUiState.mapStyle==='bathy3d';
 if(savedUiState.mapStyle==='marine-depth') $('mapStyle').value='fishing';
 else if(legacyBathyMapStyle) $('mapStyle').value='3d';
-else if(['topo','satellite','fishing','chart','3d'].includes(savedUiState.mapStyle)) $('mapStyle').value=savedUiState.mapStyle;
+else if(['topo','satellite','aerial','fishing','chart','3d'].includes(savedUiState.mapStyle)) $('mapStyle').value=savedUiState.mapStyle;
 else if(['standard','toporaster','terrain','hybrid'].includes(savedUiState.mapStyle)) $('mapStyle').value='fishing';
 if(freshwaterFishTypes.has($('fishType').value)&&$('mapStyle').value==='chart')$('mapStyle').value='fishing';
 $('nationalSeaTroutToggle')?.setAttribute('aria-pressed',String(showNationalSeaTrout));
