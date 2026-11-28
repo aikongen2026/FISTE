@@ -41,6 +41,7 @@ mapContainerObserver.observe(document.querySelector('.map-wrap'));
 window.addEventListener('load', () => setTimeout(() => map.invalidateSize({ pan: false }), 0));
 let timer;
 let controller;
+let analysisRequestId=0;
 let locationMarker;
 let baseMarker;
 let baseRadiusCircle;
@@ -425,7 +426,11 @@ async function fetchBathymetryGrid(){
   const mobile=window.matchMedia?.('(max-width: 850px)').matches||navigator.maxTouchPoints>0;
   const quality=mobile?'mobile':'standard';
   const water=freshwaterFishTypes.has($('fishType')?.value)?'freshwater':'saltwater';
-  const url=`/api/bathymetry-grid?bbox=${encodeURIComponent([requested.west,requested.south,requested.east,requested.north].join(','))}&zoom=${zoom}&quality=${quality}&water=${water}`;
+  const selected=latestZones.find(z=>z.id===selectedZoneId)?.marker;
+  const base=currentAnalysisBase(),focus=selected||base||{lat:requested.centerLat,lon:requested.centerLon};
+  const inView=focus.lat>=requested.south&&focus.lat<=requested.north&&focus.lon>=requested.west&&focus.lon<=requested.east;
+  const focusQuery=water==='freshwater'&&inView?`&focusLat=${focus.lat.toFixed(6)}&focusLon=${focus.lon.toFixed(6)}`:'';
+  const url=`/api/bathymetry-grid?bbox=${encodeURIComponent([requested.west,requested.south,requested.east,requested.north].join(','))}&zoom=${zoom}&quality=${quality}&water=${water}${focusQuery}`;
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),26000);
   let response;
   try{response=await fetch(url,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});}catch(error){if(error?.name==='AbortError')throw new Error('Dybdekilden brukte for lang tid. Zoom nærmere og trykk Oppdater.');throw error;}finally{clearTimeout(timer);}
@@ -1169,13 +1174,18 @@ function renderSources(weather,stats={}) {
   const modelTime=formatSourceTime(weather?.observedAt);
   const analysisTime=formatSourceTime(stats.generatedAt);
   const freshwater=stats.waterType === 'freshwater';
-  $('analysisSources').innerHTML=`<b>Værmodell:</b> ${weather?.source || 'MET Norway'} · ${modelTime}<br><b>Analyse:</b> ${analysisTime} · ${freshwater ? `${escapeHtml(stats.freshwaterLookup||'NVE/OSM vanngeometri')} · NVE dybdekart brukes automatisk der oppmålt data finnes` : `OSM-kystgeometri · EMODnet-dybde/struktur · Open-Meteo Marine · habitatdekning ${Number.isFinite(stats.habitatCoveragePercent)?stats.habitatCoveragePercent+' %':'–'}`}`;
+  $('analysisSources').innerHTML=`<b>Værmodell:</b> ${escapeHtml(weather?.source || 'MET Norway')} · ${modelTime}<br><b>Analyse:</b> ${analysisTime} · ${freshwater ? `${escapeHtml(stats.freshwaterLookup||'NVE/OSM vanngeometri')} · NVE dybdekart brukes automatisk der oppmålt data finnes` : `OSM-kystgeometri · EMODnet-dybde/struktur · Open-Meteo Marine · habitatdekning ${Number.isFinite(stats.habitatCoveragePercent)?stats.habitatCoveragePercent+' %':'–'}`}`;
 }
 
+function freshwaterDepthFocus(){
+  const b=map.getBounds(),c=map.getCenter(),base=currentAnalysisBase();
+  const focus=base&&base.lat>=b.getSouth()&&base.lat<=b.getNorth()&&base.lon>=b.getWest()&&base.lon<=b.getEast()?base:{lat:c.lat,lon:c.lng};
+  return focus;
+}
 function freshwaterDepthBoundsKey(){
-  const b=map.getBounds(),z=Math.max(7,Math.min(18,Math.round(map.getZoom())));
+  const b=map.getBounds(),z=Math.max(7,Math.min(18,Math.round(map.getZoom()))),f=freshwaterDepthFocus();
   const vals=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(v=>Number(v).toFixed(4));
-  return `${vals.join(',')}@${z}`;
+  return `${vals.join(',')}@${z}:${f.lat.toFixed(5)},${f.lon.toFixed(5)}`;
 }
 function clearFreshwaterDepthOverlay(){
   freshwaterDepthController?.abort();freshwaterDepthGridController?.abort();freshwaterDepthController=null;freshwaterDepthGridController=null;freshwaterDepthKey='';freshwaterDepthInfo=null;freshwaterDepthGrid=null;freshwaterDepthLayer.clearLayers();
@@ -1248,10 +1258,11 @@ async function loadFreshwaterDepthOverlay({force=false}={}){
   freshwaterDepthKey=key;freshwaterDepthController?.abort();freshwaterDepthGridController?.abort();freshwaterDepthController=new AbortController();freshwaterDepthGridController=new AbortController();
   const notice=document.querySelector('.map-notice');if(notice)notice.textContent='Henter NVE-dybdekart …';
   const b=map.getBounds(),bbox=[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].join(','),zoom=Math.max(7,Math.min(18,Math.round(map.getZoom())));
-  const focus=currentAnalysisBase()||map.getCenter(),focusQuery=focus&&Number.isFinite(focus.lat)&&Number.isFinite(focus.lon)?`&focusLat=${focus.lat.toFixed(6)}&focusLon=${focus.lon.toFixed(6)}`:'';
+  const focus=freshwaterDepthFocus(),focusQuery=focus&&Number.isFinite(focus.lat)&&Number.isFinite(focus.lon)?`&focusLat=${focus.lat.toFixed(6)}&focusLon=${focus.lon.toFixed(6)}`:'';
   try{
     const response=await fetch(`/api/freshwater-depth-overlay?bbox=${encodeURIComponent(bbox)}&zoom=${zoom}${focusQuery}`,{headers:{Accept:'application/json'},signal:freshwaterDepthController.signal,cache:'no-store'});
     const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||'NVE dybdedata kunne ikke hentes');
+    if(freshwaterDepthKey!==key||$('mapStyle').value!=='fishing')return null;
     freshwaterDepthLayer.clearLayers();freshwaterDepthInfo=data;freshwaterDepthGrid=null;clearWarning('nve-map');
     if(data.available){
       if(Array.isArray(data?.lake?.features))L.geoJSON({type:'FeatureCollection',features:data.lake.features},{style:{color:'#b8f4fb',weight:1.8,opacity:.88,fill:false,interactive:false}}).addTo(freshwaterDepthLayer);
@@ -1268,7 +1279,7 @@ async function loadFreshwaterDepthOverlay({force=false}={}){
     }
     updateMapLegend();return data;
   }catch(error){
-    if(error?.name==='AbortError')return null;freshwaterDepthLayer.clearLayers();freshwaterDepthInfo=null;freshwaterDepthGrid=null;
+    if(error?.name==='AbortError'||freshwaterDepthKey!==key)return null;freshwaterDepthLayer.clearLayers();freshwaterDepthInfo=null;freshwaterDepthGrid=null;
     if(notice)notice.textContent='NVE-dybder kunne ikke hentes akkurat nå. Detaljert topo vises videre.';
     setWarning('nve-map','NVE-dybdekartet svarte ikke akkurat nå. Topokartet og fiskeanalysen fungerer fortsatt.');
     return null;
@@ -1516,9 +1527,20 @@ function exportCatchGpx() {
   $('catchStatus').textContent=`Eksporterte ${entries.length} posisjoner som GPX.`;
 }
 function exportCatchJson() { const entries=readCatchEntries();downloadTextFile(`fiste-guiden-backup-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({version:1,exportedAt:new Date().toISOString(),entries},null,2),'application/json');$('catchStatus').textContent=`Backup med ${entries.length} loggposter er eksportert.`; }
-function cacheAnalysis(data) { try{const c=map.getCenter();localStorage.setItem(analysisCacheKey,JSON.stringify({savedAt:new Date().toISOString(),fish:$('fishType').value,center:{lat:c.lat,lon:c.lng},data}));}catch{} }
-function distanceKm(a,b){if(!a||!b)return Infinity;const R=6371,toRad=Math.PI/180,dLat=(b.lat-a.lat)*toRad,dLon=(b.lon-a.lon)*toRad,h=Math.sin(dLat/2)**2+Math.cos(a.lat*toRad)*Math.cos(b.lat*toRad)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
-function readCachedAnalysis() { try{const cached=JSON.parse(localStorage.getItem(analysisCacheKey)||'null');if(!cached?.data||cached.fish!==$('fishType').value)return null;if(distanceKm(cached.center,map.getCenter())>35)return null;return cached;}catch{return null;} }
+function analysisCacheContext(){
+  const c=map.getCenter(),base=currentAnalysisBase();
+  return {fish:$('fishType').value,goal:$('fishGoal').value,radius:Number($('baseRadius').value)||0,center:{lat:c.lat,lon:c.lng},base:base?{lat:base.lat,lon:base.lon}:null};
+}
+function cacheAnalysis(data) { try{localStorage.setItem(analysisCacheKey,JSON.stringify({savedAt:new Date().toISOString(),...analysisCacheContext(),data}));}catch{} }
+function distanceKm(a,b){const x=a?.lon??a?.lng,y=b?.lon??b?.lng;if(![a?.lat,b?.lat,x,y].every(Number.isFinite))return Infinity;const R=6371,toRad=Math.PI/180,dLat=(b.lat-a.lat)*toRad,dLon=(y-x)*toRad,h=Math.sin(dLat/2)**2+Math.cos(a.lat*toRad)*Math.cos(b.lat*toRad)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)));}
+function cachedAnalysisMatches(cached,current){
+  if(!cached?.data||cached.fish!==current.fish||cached.goal!==current.goal||cached.radius!==current.radius)return false;
+  if(Boolean(cached.base)!==Boolean(current.base))return false;
+  const tolerance=current.radius?Math.max(.025,current.radius/4000):.5;
+  if(current.base)return distanceKm(cached.base,current.base)<=tolerance;
+  return distanceKm(cached.center,current.center)<=tolerance;
+}
+function readCachedAnalysis() { try{const cached=JSON.parse(localStorage.getItem(analysisCacheKey)||'null');return cachedAnalysisMatches(cached,analysisCacheContext())?cached:null;}catch{return null;} }
 function applyAnalysisData(data,{cached=false,offline=false,errorMessage=''}={}) {
   latestWeather=data.weather||null;latestMarine=data.marine||null;latestMoon=data.moon||null;
   renderWeather(latestWeather);renderMarine(latestMarine,latestMoon);renderSources(latestWeather,data.stats||{});renderBestTimes(data.bestTimes||{});renderZones(data.zones||[]);renderConditionVectors();
@@ -1672,15 +1694,16 @@ function renderZones(zones) {
 }
 async function loadZones({ immediate=false }={}) {
   if(!Object.hasOwn(fishLabels,$('fishType').value)) {
-    clearTimeout(timer); controller?.abort(); zoneLayer.clearLayers();
+    clearTimeout(timer); ++analysisRequestId;controller?.abort(); zoneLayer.clearLayers();
     $('zones').innerHTML='<div class="empty"><b>Velg fisketype</b><span>Velg art i nedtrekksmenyen for å starte kartanalysen.</span></div>';
     $('mask').textContent='Velg fisketype for å starte analysen.';
     setState('ready','Velg fisketype for å starte.');
     return;
   }
   clearTimeout(timer);
+  const requestId=++analysisRequestId;controller?.abort();
   timer = setTimeout(async () => {
-    controller?.abort(); controller = new AbortController();
+    const requestController=new AbortController();controller=requestController;
     const bounds = map.getBounds();
     const bbox = [bounds.getWest(),bounds.getSouth(),bounds.getEast(),bounds.getNorth()].join(',');
     const allMode=$('fishType').value==='all';
@@ -1688,7 +1711,7 @@ async function loadZones({ immediate=false }={}) {
     setState('loading',allMode?'Analyserer sjøørret, makrell og sei samtidig …':freshwater ? 'Analyserer vannkant, vind og ferskvannsforhold …' : 'Analyserer kyst, vind og sjøforhold …');
     $('zones').setAttribute('aria-busy','true');
     try {
-      const searchParams = new URLSearchParams({ bbox, zoom:String(map.getZoom()), limit:'10' });
+      const searchParams = new URLSearchParams({ bbox, zoom:String(Math.max(7,Math.min(18,Math.round(map.getZoom())))), limit:'10' });
       searchParams.set('fish', $('fishType').value);
       searchParams.set('goal',$('fishGoal').value);
       const radius=Number($('baseRadius').value)||0;
@@ -1696,18 +1719,19 @@ async function loadZones({ immediate=false }={}) {
       if(analysisBase){searchParams.set('baseLat',String(analysisBase.lat));searchParams.set('baseLon',String(analysisBase.lon));if(radius)searchParams.set('radiusM',String(radius));}
       let response=null,data=null,lastError=null;
       for(let attempt=0;attempt<2;attempt++){
-        try{response=await fetch(`/api/zones?${searchParams}`,{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});data=await response.json();if(!response.ok)throw new Error(data.error||`API-feil ${response.status}`);lastError=null;break;}catch(error){if(error.name==='AbortError')throw error;lastError=error;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,450));}
+        try{response=await fetch(`/api/zones?${searchParams}`,{cache:'no-store',signal:requestController.signal,headers:{Accept:'application/json'}});data=await response.json();if(!response.ok)throw new Error(data.error||`API-feil ${response.status}`);lastError=null;break;}catch(error){if(error.name==='AbortError')throw error;lastError=error;if(attempt===0)await new Promise(resolve=>setTimeout(resolve,450));}
       }
       if(lastError)throw lastError;
+      if(requestId!==analysisRequestId||requestController.signal.aborted)return;
       applyAnalysisData(data);cacheAnalysis(data);clearTransientWarnings();
       setState('ready',`Oppdatert ${new Date().toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'})} · ${(data.zones || []).length} soner`);
     } catch (error) {
-      if (error.name === 'AbortError') return;
+      if (error.name === 'AbortError'||requestId!==analysisRequestId||requestController.signal.aborted) return;
       const offline = navigator.onLine===false;
       const cached=readCachedAnalysis();
       if(cached){applyAnalysisData(cached.data,{cached:true,offline,errorMessage:error.message});setState('ready',offline?`Offline · sist lagret ${formatSourceTime(cached.savedAt)}`:`Midlertidig datafeil · viser sist lagret ${formatSourceTime(cached.savedAt)}`);}
       else{setWarning('analysis-error',offline?'Ingen nettforbindelse.':'Analysen kunne ikke oppdateres akkurat nå.');setState('error',offline ? 'Du er offline og har ingen lagret analyse for dette området.' : `Kunne ikke oppdatere: ${error.message}`);$('zones').innerHTML = `<div class="empty error"><b>${offline ? 'Ingen nettforbindelse' : 'Midlertidig analysefeil'}</b><span>Prøv igjen. Kartet kan fortsatt brukes.</span></div>`;}
-    } finally { $('zones').setAttribute('aria-busy','false'); }
+    } finally { if(requestId===analysisRequestId)$('zones').setAttribute('aria-busy','false'); }
   }, immediate ? 0 : 550);
 }
 function updateFilterSummary(){
@@ -1762,7 +1786,7 @@ window.addEventListener('offline', () => {const cached=readCachedAnalysis();setS
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveActive) acquireLiveWakeLock();});
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=49.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=50.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
