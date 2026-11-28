@@ -573,7 +573,7 @@ function syncBathyZones(){if(isBathy3DMode()&&bathyPlotReady&&bathyScene)renderB
 const labels = { vind:'Vind', skydekke:'Skydekke', kyst:'Kyst', vannkant:'Vannkant', eksponering:'Eksponering', temperatur:'Temperatur', lufttemperatur:'Lufttemperatur', tidspunkt:'Tidspunkt', dybde:'Dybde', storfisk:'Stor fisk', lufttrykk:'Lufttrykk', sjoetemperatur:'Sjøtemp', boelger:'Bølger', havstroem:'Havstrøm', tidevann:'Tidevann', maane:'Måne', personlig:'Mine fangster', habitat:'Habitat', forhold:'Nå' };
 const freshwaterFishTypes = new Set(['orret','abbor','gjedde']);
 const catchStorageKey='fiste-guiden-catch-log-v1';
-const analysisCacheKey='fiste-guiden-last-analysis-v39';
+const analysisCacheKey='fiste-guiden-last-analysis-v49';
 const fishLabels={all:'Alle sjøarter',sjoorret:'Sjøørret',makrell:'Makrell',sei:'Sei',orret:'Ørret (ferskvann)',abbor:'Abbor',gjedde:'Gjedde'};
 const speciesColors={sjoorret:'#ef4444',makrell:'#3b82f6',sei:'#22c55e'};
 let latestWeather=null;
@@ -1572,7 +1572,7 @@ function biteGuideWaterReferenceHtml(reference) {
   const temperature=reference.waterTemp?waterReadingLabel(reference.waterTemp,'°C',1):'';
   const turbidity=reference.turbidity?waterReadingLabel(reference.turbidity,'NTU',1):'';
   const use=reference.usedInBiteGuide&&!waterReadingIsStale(reference.waterTemp)
-    ? 'Temperaturen er brukt i slukrådet.' : 'Vises som referanse.';
+    ? 'Temperaturen er brukt i slukrådet (lokal eller nærliggende ferskvannsmåling).' : 'Vises som referanse.';
   return `<p class="detail-caveat water-reference"><b>${escapeHtml(reference.stationName)}${escapeHtml(distance)}</b><br>${temperature?escapeHtml(`Vanntemperatur ${temperature}`)+'<br>':''}${turbidity?escapeHtml(`Turbiditet ${turbidity}`)+'<br>':''}${escapeHtml(use)} ${escapeHtml(reference.caveat)} · ${hydrologySourceHtml(reference)}</p>`;
 }
 function biteGuideHtml(zone={}){
@@ -1734,7 +1734,7 @@ window.addEventListener('offline', () => {const cached=readCachedAnalysis();setS
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveActive) acquireLiveWakeLock();});
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=48.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=49.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
