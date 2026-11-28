@@ -601,16 +601,14 @@ function lureStrategyKey(item={},tags=new Set()){
 function lureTypeClass(item={},tags=effectiveLureTags(item)){
   const type=String(item.lureType||'').toLowerCase();
   if(tags.has('fly')||/fly/.test(type)) return 'fly';
-  // Size is scored separately. A large/deep minnow is still a minnow; only clearly
-  // pike-specialist profiles become the separate large-predator class. This avoids
-  // hiding legitimate big-trout wobblers behind the word "large".
-  if(tags.has('pike-specialist')||/pike_specialist/.test(type)) return 'large-predator';
-  if(tags.has('sea-metal')||/coast_metal|coast_spinner/.test(type)) return 'casting-metal';
+  if(/pike_specialist/.test(type)) return 'large-predator';
   if(tags.has('lipless')||/lipless|vibe/.test(type)) return 'vibration';
   if(tags.has('spinner')||/spinner/.test(type)) return 'spinner';
+  if(tags.has('sea-metal')||/coast_metal/.test(type)) return 'casting-metal';
   if(tags.has('vibration')) return 'vibration';
   if(tags.has('minnow')||tags.has('wobbler')||/minnow|prey|rapala|duo/.test(type)) return 'minnow';
   if(tags.has('spoon')||/spoon|tas_dev/.test(type)) return 'spoon';
+  if(tags.has('pike-specialist')) return 'large-predator';
   return 'other';
 }
 function lurePhysicalProfile(item={}){
@@ -646,7 +644,11 @@ function lurePhysicalProfile(item={}){
   const warm=clamp((hasColor('copper')?.40:0)+(hasColor('gold')?.28:0)+(hasColor('orange')?.28:0)+(hasColor('red')?.22:0)+(hasColor('yellow')?.14:0),0,1);
   const dark=clamp((hasColor('dark')?.82:.10),0,1);
   const castability=clamp((has('casting')?.72:.35)+(has('sea-metal')?.18:0)+(hasWeight?Math.min(.18,weight/200):0),0,1);
-  const sink=clamp((has('deep')?.45:0)+(has('sinking')?.42:0)+(has('lipless')?.18:0)+(typeClass==='casting-metal'?.18:0)+(has('shallow')?-.28:0)+.25,0,1);
+  // Diving and sinking describe the same depth tendency. Heavy coastal spinners still
+  // fish deeper than light spinners, while keeping their own action and lure type.
+  const depthTrait=Math.max(has('deep') ? .48 : 0,has('sinking') ? .42 : 0);
+  const weightedBody=typeClass==='casting-metal'||lureType==='coast_spinner';
+  const sink=clamp(.25+depthTrait+(has('lipless')||weightedBody ? .18 : 0)-(has('shallow') ? .25 : 0),0,1);
   const vibration=clamp((has('vibration')?.55:0)+(has('spinner')?.36:0)+(has('lipless')?.34:0)+(typeClass==='spoon'?.16:0)+.08,0,1);
   const pause=clamp((has('pause')?.85:.32)+(typeClass==='minnow'?.08:0),0,1);
   const weedability=clamp((has('vegetation')?.5:0)+(has('shallow')?.20:0)+(typeClass==='spinner'?.12:0),0,1);
@@ -658,11 +660,11 @@ function lakeSizeClass(areaKm2){if(!Number.isFinite(areaKm2))return 'unknown';re
 function deriveStrategyProfile({fishType,goal='numbers',hour,cloud,wind,temp,waterTemp,seaTemp,tempTrend,precipitation,tideTrend3h,tideState,exposed,sheltered,depthMeters,lowLight,structureLabel='',shorelineShape='',coastQuality=.5,waterName='',lakeAreaKm2=null,referenceChoice=null}){
   const freshwater=isFreshwaterFish(fishType),structure=String(structureLabel||'').toLocaleLowerCase('no-NO'),shore=String(shorelineShape||'').toLocaleLowerCase('no-NO');
   const shallow=Number.isFinite(depthMeters)&&depthMeters<=3.5,deep=Number.isFinite(depthMeters)&&depthMeters>=8;
-  const edge=/kant|marbakke|renne|grop|dyp/.test(structure),ridge=/grunne|rygg|odde|platå/.test(structure)||/odde|utstikk/.test(shore),bay=/bukt|innsving/.test(shore),vegetation=/vegetasjon|siv/.test(structure);
+  const edge=/dybdekant|dypkant|marbakke|renne|grop|bratt kant/.test(structure),ridge=/grunn[et]|rygg|odde|platå/.test(structure)||/odde|utstikk/.test(shore),bay=/bukt|innsving|vik/.test(shore),vegetation=/vegetasjon|siv|tang/.test(structure);
   const actualWaterTemp=optionalNumber(waterTemp) ?? optionalNumber(seaTemp);
   const clarity=estimatedWaterClarity({precipitation,wind,depthMeters,freshwater});
   const dark=Boolean(lowLight)||cloud>=72,bright=!lowLight&&cloud<30;
-  let habitatClass=edge?'edge':vegetation?'vegetation':ridge?'point':bay?'bay':shallow?'shallow':deep?'deep':'shore';
+  const habitatClass=edge?'edge':vegetation?'vegetation':deep?'deep':ridge?'point':bay?'bay':shallow?'shallow':'shore';
   let targetTypes={},targetSize=.48,targetDepth=.45,targetVibration=.40,targetCast=clamp(.30+Number(wind||0)/14+(exposed?.20:0),.2,1),targetPause=.45;
   if(fishType==='orret'){
     // Trout deliberately changes tackle strategy with microhabitat and activity.
@@ -670,20 +672,23 @@ function deriveStrategyProfile({fishType,goal='numbers',hour,cloud,wind,temp,wat
     // on points/shallows can favour spinner/vibration. No random rotation is used.
     const cold=Number.isFinite(actualWaterTemp)&&actualWaterTemp<=7,activeWarm=Number.isFinite(actualWaterTemp)&&actualWaterTemp>=11;
     if(habitatClass==='edge'||habitatClass==='deep') targetTypes={minnow:.99,spoon:.94,vibration:.64,spinner:.50,'large-predator':.34};
-    else if(habitatClass==='vegetation') targetTypes={minnow:.94,spinner:.89,spoon:.72,vibration:.78,'large-predator':.30};
-    else if(habitatClass==='bay') targetTypes={minnow:.96,spinner:.90,vibration:.82,spoon:.76,'large-predator':.30};
-    else if(habitatClass==='point'||habitatClass==='shallow') targetTypes={spinner:activeWarm?1:.94,spoon:.92,minnow:cold?.96:.84,vibration:.76,'large-predator':.30};
+    else if(habitatClass==='vegetation') targetTypes={minnow:cold?.98:.84,spinner:activeWarm?1:.91,spoon:.68,vibration:.75,'large-predator':.30};
+    else if(habitatClass==='bay') targetTypes={minnow:cold?.99:.90,spinner:activeWarm?.96:.82,vibration:.79,spoon:.88,'large-predator':.30};
+    else if(habitatClass==='point'||habitatClass==='shallow') targetTypes={spinner:activeWarm?1:.86,spoon:cold?.94:1,minnow:cold?.97:.76,vibration:.72,'large-predator':.30};
     else targetTypes={spoon:.94,minnow:.92,spinner:activeWarm?.91:.82,vibration:.72,'large-predator':.30};
     const lakeClass=lakeSizeClass(lakeAreaKm2);
-    targetSize=goal==='big'?(edge||deep?.70:lakeClass==='small'?.55:.64):(lakeClass==='small'?.32:edge||deep?.46:.40);
-    targetDepth=(edge||deep)?0.74:(shallow||ridge?0.22:bay?0.30:0.42);
+    targetSize=goal==='big'?(edge||deep?.70:lakeClass==='large'?.63:.53):(lakeClass==='small'?.32:edge||deep?.46:.40);
+    targetDepth=(edge||deep)?0.74:vegetation?0.12:(shallow||ridge?0.22:bay?0.30:0.42);
     targetVibration=activeWarm?0.60:cold?0.28:0.45;targetPause=cold?0.82:actualWaterTemp>=15?0.30:0.50;
   }else if(fishType==='abbor'){
     targetTypes={vibration:.97,spinner:.92,minnow:.82,spoon:.68,'large-predator':goal==='big'?0.62:0.35};targetSize=goal==='big'?0.63:0.40;targetDepth=(edge||deep)?0.68:0.38;targetVibration=0.82;targetPause=Number.isFinite(actualWaterTemp)&&actualWaterTemp<=8?0.62:0.38;
   }else if(fishType==='gjedde'){
     targetTypes={'large-predator':1,minnow:.91,spinner:.88,spoon:.80,vibration:.72};targetSize=goal==='big'?0.91:0.75;targetDepth=(edge||deep)?0.64:0.34;targetVibration=0.60;targetPause=Number.isFinite(actualWaterTemp)&&actualWaterTemp<=12?0.74:0.48;
   }else if(fishType==='sjoorret'){
-    targetTypes=deep?{spoon:1,minnow:.92,'casting-metal':.84,vibration:.55}:(exposed||wind>=7)?{'casting-metal':1,spoon:.93,minnow:.77,spinner:.60}:edge?{minnow:.96,spoon:.94,'casting-metal':.86,vibration:.55}:{minnow:.95,spoon:.94,'casting-metal':.88,spinner:.58};targetSize=goal==='big'?0.68:0.55;targetDepth=(edge||deep)?0.64:(shallow?0.20:0.38);targetVibration=0.42;targetPause=Number.isFinite(actualWaterTemp)&&actualWaterTemp<=6?0.72:0.45;
+    targetTypes=deep?{spoon:1,minnow:.92,'casting-metal':.90,spinner:.62,vibration:.55}
+      :(exposed||wind>=7)?{'casting-metal':1,spoon:.93,spinner:.82,minnow:.77}
+      :edge?{minnow:.96,spoon:.94,'casting-metal':.86,spinner:.74}
+      :{minnow:.95,spoon:.94,spinner:.91,'casting-metal':.78};targetSize=goal==='big'?0.68:0.55;targetDepth=(edge||deep)?0.64:(shallow?0.20:0.38);targetVibration=0.42;targetPause=Number.isFinite(actualWaterTemp)&&actualWaterTemp<=6?0.72:0.45;
   }else if(fishType==='makrell'){
     targetTypes={'casting-metal':1,spoon:.90,minnow:.62,vibration:.52};targetSize=.67;targetDepth=deep?0.72:0.46;targetVibration=.50;targetPause=.28;
   }else{
@@ -709,7 +714,11 @@ function deriveStrategyProfile({fishType,goal='numbers',hour,cloud,wind,temp,wat
 function deriveIdealLureProfile(input){return deriveStrategyProfile(input);}
 function lureComponentScores(item,strategy,fishType,goal='numbers'){
   const t=lurePhysicalProfile(item),prior=clamp(Number(item.speciesPrior?.[fishType])||.35,0,1),hab=strategy.habitatClass;
-  const species=clamp(Math.round(35+prior*65),0,100),type=strategyTypeScore(t.typeClass,strategy.targetTypes);let size=scoreNear(t.size,strategy.targetSize,.34);const depth=scoreNear(t.sink,strategy.targetDepth,.38);
+  const species=clamp(Math.round(35+prior*65),0,100);
+  const typeClass=fishType==='gjedde'&&t.tags.has('pike-specialist')?'large-predator':t.typeClass;
+  const type=strategyTypeScore(typeClass,strategy.targetTypes);
+  let size=scoreNear(t.size,strategy.targetSize,.34);
+  const depth=scoreNear(t.sink,strategy.targetDepth,.30);
   const v=strategy.visibility||{},color=weightedAverage([{score:scoreNear(t.natural,v.natural,.5),weight:3},{score:scoreNear(t.contrast,v.contrast,.5),weight:2},{score:scoreNear(t.flash,v.flash,.5),weight:2},{score:scoreNear(t.warm,v.warm,.5),weight:1.5},{score:scoreNear(t.dark,v.dark,.5),weight:1.5}])||55;
   let habitat=58;if(hab==='edge'||hab==='deep')habitat=weightedAverage([{score:scoreNear(t.sink,.75,.45),weight:4},{score:scoreNear(t.castability,.65,.5),weight:2},{score:Math.max(type,45),weight:4}])||58;else if(hab==='vegetation')habitat=weightedAverage([{score:scoreNear(t.weedability,.72,.6),weight:4},{score:scoreNear(t.sink,.28,.45),weight:3},{score:Math.max(type,45),weight:3}])||58;else if(hab==='point'||hab==='shallow')habitat=weightedAverage([{score:scoreNear(t.sink,.28,.45),weight:4},{score:scoreNear(t.castability,.58,.55),weight:2},{score:Math.max(type,45),weight:4}])||58;else if(hab==='bay')habitat=weightedAverage([{score:scoreNear(t.vibration,.52,.55),weight:3},{score:scoreNear(t.sink,.28,.45),weight:3},{score:Math.max(type,45),weight:4}])||58;
   const tempSeason=weightedAverage([{score:scoreNear(t.pause,strategy.targetPause,.55),weight:5},{score:scoreNear(t.vibration,strategy.targetVibration,.6),weight:3},{score:type,weight:2}])||60;

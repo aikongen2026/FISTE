@@ -8,7 +8,7 @@ const root=path.join(__dirname,'..','public');
 
 test('REV43 exports core scoring and environment helpers',()=>{
   for(const name of ['computeScore','environmentalScoreAdjustments','moonInfo','deriveMarineSummary','validateZoneRequest','createServer','weather','marine','hydrology','boatRamps']) assert.equal(typeof app[name],'function',name);
-  assert.equal(pkg.appRevision,47);
+  assert.equal(pkg.appRevision,48);
 });
 
 test('score is bounded and reacts to marine conditions',()=>{
@@ -70,21 +70,21 @@ test('REV43 accepts all-sea selection without treating it as a single species',(
 test('health reports REV43, marine support and NVE configuration state',async t=>{
   const server=app.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
   const health=await fetch(`http://127.0.0.1:${server.address().port}/api/health`).then(r=>r.json());
-  assert.equal(health.ok,true);assert.equal(health.version,'v21-rev47');assert.equal(health.revision,'REV 47');assert.equal(health.marine,true);assert.equal(typeof health.nveHydApiConfigured,'boolean');
+  assert.equal(health.ok,true);assert.equal(health.version,'v21-rev48');assert.equal(health.revision,'REV 48');assert.equal(health.marine,true);assert.equal(typeof health.nveHydApiConfigured,'boolean');
 });
 
 test('PWA shell exposes marine, NVE, catch export and owned-lure helpers',()=>{
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const js=fs.readFileSync(path.join(root,'app.js'),'utf8');
-  assert.match(html,/REV 47/);assert.match(html,/multiSpeciesCard/);assert.match(html,/Ingen – vis alle sjøarter/);assert.match(html,/marineCard/);assert.match(html,/hydrologyCard/);assert.match(html,/conditionToggle/);assert.match(html,/boatRampToggle/);assert.match(html,/exportGpx/);assert.match(html,/ownedLures/);
+  assert.match(html,/REV 48/);assert.match(html,/multiSpeciesCard/);assert.match(html,/Ingen – vis alle sjøarter/);assert.match(html,/marineCard/);assert.match(html,/hydrologyCard/);assert.match(html,/conditionToggle/);assert.match(html,/boatRampToggle/);assert.match(html,/exportGpx/);assert.match(html,/ownedLures/);
   assert.match(js,/applyPersonalRanking/);assert.match(js,/clearBasePoint/);assert.match(js,/focusBaseRadius/);assert.match(js,/speciesColors/);assert.match(js,/exportCatchGpx/);assert.match(js,/analysisCacheKey/);assert.match(js,/renderConditionVectors/);assert.match(js,/loadBoatRamps/);assert.match(js,/renderHydrology\(data.waterReference\)/);assert.match(html,/id="live"/);assert.match(html,/liveHud/);assert.match(js,/watchPosition/);assert.match(js,/currentAnalysisBase/);assert.match(js,/liveTrackLayer/);
 });
 
-test('asset versions and service worker cache are REV47',()=>{
+test('asset versions and service worker cache are REV48',()=>{
   const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
   const sw=fs.readFileSync(path.join(root,'sw.js'),'utf8');
-  assert.match(html,/app\.js\?v=47\.0/);assert.match(html,/fishing-insights\.js\?v=47\.0/);assert.match(html,/style\.css\?v=47\.0/);
-  assert.match(sw,/fiste-guiden-rev47/);assert.doesNotMatch(sw,/rev22/);assert.match(sw,/\/api\//);
+  assert.match(html,/app\.js\?v=48\.0/);assert.match(html,/fishing-insights\.js\?v=48\.0/);assert.match(html,/style\.css\?v=48\.0/);
+  assert.match(sw,/fiste-guiden-rev48/);assert.doesNotMatch(sw,/rev22/);assert.match(sw,/\/api\//);
 });
 
 
@@ -114,13 +114,21 @@ test('catch data remains local and personal ranking has a minimum sample thresho
   assert.match(js,/localStorage\.setItem\(catchStorageKey/);assert.match(js,/insight\.sessions<3/);assert.match(js,/personalAdjustment/);assert.doesNotMatch(js,/fetch\([^\n]*catchStorageKey/);
 });
 
-test('REV43 personal lure box contains all 98 analysed photographed lures',()=>{
+test('personal lure box includes L001–L121 with distinct existing photos',()=>{
   const data=JSON.parse(fs.readFileSync(path.join(root,'data','user-lures.json'),'utf8'));
-  assert.equal(data.lures.length,98);
+  const ids=Array.from({length:121},(_,index)=>`L${String(index+1).padStart(3,'0')}`);
+  assert.deepEqual(data.lures.map(item=>item.id).sort(),ids);
+  assert.equal(data.count,ids.length);
   assert.ok(data.lures.every(item=>item.image&&item.species?.length&&item.waterTypes?.length));
+  for(const item of data.lures) assert.ok(fs.existsSync(path.join(root,item.image)),`Missing photo for ${item.id}: ${item.image}`);
   assert.ok(data.lures.every(item=>typeof item.allowFreshwaterAuto==='boolean'&&typeof item.allowSaltwaterAuto==='boolean'));
   assert.ok(data.lures.every(item=>item.speciesPrior&&typeof item.identificationConfidence==='number'));
-  assert.equal(new Set(data.lures.map(item=>item.image)).size,98);
+  assert.equal(new Set(data.lures.map(item=>item.image)).size,ids.length);
+  for(const id of ['L110','L111','L117']) {
+    const hook=data.lures.find(item=>item.id===id);
+    assert.equal(hook.allowFreshwaterAuto,false,id);
+    assert.equal(hook.allowSaltwaterAuto,false,id);
+  }
   const rec=app.recommendLure({fishType:'sjoorret',hour:19,cloud:65,wind:4,temp:13,exposure:.6,coastQuality:.8,depthMeters:4,lat:59.2,lon:10.9,structureLabel:'Tydelig dybdekant'});
   assert.ok(rec.alternatives.length>=4);assert.notEqual(rec.alternatives[0].image,rec.image);assert.doesNotMatch(rec.weight,/^0(?:[,.]0)? g$/);
 });
@@ -220,7 +228,7 @@ test('REV43 selected card keeps advanced analysis in dropdowns',()=>{
   const css=fs.readFileSync(path.join(root,'style.css'),'utf8');
   assert.match(js,/biteGuideHtml/);assert.match(js,/Hvorfor akkurat her/);assert.match(js,/Dybde og struktur/);assert.match(js,/Mer analyse/);assert.match(js,/Regler/);assert.match(js,/Datagrunnlag/);assert.match(js,/api\/depth-profile/);
   assert.match(css,/analysis-score-strip/);assert.match(css,/zone-detail/);assert.match(css,/depth-profile/);
-  assert.match(html,/REV 47/);
+  assert.match(html,/REV 48/);
 });
 
 test('REV43 health advertises HSI split, habitat layers and depth profiles',async t=>{
@@ -280,7 +288,7 @@ test('REV43 adds lazy 3D topo without replacing the Leaflet analysis engine',()=
 test('REV43 health advertises 3D terrain support',async t=>{
   const server=app.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
   const health=await fetch(`http://127.0.0.1:${server.address().port}/api/health`).then(r=>r.json());
-  assert.equal(health.terrain3d,true);assert.equal(health.version,'v21-rev47');assert.equal(health.revision,'REV 47');
+  assert.equal(health.terrain3d,true);assert.equal(health.version,'v21-rev48');assert.equal(health.revision,'REV 48');
 });
 
 
@@ -315,7 +323,7 @@ test('REV43 bathymetry projection, mobile grid budget and signed elevation are s
 test('REV43 health advertises Kartverket 3D bathymetry',async t=>{
   const server=app.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
   const health=await fetch(`http://127.0.0.1:${server.address().port}/api/health`).then(r=>r.json());
-  assert.equal(health.bathymetry3d,true);assert.equal(health.freshwaterBathymetry3d,true);assert.equal(health.bathymetrySource,'kartverket-hoydedata+nve-dybdekart');assert.equal(health.biteGuide,true);assert.equal(health.version,'v21-rev47');assert.equal(health.revision,'REV 47');
+  assert.equal(health.bathymetry3d,true);assert.equal(health.freshwaterBathymetry3d,true);assert.equal(health.bathymetrySource,'kartverket-hoydedata+nve-dybdekart');assert.equal(health.biteGuide,true);assert.equal(health.version,'v21-rev48');assert.equal(health.revision,'REV 48');
 });
 
 
@@ -398,7 +406,7 @@ test('REV43 freshwater species ranking uses NVE depth and structure when availab
 test('REV43 health advertises automatic freshwater map integration',async t=>{
   const server=app.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
   const health=await fetch(`http://127.0.0.1:${server.address().port}/api/health`).then(r=>r.json());
-  assert.equal(health.version,'v21-rev47');assert.equal(health.revision,'REV 47');assert.equal(health.freshwaterDepthOverlay,true);assert.equal(health.freshwaterSpeciesDepthRanking,true);
+  assert.equal(health.version,'v21-rev48');assert.equal(health.revision,'REV 48');assert.equal(health.freshwaterDepthOverlay,true);assert.equal(health.freshwaterSpeciesDepthRanking,true);
 });
 
 
@@ -414,8 +422,9 @@ test('REV43 evidence profile and own lure selection vary for materially differen
 
 test('REV43 owned-lure ranking changes materially across sea-trout conditions without random rotation',()=>{
   const primaries=new Set(),topChoices=new Set();
+  const now='2026-01-12T12:00:00Z';
   for(const hour of [5,9,13,18,22]) for(const cloud of [5,50,95]) for(const wind of [1,5,10]) for(const depthMeters of [1,4,10,22]) for(const structureLabel of ['Grunne / undervannsrygg','Tydelig dybdekant','Vegetasjon / tangbelte']){
-    const rec=app.recommendLure({fishType:'sjoorret',goal:'numbers',hour,cloud,wind,temp:hour<7?7:13,seaTemp:hour<7?8:13,precipitation:cloud>90?2:0,exposure:wind>=8?.9:wind<=2?.2:.55,coastQuality:.82,depthMeters,lat:59.18,lon:10.81,structureLabel});
+    const rec=app.recommendLure({now,fishType:'sjoorret',goal:'numbers',hour,cloud,wind,temp:hour<7?7:13,seaTemp:hour<7?8:13,precipitation:cloud>90?2:0,exposure:wind>=8?.9:wind<=2?.2:.55,coastQuality:.82,depthMeters,lat:59.18,lon:10.81,structureLabel});
     primaries.add(rec.id);[rec,...rec.alternatives.slice(0,3)].forEach(item=>topChoices.add(item.id));
   }
   assert.ok(primaries.size>=6,`Expected evidence-driven primary variation, got only ${primaries.size}: ${[...primaries].join(',')}`);
@@ -424,13 +433,14 @@ test('REV43 owned-lure ranking changes materially across sea-trout conditions wi
 
 test('REV43 big-trout lure choice reacts to freshwater habitat instead of one universal winner',()=>{
   const primary=new Set(),top=new Set();
+  const now='2026-06-20T12:00:00Z';
   for(const hour of [6,13,21]) for(const cloud of [15,65,95]) for(const waterTemp of [5,10,15]) for(const scene of [
     {depthMeters:1.2,structureLabel:'Grunne / undervannsrygg',shorelineShape:'Odde / utstikk'},
     {depthMeters:2.5,structureLabel:'Bukt / innsving',shorelineShape:'Bukt / innsving'},
     {depthMeters:8,structureLabel:'Tydelig dybdekant',shorelineShape:'Jevn vannkant'},
     {depthMeters:3,structureLabel:'Vegetasjon / sivkant',shorelineShape:'Jevn vannkant'}
   ]){
-    const rec=app.recommendLure({fishType:'orret',goal:'big',hour,cloud,wind:4,temp:8,waterTemp,precipitation:cloud>90?2:0,exposure:.45,coastQuality:.82,lat:60.1,lon:10.2,waterName:'Testvatnet',lakeAreaKm2:.2,...scene});
+    const rec=app.recommendLure({now,fishType:'orret',goal:'big',hour,cloud,wind:4,temp:8,waterTemp,precipitation:cloud>90?2:0,exposure:.45,coastQuality:.82,lat:60.1,lon:10.2,waterName:'Testvatnet',lakeAreaKm2:.2,...scene});
     primary.add(rec.id);[rec,...rec.alternatives.slice(0,3)].forEach(x=>top.add(x.id));
   }
   assert.ok(primary.size>=5,`Expected big-trout primary variation, got ${primary.size}: ${[...primary].join(',')}`);
@@ -463,8 +473,13 @@ test('REV43 trout strategy changes with microhabitat and big-fish objective',()=
   const point=app.deriveStrategyProfile({...common,goal:'numbers',depthMeters:1.2,structureLabel:'Grunne / undervannsrygg',shorelineShape:'Odde / utstikk'});
   const edge=app.deriveStrategyProfile({...common,goal:'numbers',depthMeters:8,structureLabel:'Tydelig dybdekant',shorelineShape:'Jevn vannkant'});
   const big=app.deriveStrategyProfile({...common,goal:'big',depthMeters:8,structureLabel:'Tydelig dybdekant',shorelineShape:'Jevn vannkant'});
+  const reeds=app.deriveStrategyProfile({...common,goal:'big',depthMeters:3,structureLabel:'Vegetasjon / sivkant'});
   assert.notEqual(point.habitatClass,edge.habitatClass);assert.ok(edge.targetDepth>point.targetDepth);assert.ok(big.targetSize>edge.targetSize);
   assert.ok(point.targetTypes.spinner>edge.targetTypes.spinner);assert.ok(edge.targetTypes.minnow>=.95);
+  assert.equal(reeds.habitatClass,'vegetation');assert.ok(reeds.targetDepth<edge.targetDepth);
+  const deepMinnow=app.lurePhysicalProfile(app.lureCatalog.find(item=>item.id==='L085'));
+  assert.equal(deepMinnow.typeClass,'minnow');assert.ok(Math.abs(deepMinnow.sink-big.targetDepth)<.1);
+  assert.equal(app.lurePhysicalProfile(app.lureCatalog.find(item=>item.id==='L074')).typeClass,'spinner');
 });
 
 test('REV43 health exposes explainable strategy engine flags',async t=>{
@@ -496,7 +511,7 @@ test('REV43 NVE resolves the selected lake before attaching depth data and pagin
 test('REV43 health advertises independent BiteGuide and hardened NVE integration',async t=>{
   const server=app.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
   const health=await fetch(`http://127.0.0.1:${server.address().port}/api/health`).then(r=>r.json());
-  assert.equal(health.version,'v21-rev47');assert.equal(health.revision,'REV 47');assert.equal(health.biteGuideIndependent,true);assert.equal(health.smartOwnedLureMatching,true);assert.equal(health.ownedLureInventoryV2,true);assert.equal(health.biteGuideReferenceCards,true);assert.equal(health.strictWaterEnvironmentLures,true);assert.equal(health.nveDepthMetadataCheck,true);assert.equal(health.nveLakeGeometryFallback,true);assert.equal(health.nvePagination,true);
+  assert.equal(health.version,'v21-rev48');assert.equal(health.revision,'REV 48');assert.equal(health.biteGuideIndependent,true);assert.equal(health.smartOwnedLureMatching,true);assert.equal(health.ownedLureInventoryV2,true);assert.equal(health.biteGuideReferenceCards,true);assert.equal(health.strictWaterEnvironmentLures,true);assert.equal(health.nveDepthMetadataCheck,true);assert.equal(health.nveLakeGeometryFallback,true);assert.equal(health.nvePagination,true);
 });
 
 test('REV43 personal catch history only affects local browser lure matching and stays private',()=>{
@@ -555,8 +570,18 @@ test('REV45 UI integrates nationwide sea-trout streams without replacing core Fi
   assert.match(js,/gytebekker og utløp kan ha særskilte fredningsregler/);
 });
 
-test('REV45 health advertises national Sjøørret layer integration',async t=>{
+test('health and the map link to the published Agder sea-trout portal',async t=>{
   const server=app.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
-  const health=await fetch(`http://127.0.0.1:${server.address().port}/api/health`).then(r=>r.json());
-  assert.equal(health.nationalSeaTroutLayers,true);assert.equal(health.nationalSeaTroutAppId,'a00fe3145f324c6c9438fe6fcee7ee37');
+  const base=`http://127.0.0.1:${server.address().port}`;
+  const [health,layer]=await Promise.all([
+    fetch(`${base}/api/health`).then(r=>r.json()),
+    fetch(`${base}/api/national-seatrout?bbox=8,58,8.1,58.1&zoom=8`).then(r=>r.json())
+  ]);
+  const appId='1523c2a68ddd446db3582aa01599aec7';
+  assert.equal(health.nationalSeaTroutLayers,true);
+  assert.equal(health.nationalSeaTroutAppId,appId);
+  const url=new URL(layer.sourceUrl);
+  assert.equal(url.hostname,'agderfk.maps.arcgis.com');
+  assert.equal(url.searchParams.get('id'),appId);
+  assert.ok(fs.readFileSync(path.join(root,'app.js'),'utf8').includes(`ORIGINAL_SEATROUT_APP_ID='${appId}'`));
 });
