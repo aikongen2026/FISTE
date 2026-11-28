@@ -1,5 +1,16 @@
-const CACHE='fiste-guiden-rev49';
-const SHELL=['/','/index.html','/style.css?v=49.0','/fishing-insights.js?v=49.0','/app.js?v=49.0','/manifest.webmanifest?v=49.0','/icon.svg','/data/kirkoy-seatrout-spots.json','/data/fishing-restrictions-2024.json','/data/source-backed-lures.json','/data/owned-lure-names.json','/lures/trout-natural.jpg','/lures/blue-silver-shallow.jpg','/lures/black-silver-diving.jpg','/lures/gold-orange-lowlight.jpg','/lures/generated/fly-shrimp-dark.svg','/lures/generated/fly-shrimp-light.svg','/lures/generated/fly-baitfish-dark.svg','/lures/generated/fly-baitfish-light.svg','/lures/generated/fly-wet-dark.svg','/lures/generated/fly-wet-light.svg'];
+const CACHE='fiste-guiden-rev50';
+const SHELL=['/','/index.html','/style.css?v=50.0','/fishing-insights.js?v=50.0','/app.js?v=50.0','/manifest.webmanifest?v=50.0','/icon.svg','/data/kirkoy-seatrout-spots.json','/data/fishing-restrictions-2024.json','/data/source-backed-lures.json','/data/owned-lure-names.json','/lures/trout-natural.jpg','/lures/blue-silver-shallow.jpg','/lures/black-silver-diving.jpg','/lures/gold-orange-lowlight.jpg','/lures/generated/fly-shrimp-dark.svg','/lures/generated/fly-shrimp-light.svg','/lures/generated/fly-baitfish-dark.svg','/lures/generated/fly-baitfish-light.svg','/lures/generated/fly-wet-dark.svg','/lures/generated/fly-wet-light.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.pathname.startsWith('/api/')){e.respondWith(fetch(r));return;}if(u.origin!==self.location.origin)return;const networkFirst=r.mode==='navigate'||['style','script'].includes(r.destination);if(networkFirst){e.respondWith(fetch(r).then(x=>{if(x.ok)caches.open(CACHE).then(c=>c.put(r,x.clone()));return x;}).catch(()=>caches.match(r).then(x=>x||caches.match('/index.html'))));return;}e.respondWith(caches.match(r).then(x=>x||fetch(r).then(y=>{if(y.ok)caches.open(CACHE).then(c=>c.put(r,y.clone()));return y;}).catch(()=>caches.match('/index.html'))));});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('fiste-guiden-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);if(u.origin!==self.location.origin)return;
+  if(u.pathname.startsWith('/api/')){e.respondWith(fetch(r));return;}
+  const isNavigation=r.mode==='navigate',networkFirst=isNavigation||['style','script'].includes(r.destination);
+  const fromNetwork=()=>fetch(r).then(response=>{
+    if(response.ok&&response.type==='basic'){const clone=response.clone();caches.open(CACHE).then(c=>c.put(r,clone)).catch(()=>{});}
+    return response;
+  });
+  const offlineFallback=()=>caches.match(r).then(hit=>hit||(isNavigation?caches.match('/index.html').then(page=>page||Response.error()):Response.error()));
+  e.respondWith(networkFirst?fromNetwork().catch(offlineFallback):caches.match(r).then(hit=>hit||fromNetwork().catch(offlineFallback)));
+});
