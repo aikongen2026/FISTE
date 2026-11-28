@@ -1,4 +1,4 @@
-# Fiste guiden REV45 – Strategy Engine
+# Fiste guiden REV50 – Strategy Engine
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
