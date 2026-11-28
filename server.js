@@ -797,7 +797,7 @@ function selectPhotographedLures({ fishType='sjoorret', goal='numbers', hour, cl
   }
   // 1) Prefer distinct, still well-scoring tactical profiles: depth/action/visibility can
   // legitimately produce a different backup even within the same lure family.
-  for(const row of ranked){if(used.has(row.item.id)||row.score<best.score-19||usedTactics.has(row.tacticKey))continue;picked.push(row);used.add(row.item.id);usedTactics.add(row.tacticKey);if(picked.length>=7)break;}
+  for(const row of ranked){if(picked.length>=7)break;if(used.has(row.item.id)||row.score<best.score-19||usedTactics.has(row.tacticKey))continue;picked.push(row);used.add(row.item.id);usedTactics.add(row.tacticKey);if(picked.length>=7)break;}
   // 2) Fill with strongest remaining absolute matches. Never rotate randomly.
   for(const row of ranked){if(used.has(row.item.id)||row.score<Math.max(58,best.score-28))continue;picked.push(row);used.add(row.item.id);if(picked.length>=10)break;}
   const bestProfile=best.traits;
@@ -2199,7 +2199,7 @@ function biteReferenceCards({fishType,profile={}}){
     return true;
   }).map(([id,cls,title,photoId,depth,vibration,pause,modelId])=>{
     const typeFit=targets[cls]??(cls==='shad'&&fishType==='orret'?.70:cls==='shad'&&fishType==='sei'?.85:.25);
-    const fit=Math.round(100*(.48*typeFit+.25*(1-Math.abs(depth-targetDepth))+.15*(1-Math.abs(pause-targetPause))+.12*(1-Math.abs(vibration-targetVibration))));
+    const fit=Math.round(100*(.68*typeFit+.18*(1-Math.abs(depth-targetDepth))+.08*(1-Math.abs(pause-targetPause))+.06*(1-Math.abs(vibration-targetVibration))));
     return {id,cls,title,photoId,depth,vibration,pause,modelId,fit};
   }).sort((a,b)=>b.fit-a.fit||a.id.localeCompare(b.id));
   const best=candidates[0];if(!best)return [];
