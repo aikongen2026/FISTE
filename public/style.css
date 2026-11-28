@@ -191,3 +191,6 @@
 #aerialExternal{display:inline-block;margin-top:.6rem;color:var(--accent)}
 .photo-hint{margin:.45rem 0;color:var(--muted);line-height:1.4}
 .photo-hint button{margin-top:.45rem}
+
+/* REV49: native Gule Sider embed alongside the existing interactive fishing map. */
+.aerial-compare-panel[hidden]{display:none!important}.aerial-compare-panel{display:flex;flex-direction:column;flex:1 1 53%;min-height:230px;min-width:0;overflow:hidden;border-bottom:2px solid #3a8065;background:#09231c}.aerial-compare-toolbar{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.45rem .6rem;color:var(--text);font-size:.8rem}.aerial-compare-toolbar b{margin-right:auto}.aerial-compare-toolbar button{font-size:.72rem;padding:.35rem .5rem;min-height:32px}.aerial-compare-toolbar a{color:var(--accent);font-size:.7rem}.aerial-compare-panel iframe{width:100%;flex:1 1 auto;min-height:160px;border:0;background:#0a211a}.aerial-compare-panel>small{padding:.3rem .6rem;color:var(--muted);font-size:.64rem;line-height:1.3}.aerial-compare-active>.map-wrap{flex:1 1 47%;min-height:210px;height:auto}.aerial-compare-active>.map-wrap:after{display:none}@media(max-width:850px){.aerial-compare-panel{height:55svh;min-height:330px;flex:none}.aerial-compare-active>.map-wrap{height:50svh!important;min-height:340px!important;flex:none}}
