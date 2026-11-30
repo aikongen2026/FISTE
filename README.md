@@ -1,4 +1,4 @@
-# Fiste guiden – REV 60
+# Fiste guiden – REV 61
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
@@ -47,3 +47,5 @@ REV58: Ett hovedkart, lokal dybdevisning som standard, valgfritt radiusutsnitt. 
 REV59: Gradvis nattstrategi, temperatur, dybde og individuell belastning fra vind, bølger og strøm. Usikkerhetsfradrag ved manglende data eller ukjent slukvekt. 28 kontrollerte scenarioer.
 
 REV60: 121 bildeoppføringer gjennomgått; 116 kandidater til sjøørret. Kvalitativ kroppstone brukes i rangeringen. Kandidatantall oppgis i appen. Fluebokser og løse jighoder holdes utenfor automatisk sjøørretrangering.
+
+REV61: egen tydelig fargelinje på alle BiteGuide-referanseagn, eget førstevalg og egne alternativer. Vekt/størrelse vises separat; ingen endring av illustrasjoner eller beregningsmotor.
