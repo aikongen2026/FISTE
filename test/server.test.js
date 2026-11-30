@@ -367,7 +367,8 @@ test('BiteGuide distinguishes missing water temperature from a measured zero',()
 
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const render=source.slice(source.indexOf('function biteGuideHtml('),source.indexOf('\n}',source.indexOf('function biteGuideHtml('))+2);
-  const biteGuideHtml=require('node:vm').runInNewContext(`(${render})`,{escapeHtml:String,biteGuideWaterReferenceHtml:()=>''});
+  const helpers=source.slice(source.indexOf('function lureColourLineHtml('),source.indexOf('function biteGuideHtml('));
+  const biteGuideHtml=require('node:vm').runInNewContext(`${helpers}\n(${render})`,{escapeHtml:String,biteGuideWaterReferenceHtml:()=>''});
   const renderProfile=idealProfile=>{
     const biteGuide=app.buildZoneBiteGuide({zone:{lure:{idealProfile}},fishType:base.fishType});
     return biteGuideHtml({biteGuide});
