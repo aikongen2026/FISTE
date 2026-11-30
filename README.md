@@ -1,4 +1,4 @@
-# Fiste guiden REV52 – marine bunnstruktur og kasteretning
+# Fiste guiden REV53 – kontinuerlig lys og lokale fiskeforhold
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
