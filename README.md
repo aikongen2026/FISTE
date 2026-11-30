@@ -1,4 +1,4 @@
-# Fiste guiden REV51 – kontekststyrt sjøørretstrategi
+# Fiste guiden REV52 – marine bunnstruktur og kasteretning
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
