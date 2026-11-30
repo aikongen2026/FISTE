@@ -35,3 +35,5 @@ REV44 brukte Agder-visningen som kilde. REV45 bruker den nasjonale portalen **Re
 Kartlaget er tilgjengelig for sjøørret/alle sjøarter i norske kartutsnitt og henter bare gjeldende kartutsnitt for å holde appen rask. Det viser relevante bekke-/anadrom-strekninger, utløp, vandringshindre og observasjoner når slike lag finnes i den nasjonale portalen.
 
 Dataene brukes som biologisk kontekst og regelvarsling, **ikke** som automatisk bonus til et fiskepunkt. Dekning og kvalitet kan variere mellom fylker og vassdrag.
+
+REV56: actual seabed in 3D menu, public marine context, bounded cast ranking for first three candidates. Coverage varies. No new subscriptions.
