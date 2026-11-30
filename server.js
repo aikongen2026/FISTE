@@ -1789,7 +1789,19 @@ async function verifiedCastSuggestion(point,primaryBearing,zoom,checkWater=isWat
   }
   return null;
 }
-// Official OSM coastline geometry (not image colour) defines the cast origin.
+// Kartverket fallback samples independently of OSM; never use arbitrary offshore points.
+async function terrainShoreCandidates(bounds,{sample=kartverketPointBatch}={}){
+  const key='shore-terrain55:'+['west','south','east','north'].map(k=>bounds[k].toFixed(5)).join(',');
+  return cached(key,30*60000,async()=>{
+    const plan=marineStructure.gridPlan(bounds);
+    const read=async points=>{const groups=[];for(let i=0;i<points.length;i+=50)groups.push(points.slice(i,i+50));const out=await Promise.allSettled(groups.map(group=>sample(group,{attempts:1,timeoutMs:7000})));return groups.flatMap((group,i)=>group.map((p,j)=>{const row=out[i].status==='fulfilled'?out[i].value?.[j]:null;return {...p,...classifyKartverketHeight(row),terrain:row?.terreng||row?.terrengtype||null,dataSource:String(row?.datakilde||row?.dataKilde||'')};}));};
+    const cells=await read(plan.points);if(cells.filter(c=>shoreAccess.terrainClass(c)).length<Math.ceil(plan.points.length*.55))throw new Error('For få land-/dybdeprøver fra Kartverket');
+    const edges=shoreAccess.terrainEdges(cells),points=edges.flatMap(e=>e.points),values=await read(points);let offset=0;
+    const refined=edges.map(e=>{const rows=values.slice(offset,offset+e.points.length);offset+=e.points.length;return rows;});
+    return {points:shoreAccess.terrainCandidates(edges,refined,bounds),samples:cells.length+points.length};
+  });
+}
+// OSM coastline geometry defines the alternate cast origin.
 async function fetchShoreLines(bounds){
   const {west,south,east,north}=bounds;
   if(distanceMeters(south,west,north,east)>22000)throw new Error('Zoom nærmere land for 60 m kastanalyse.');
@@ -1811,6 +1823,7 @@ async function shorePointConfirmed(point,{freshwater=false,area=null,zoom=15,che
   const s=point.shore,checks=[.35,.65,1].map(f=>shoreAccess.destination(s.origin,s.bearing,s.distanceM*f));
   if(freshwater)return checks.every(p=>pointIsInFreshwaterArea(p.lat,p.lon,area));
   if([s.origin,...checks].some(p=>isNearOfficialNoFishingZone(p.lat,p.lon)))return false;
+  if(s.method==='terrain')return shoreAccess.terrainProof(point);
   // Map-water check of the full casting corridor after the mapped shoreline.
   return (await Promise.all(checks.map(p=>checkWater(p.lat,p.lon,Math.max(15,zoom))))).every(Boolean);
 }
@@ -1883,8 +1896,25 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
     catch(error){marineGridError=error.message||String(error);}
   }
   const grid=freshwater?freshwaterCandidateGrid(freshwaterAreas,{west,south,east,north}):marineGrid?marineCandidates:candidateGrid(west,south,east,north,fishType);
-  let shoreError=null,shoreCandidates=[];
-  if(landMode){try{const lines=freshwater?freshwaterAreas.filter(a=>a.lookup!=='nominatim').flatMap(a=>[a.ring,...(a.holes||[])]):await fetchShoreLines({west,south,east,north});shoreCandidates=shoreAccess.shorelineSamples(lines,{west,south,east,north},{bothSides:freshwater,maxPoints:120});if(!shoreCandidates.length)shoreError='Ingen kartlagt strandlinje i valgt utsnitt.';}catch(error){shoreError=error.message||String(error);}}
+  let shoreError=null,shoreCandidates=[],shoreSource=null,shoreSamples=null;
+  if(landMode){
+    const bounds={west,south,east,north};
+    if(!freshwater){
+      try{
+        const result=await terrainShoreCandidates(bounds);
+        shoreCandidates=result.points.filter(p=>(!base||!radiusM||distanceMeters(base.lat,base.lon,p.lat,p.lon)<=radiusM)&&!isNearOfficialNoFishingZone(p.lat,p.lon)&&!isNearOfficialNoFishingZone(p.shore.origin.lat,p.shore.origin.lon));
+        shoreSamples=result.samples;if(shoreCandidates.length)shoreSource='Kartverket land- og dybdeprøver';
+      }catch(error){shoreError='Kartverket: '+(error.message||String(error));}
+    }
+    if(!shoreCandidates.length){
+      try{
+        const lines=freshwater?freshwaterAreas.filter(a=>a.lookup!=='nominatim').flatMap(a=>[a.ring,...(a.holes||[])]):await fetchShoreLines(bounds);
+        shoreCandidates=shoreAccess.shorelineSamples(lines,bounds,{bothSides:freshwater,maxPoints:120});if(shoreCandidates.length){shoreError=null;shoreSource=freshwater?'NVE/OSM vanngeometri':'OpenStreetMap kystlinje';}
+        else shoreError=(shoreError?shoreError+' · ':'')+'Ingen kartlagt vannkant i valgt utsnitt.';
+      }catch(error){shoreError=(shoreError?shoreError+' · ':'')+'Kystlinje: '+(error.message||String(error));}
+    }
+    if(shoreCandidates.length)shoreError=null;
+  }
   const candidates=landMode?shoreCandidates:[...photoCandidates,...(freshwaterMaskError?[]:grid)];
   const preselectLimit=Math.min(36,Math.max(zoneLimit*2,20));
   for (const point of candidates) {
@@ -1947,7 +1977,8 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
     } else if(marineGrid){
       const p=zone._point;depth={meters:p.depth,category:p.depth<=2?'shallow':p.depth<=8?'mid':'deep',source:'Kartverket Høyde- og dybdedata',dataSource:p.dataSource||null,resolutionM:null,samplingApproxM:marineGrid.plan.spacingM,estimated:true};structure=p.structure;zone.locationKind=p.locationKind;
     } else {
-      try { depth=await depthAtPoint(zone._point.lat,zone._point.lon); } catch(error) { depthError=error.message; }
+      if(landMode&&shoreAccess.terrainProof(zone._point)){const v=zone._point.depth;depth={meters:v,category:v<=2?'shallow':v<=8?'mid':'deep',source:'Kartverket Høyde- og dybdedata',resolutionM:null,estimated:true};}
+      else try { depth=await depthAtPoint(zone._point.lat,zone._point.lon); } catch(error) { depthError=error.message; }
       if(Number.isFinite(depth?.meters)&&Number.isFinite(zone._coast?.coastNormal)){
         try{
           const offshorePoint=destinationPoint(zone._point.lat,zone._point.lon,(zone._coast.coastNormal+180)%360,280);
@@ -1996,11 +2027,11 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
   zones.sort((a,b)=>b.score-a.score||b.analysis.confidence-a.analysis.confidence);
   const nveDepthServiceFailure=freshwaterDepthError&&!/har ikke registrert oppmålt dybdekart|Fant ikke et NVE-vann|for lite NVE-dybdedata|for lite målegeometri/i.test(freshwaterDepthError);
   const warning=[landMode&&shoreError?'Landfiske: '+shoreError+' Ingen punkter uten bekreftet strandlinje.':null,landMode&&!zones.length&&!shoreError?'Ingen kastbare vannpunkter bekreftet innen 60 m fra kartlagt land.':null,marineGridError?'Kartverkets lokale dybdeprøver mangler; bruker kystnær reserveanalyse, ikke verifisert analyse av frittliggende grunner.':null,maskError?'Vannmasken svarte ikke; prøv igjen om litt.':null,freshwaterMaskError&&!freshwaterAreas.length?'Vanngeometrien kunne ikke bekreftes akkurat nå.':null,freshwater&&nveDepthServiceFailure?'NVE-dybdetjenesten svarte ikke; analysen fortsetter uten dybde.':null,restrictedWaters?`${restrictedWaters} kandidat(er) i kjent helårsforbud ble hardfiltrert bort.`:null,depthError?'Dybde/struktur er midlertidig ufullstendig for noen soner.':null,habitatError?'Marine habitatdata svarte ikke; analysen fortsetter uten dette laget.':null].filter(Boolean).join(' ')||null;
-  const source=freshwater?`${freshwaterLookup} + MET Norway${freshwaterBathy?' + NVE Dybdekart (automatisk)':''}`:`${marineGrid?'Kartverket lokale dybdeprøver':'OSM vannmaske + EMODnet dybde/struktur'} + MET Norway${marineConditions?' + Open-Meteo Marine':''}${habitatContext?.available?' + Miljødirektoratet/Fiskeridirektoratet habitat':''}`;
+  const source=landMode&&shoreSource?`${shoreSource} + MET Norway${marineConditions?' + Open-Meteo Marine':''}`:freshwater?`${freshwaterLookup} + MET Norway${freshwaterBathy?' + NVE Dybdekart (automatisk)':''}`:`${marineGrid?'Kartverket lokale dybdeprøver':'OSM vannmaske + EMODnet dybde/struktur'} + MET Norway${marineConditions?' + Open-Meteo Marine':''}${habitatContext?.available?' + Miljødirektoratet/Fiskeridirektoratet habitat':''}`;
   const searchPoint=base??{lat:(south+north)/2,lon:(west+east)/2};
   const searchArea=freshwaterAtPoint(searchPoint.lat,searchPoint.lon,freshwaterAreas);
   const waterReference=selectWaterReference({...searchPoint,freshwater,area:searchArea,areas:freshwaterAreas,stations:options.waterStations});
-  return {zones,waterReference,stats:{tested,rejected,goal,fishingMode,windModelSamples:regionalWind.length,shoreMaxM:landMode?60:null,base,radiusM,strictLandmask:true,waterType,waterMaskAvailable:!maskError&&!freshwaterMaskError,freshwaterAreas:freshwater?freshwaterAreas.length:null,freshwaterLookup:freshwater?freshwaterLookup:null,freshwaterDepthSource:freshwaterBathy?'NVE Dybdekart':null,freshwaterLake:freshwaterBathy?.lakeName||null,freshwaterDepthNote:freshwaterDepthError||null,restrictedWaters,hardRestrictionFilter:true,habitatCoveragePercent:freshwater?null:(habitatContext?.coveragePercent||0),depthAvailable:zones.filter(z=>Number.isFinite(z.depth?.meters)).length,depthResolutionM:freshwater?(freshwaterBathy?.samplingApproxM||null):marineGrid?null:125,marineSamplingM:marineGrid?.plan.spacingM??null,marineSamples:marineGrid?.valid??null,marineCandidateCount:marineGrid?marineCandidates.length:null,marineWholeArea:Boolean(marineGrid),warning,generatedAt:new Date().toISOString(),source}};
+  return {zones,waterReference,stats:{tested,rejected,goal,fishingMode,shoreSource,shoreSamples,windModelSamples:regionalWind.length,shoreMaxM:landMode?60:null,base,radiusM,strictLandmask:true,waterType,waterMaskAvailable:!maskError&&!freshwaterMaskError,freshwaterAreas:freshwater?freshwaterAreas.length:null,freshwaterLookup:freshwater?freshwaterLookup:null,freshwaterDepthSource:freshwaterBathy?'NVE Dybdekart':null,freshwaterLake:freshwaterBathy?.lakeName||null,freshwaterDepthNote:freshwaterDepthError||null,restrictedWaters,hardRestrictionFilter:true,habitatCoveragePercent:freshwater?null:(habitatContext?.coveragePercent||0),depthAvailable:zones.filter(z=>Number.isFinite(z.depth?.meters)).length,depthResolutionM:freshwater?(freshwaterBathy?.samplingApproxM||null):marineGrid?null:125,marineSamplingM:marineGrid?.plan.spacingM??null,marineSamples:marineGrid?.valid??null,marineCandidateCount:marineGrid?marineCandidates.length:null,marineWholeArea:Boolean(marineGrid),warning,generatedAt:new Date().toISOString(),source}};
 }
 
 async function boatRamps({west,south,east,north}) {
@@ -2072,17 +2103,17 @@ function classifyKartverketHeight(point) {
   if(raw<-.02||seaHint&&raw<=.05) return {elevation:raw<0?raw:-Math.abs(raw),depth:Math.max(0,-raw),isSea:true,isLand:false};
   return {elevation:Math.max(0,raw),depth:null,isSea:false,isLand:true};
 }
-async function kartverketPointBatch(points) {
+async function kartverketPointBatch(points,{attempts=3,timeoutMs=12000}={}) {
   const projected=points.map(({lon,lat})=>{const [e,n]=lonLatToUtm33(lon,lat);return [Number(e.toFixed(2)),Number(n.toFixed(2))];});
   const params=new URLSearchParams({koordsys:'25833',punkter:JSON.stringify(projected),geojson:'false'});
   let lastError=null;
-  for(let attempt=0;attempt<3;attempt++){
+  for(let attempt=0;attempt<attempts;attempt++){
     try{
-      const json=await fetchJson(`https://ws.geonorge.no/hoydedata/v1/punkt?${params}`,{'User-Agent':MET_USER_AGENT,'Accept':'application/json'},12000+attempt*3000);
+      const json=await fetchJson(`https://ws.geonorge.no/hoydedata/v1/punkt?${params}`,{'User-Agent':MET_USER_AGENT,'Accept':'application/json'},timeoutMs+attempt*3000);
       const result=Array.isArray(json?.punkter)?json.punkter:[];
       if(result.length!==points.length) throw new Error(`Kartverket returnerte ${result.length} av ${points.length} punkter`);
       return result;
-    }catch(error){lastError=error;if(attempt<2) await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));}
+    }catch(error){lastError=error;if(attempt<attempts-1) await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));}
   }
   throw lastError||new Error('Kartverket høydedata svarte ikke');
 }
@@ -2568,7 +2599,7 @@ function send(res, code, data, type='application/json; charset=utf-8', extraHead
 }
 async function handleApi(req,res,url) {
   try {
-    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,localObservationsV54:true,regionalWindFieldV54:true,absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
+    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,shoreTerrainFallbackV55:true,localObservationsV54:true,regionalWindFieldV54:true,absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
     if(url.pathname==='/api/weather') {
       const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon'));
       if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<57||lat>72||lon<3||lon>32) return send(res,400,{error:'Ugyldig lat/lon for Norge'});
@@ -2670,4 +2701,4 @@ function createServer() {
 }
 function startServer(port=PORT) { const server=createServer(); return server.listen(port,()=>{ let ip='localhost'; for(const list of Object.values(os.networkInterfaces())) for(const item of list||[]) if(item.family==='IPv4'&&!item.internal) ip=item.address; console.log(`Fiste guiden kjører på http://${ip}:${port}`); }); }
 if(require.main===module) startServer();
-module.exports={shorePointConfirmed,marineForZones,marineSearchCells,verifiedCastSuggestion,generateZones,destinationPoint,solarLightProfile,resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
+module.exports={terrainShoreCandidates,shorePointConfirmed,marineForZones,marineSearchCells,verifiedCastSuggestion,generateZones,destinationPoint,solarLightProfile,resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
