@@ -1771,9 +1771,9 @@ async function verifiedCastSuggestion(point,primaryBearing,zoom,checkWater=isWat
   // Try both directions along the contour, never blindly draw over dry land.
   for(const length of [60,35]){
     for(const bearing of [primaryBearing,(primaryBearing+180)%360]){
-      const checks=[.33,.66,1].map(f=>destinationPoint(point.lat,point.lon,bearing,length*f));
-      try{if((await Promise.all(checks.map(p=>checkWater(p.lat,p.lon,Math.max(15,zoom))))).every(Boolean))
-        return {bearing:Math.round(bearing)%360,lengthM:length,end:checks[2],basis:'Langs beregnet kant; vannmaske kontrollert. Ikke navigasjonsråd.'};
+      const checks=Array.from({length:Math.ceil(length/10)+1},(_,i)=>destinationPoint(point.lat,point.lon,bearing,length*i/Math.ceil(length/10)));
+      try{if(!checks.some(p=>isNearOfficialNoFishingZone(p.lat,p.lon))&&(await Promise.all(checks.map(p=>checkWater(p.lat,p.lon,Math.max(15,zoom))))).every(Boolean))
+        return {bearing:Math.round(bearing)%360,lengthM:length,end:checks[checks.length-1],basis:'Veiledende kast langs beregnet kant; kontrollert med vannmaske.'};
       }catch{return null;}
     }
   }
@@ -1911,7 +1911,9 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
     zone.structure={...structure,shorelineShape:zone._coast?.shorelineShape||null,shorelineCurvature:zone._coast?.curvature??null,lakeAreaKm2:zone._coast?.lakeAreaKm2??null,coastNormal:Number.isFinite(zone._coast?.coastNormal)?Number(zone._coast.coastNormal.toFixed(1)):null,profileAvailable:!freshwater&&Number.isFinite(zone._coast?.coastNormal)};
     zone.habitat=habitat;
     zone.legal=legal;
-    if(!freshwater){const cast=await verifiedCastSuggestion(zone.marker,zone.castBearing,zoom);zone.cast=cast;zone.castBearing=cast?.bearing??null;}
+    const castArea=freshwater?freshwaterAtPoint(zone.marker.lat,zone.marker.lon,freshwaterAreas):null;
+    const castWater=castArea&&castArea.lookup!=='nominatim'?(lat,lon)=>pointIsInFreshwaterArea(lat,lon,castArea):isWater;
+    const cast=await verifiedCastSuggestion(zone.marker,zone.castBearing,zoom,castWater);zone.cast=cast;zone.castBearing=cast?.bearing??null;
     zone.dataQuality={...buildDataQuality({weather:currentWeather,depth,waterType}),level:confidence.level,confidence:confidence.confidence,components:confidence.components,summary:`${confidence.confidence}% datadekning · ${confidence.level.toLowerCase()}`};
     zone.breakdown={habitat:Math.round((habitatAnalysis.score-50)/5),forhold:Math.round((liveAnalysis.score-50)/5)};
     zone.name=zone.score>=82?'Svært høy':zone.score>=68?'Høy':'Moderat';
@@ -2504,7 +2506,7 @@ function send(res, code, data, type='application/json; charset=utf-8', extraHead
 }
 async function handleApi(req,res,url) {
   try {
-    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,eniroConfigured:Boolean(String(process.env.ENIRO_PUBLIC_KEY||'').trim()),absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
+    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
     if(url.pathname==='/api/weather') {
       const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon'));
       if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<57||lat>72||lon<3||lon>32) return send(res,400,{error:'Ugyldig lat/lon for Norge'});
