@@ -383,7 +383,7 @@ async function refreshNative3DMap(){
   }catch(error){
     if(token!==nativeThreeDLoadToken) return;
     nativeThreeDReady=false;nativeThreeDScene=null;
-    if(empty){empty.hidden=false;empty.textContent=error.message;}
+    if(empty){empty.hidden=false;empty.textContent=error.message+' – velg Fiskekart eller Detaljert topo for 2D.';}
     setWarning('3d',`3D terreng kunne ikke oppdateres: ${error.message}`);
   }
 }
@@ -469,7 +469,7 @@ function bathyOverlayMode(){return $('bathyOverlayMode')?.value||'relief';}
 async function loadBathyOverlay(scene,render){
   if(!scene)return;
   const kind=bathyOverlayMode(),token=(scene.overlayToken||0)+1;scene.overlayToken=token;scene.overlay=null;render();
-  const label=$('bathyOverlayStatus');
+  const label=scene===nativeThreeDScene?$('threeDOverlayStatus'):$('bathyOverlayStatus');
   if(kind==='none'||scene.grid.waterType==='freshwater'){
     if(label)label.textContent=scene.grid.waterType==='freshwater'?'NVE – lokalt terrengrelieff':'Terrengrelieff fra dybder';return;
   }
@@ -528,7 +528,7 @@ function bathyContourSegments(scene,level){
   return out;
 }
 function buildBathyScene(grid){
-  const smoothPasses=2;grid=smoothBathymetryGrid(grid,smoothPasses);
+  const smoothPasses=0;grid=smoothBathymetryGrid(grid,smoothPasses);
   const frame=bathyLocalFrame(grid),vertices=[];
   const lonForCol=i=>grid.west+(grid.east-grid.west)*i/Math.max(1,grid.width-1);
   const latForRow=i=>grid.north-(grid.north-grid.south)*i/Math.max(1,grid.height-1);
@@ -1853,7 +1853,7 @@ $('aerialCompareCenter').addEventListener('click',()=>syncAerialCompare());
 $('aerialCompareExpand').addEventListener('click',()=>{const url=new URL($('aerialCompareExternal').href);const [lat,lng]=(url.searchParams.get('c')||'').split(',').map(Number);if(Number.isFinite(lat)&&Number.isFinite(lng))openAerialMap({lat,lng},Number(url.searchParams.get('z')));else openAerialMap();});
 $('aerialViewer').addEventListener('close',()=>$('aerialFrame').removeAttribute('src'));
 $('threeDTopView')?.addEventListener('click',()=>{if(threeDMap)threeDMap.easeTo({pitch:0,bearing:0,duration:450});else native3DCamera('top');});
-$('bathyOverlayMode')?.addEventListener('change',()=>{if(native3DActiveNow()&&nativeThreeDScene)void loadBathyOverlay(nativeThreeDScene,renderNative3DCanvas);if(isBathy3DMode()&&bathyScene)void loadBathyOverlay(bathyScene,renderBathyCanvas);});
+for(const id of ['bathyOverlayMode','threeDOverlayMode']) $(id)?.addEventListener('change',()=>{const value=$(id).value;for(const other of ['bathyOverlayMode','threeDOverlayMode']) if($(other))$(other).value=value;if(native3DActiveNow()&&nativeThreeDScene)void loadBathyOverlay(nativeThreeDScene,renderNative3DCanvas);if(isBathy3DMode()&&bathyScene)void loadBathyOverlay(bathyScene,renderBathyCanvas);});
 $('bathyTopView')?.addEventListener('click',()=>bathyCamera('top'));
 $('bathyPitchView')?.addEventListener('click',()=>bathyCamera('pitch'));
 $('bathyResetView')?.addEventListener('click',()=>bathyResetView());
