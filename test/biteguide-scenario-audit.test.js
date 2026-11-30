@@ -41,6 +41,13 @@ test('BiteGuide deterministic offline sensitivity audit',()=>{
  const repeat=app.recommendLure(base);
  assert.equal(repeat.id,first.owned);
  assert.equal(repeat.matchScore,first.score);
+ const row=n=>rows.find(r=>r.name===n);
+ assert.ok(row('water 2C').targets[2]>row('water 16C').targets[2]);
+ assert.ok(row('wind 13m/s').targets[3]>row('wind 1m/s').targets[3]);
+ assert.ok(row('depth 14m').targets[0]>row('depth 0.6m').targets[0]);
+ assert.ok(row('depth unknown').score<first.score);
+ assert.ok(row('water unknown').score<first.score);
+ assert.notEqual(row('A screenshot').targets.join(','),row('B screenshot').targets.join(','));
  const shallow=rows.find(r=>r.name==='depth 0.6m');
  assert.ok(shallow.band.maxM<=.6);
  assert.equal(rows.find(r=>r.name==='depth unknown').depth,null);
