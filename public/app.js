@@ -184,7 +184,8 @@ let threeDActive=false;
 let threeDSyncing=false;
 let threeDProgrammaticMove=false;
 let threeDErrorCount=0;
-let forceNative3DTerrain=false;
+let forceNative3DTerrain=true;
+let marine3dContext=null;
 let nativeThreeDLoadToken=0;
 let nativeThreeDReady=false;
 let nativeThreeDScene=null;
@@ -335,6 +336,15 @@ function ensureNative3DCanvas(){
 function native3DCanvas(){return $('terrain3DCanvas');}
 function native3DEmpty(){return $('terrain3DEmpty');}
 function native3DActiveNow(){return threeDActive&&$('mapStyle')?.value==='3d';}
+function drawMarine3dContext(ctx,scene,w,h,view){
+  const mode=$('marine3dLayer')?.value||'depth',data=marine3dContext;
+  const project=(lon,lat)=>{const z=bathyGridValueAt(scene.grid,lon,lat);return Number.isFinite(z)?bathyProject(scene,{x:scene.frame.xForLon(lon),y:scene.frame.yForLat(lat),z:z+.2},w,h,view):null;};
+  const draw=(rings,color)=>{ctx.strokeStyle=color;ctx.lineWidth=2;for(const ring of rings||[]){ctx.beginPath();let prev=false;for(const q of ring){const lon=Array.isArray(q)?q[0]:q.lon,lat=Array.isArray(q)?q[1]:q.lat,p=project(lon,lat);if(!p){prev=false;continue;}if(prev)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y);prev=true;}ctx.stroke();}};
+  if(data&&(mode==='habitat'||mode==='all'))for(const [k,color] of [['eelgrass','#9cf568'],['kelp','#e4b64a'],['softBottom','#d5c4a2'],['shellSand','#fff2ba']])for(const rings of data.layers?.[k]?.features||[])draw(rings,color);
+  if(data&&(mode==='sediment'||mode==='all'))for(const f of data.sediment?.features||[])for(const poly of f.polys||[])draw(poly,'#e7a678');
+  for(const level of scene.contourLevels||[]){const segments=bathyContourSegments(scene,level);ctx.beginPath();let first=null;for(const seg of segments){const a=bathyProject(scene,seg[0],w,h,view),b=bathyProject(scene,seg[1],w,h,view);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);if(!first&&a.x>20&&a.x<w-40&&a.y>35&&a.y<h-30)first=a;}ctx.strokeStyle='rgba(230,251,255,.5)';ctx.lineWidth=.8;ctx.stroke();if(first){ctx.fillStyle='#fff';ctx.font='11px system-ui';ctx.fillText(level+' m',first.x,first.y);}}
+  const status=$('marine3dStatus');if(status)status.textContent=(scene.grid.source||'Dybdekilde')+' · prøveavstand '+(scene.grid.samplingApproxM||'ukjent')+' m · '+scene.verticalExaggeration+'×'+(data?' · '+Object.values(data.layers||{}).filter(l=>l.available).length+' naturtypelag':' · kartlag ikke lastet');
+}
 function renderNative3DCanvas(){
   const canvas=native3DCanvas();
   if(!canvas||!nativeThreeDScene||!native3DActiveNow()) return;
@@ -345,6 +355,7 @@ function renderNative3DCanvas(){
   ctx.strokeStyle='rgba(195,246,252,.72)';ctx.lineWidth=1.15;ctx.beginPath();
   for(let r=0;r<scene.grid.height;r++)for(let c=0;c<scene.grid.width-1;c++){const a=scene.vertices[r][c],b=scene.vertices[r][c+1];if(a&&b&&a.sea!==b.sea){const pa=bathyProject(scene,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:0},w,h,nativeThreeDView);ctx.moveTo(pa.x-1,pa.y);ctx.lineTo(pa.x+1,pa.y);}}
   ctx.stroke();
+  drawMarine3dContext(ctx,scene,w,h,nativeThreeDView);
   nativeThreeDProjectedZones=[];
   const zones=latestZones.filter(v=>v?.marker&&v.marker.lon>=scene.grid.west&&v.marker.lon<=scene.grid.east&&v.marker.lat>=scene.grid.south&&v.marker.lat<=scene.grid.north).slice(0,10);
   for(const zone of zones){const c=castForZone(zone);if(!c||c.end.lon<scene.grid.west||c.end.lon>scene.grid.east||c.end.lat<scene.grid.south||c.end.lat>scene.grid.north)continue;const project=q=>bathyProject(scene,{x:scene.frame.xForLon(q.lon),y:scene.frame.yForLat(q.lat),z:2},w,h,nativeThreeDView);const a=project(c.start||zone.marker),b=project(c.end),angle=Math.atan2(b.y-a.y,b.x-a.x),active=zone.id===selectedZoneId;ctx.strokeStyle=active?'#ff9f1c':'#f2d477';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=active?4:2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-8*Math.cos(angle-.45),b.y-8*Math.sin(angle-.45));ctx.lineTo(b.x-8*Math.cos(angle+.45),b.y-8*Math.sin(angle+.45));ctx.closePath();ctx.fill();}
@@ -379,7 +390,8 @@ async function refreshNative3DMap(){
   try{
     const grid=await fetchBathymetryGrid();
     if(token!==nativeThreeDLoadToken||!native3DActiveNow()) return;
-    nativeThreeDScene=buildBathyScene(grid);nativeThreeDReady=true;bindNative3DCanvas();requestAnimationFrame(()=>{renderNative3DCanvas();if(empty)empty.hidden=true;});
+    nativeThreeDScene=buildBathyScene(grid);marine3dContext=null;nativeThreeDReady=true;clearWarning('3d');
+    if(grid.waterType!=='freshwater'&&!freshwaterFishTypes.has($('fishType')?.value)){const query=new URLSearchParams({bbox:[grid.west,grid.south,grid.east,grid.north].join(','),zoom:String(map.getZoom())});fetch('/api/marine-3d-context?'+query).then(r=>r.ok?r.json():null).then(data=>{if(token!==nativeThreeDLoadToken||!native3DActiveNow())return;marine3dContext=data;renderNative3DCanvas();}).catch(()=>{});}bindNative3DCanvas();requestAnimationFrame(()=>{renderNative3DCanvas();if(empty)empty.hidden=true;});
   }catch(error){
     if(token!==nativeThreeDLoadToken) return;
     nativeThreeDReady=false;nativeThreeDScene=null;
@@ -472,7 +484,7 @@ function smoothBathymetryGrid(grid,passes=1){
   }
   return {...grid,elevations,depths};
 }
-function bathyContourLevels(maxDepth){return [2,5,10,15,20,30,40,50,75,100,150].filter(v=>v<maxDepth*.98);}
+function bathyContourLevels(maxDepth){return [0.5,1,2,3,5,7,10,15,20,30,40,50,75,100,150].filter(v=>v<maxDepth*.98);}
 function bathyContourSegments(scene,level){
   const out=[];
   const edgePoint=(a,b)=>{const da=a?.depth,db=b?.depth;if(!Number.isFinite(da)||!Number.isFinite(db)||(da-level)*(db-level)>0||da===db)return null;const t=(level-da)/(db-da);if(t<0||t>1)return null;return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t,depth:level};};
@@ -483,7 +495,7 @@ function bathyContourSegments(scene,level){
   return out;
 }
 function buildBathyScene(grid){
-  const smoothPasses=2;grid=smoothBathymetryGrid(grid,smoothPasses);
+  const smoothPasses=0;grid=smoothBathymetryGrid(grid,smoothPasses);
   const frame=bathyLocalFrame(grid),vertices=[];
   const lonForCol=i=>grid.west+(grid.east-grid.west)*i/Math.max(1,grid.width-1);
   const latForRow=i=>grid.north-(grid.north-grid.south)*i/Math.max(1,grid.height-1);
@@ -499,7 +511,7 @@ function buildBathyScene(grid){
   }
   const widthM=Math.abs(frame.xForLon(grid.east)-frame.xForLon(grid.west)),heightM=Math.abs(frame.yForLat(grid.north)-frame.yForLat(grid.south));
   const maxXY=Math.max(1,widthM,heightM),verticalSpan=Math.max(20,depthCap+landCap);
-  const verticalExaggeration=bathyClamp((maxXY/verticalSpan)*.105,1.45,4.2);
+  const verticalExaggeration=Number($('marine3dExaggeration')?.value)||3;
   const triangles=[];
   const addTri=(a,b,c)=>{const vals=[a,b,c].filter(Boolean);if(vals.length!==3)return;const seaCount=vals.filter(v=>v.sea).length;const avgDepth=vals.reduce((n,v)=>n+(v.depth||0),0)/3;const avgZ=vals.reduce((n,v)=>n+v.z,0)/3;triangles.push({v:vals,sea:seaCount>=2,depth:avgDepth,z:avgZ});};
   for(let r=0;r<grid.height-1;r++)for(let c=0;c<grid.width-1;c++){const a=vertices[r][c],b=vertices[r][c+1],d=vertices[r+1][c],e=vertices[r+1][c+1];addTri(a,b,e);addTri(a,e,d);}
@@ -1344,9 +1356,9 @@ function setAerialCompare(active){
 }
 function applyMapStyle() {
   const freshwater=freshwaterFishTypes.has($('fishType').value);
-  const allowed=new Set(['fishing','topo','3d','satellite','aerial','chart']);
+  const allowed=new Set(['fishing','3d','satellite','aerial','chart']);
   let style=$('mapStyle').value;
-  if(!allowed.has(style))style=freshwater?'fishing':'topo';
+  if(!allowed.has(style))style='fishing';
   if(freshwater&&style==='chart')style='fishing';
   $('mapStyle').value=style;
   for(const layer of [standardLayer,topoLayer,satelliteLayer,seaChartLayer,detailedDepthLayer]) if(map.hasLayer(layer)) map.removeLayer(layer);
@@ -1391,7 +1403,7 @@ function updateWaterModeUI() {
   const threeDOption=$('mapStyle')?.querySelector('option[value="3d"]');
   if(fishingOption)fishingOption.textContent=freshwater?'Fiskekart – NVE dybder':'Fiskekart – sjødybder';
   if(chartOption){chartOption.disabled=freshwater;chartOption.hidden=freshwater;}
-  if(threeDOption)threeDOption.textContent=freshwater?'3D bunn – NVE':'3D bunn / terreng';
+  if(threeDOption)threeDOption.textContent=freshwater?'3D bunn – NVE':'3D bunn / marine kartlag';
   if($('mapStyle').value==='marine-depth') $('mapStyle').value='fishing';
   $('multiSpeciesCard').hidden=!allMode;
   $('insightsCard').hidden=allMode;
@@ -1594,7 +1606,7 @@ function factorRowsHtml(factors=[]){
 }
 function habitatDetailHtml(habitat={}){
   if(!habitat?.serviceAvailable) return '<p class="muted">Marine naturtypedata var ikke tilgjengelig i denne analysen. Sonen rangeres fortsatt på dybde, kyststruktur og liveforhold.</p>';
-  const signals=Array.isArray(habitat.signals)?habitat.signals:[];
+  const signals=Array.isArray(habitat.signals)?habitat.signals.slice():[];if(habitat.substrate?.label)signals.push('Bunntype: '+habitat.substrate.label+' (NGU)');
   return `<div class="habitat-pills">${signals.length?signals.map(x=>`<span>${escapeHtml(x)}</span>`).join(''):'<span>Ingen registrert naturtype akkurat på punktet</span>'}</div><p class="detail-caveat">Kildedekning ${Math.round(habitat.serviceCoveragePercent||0)} %. Manglende registrering betyr ikke at naturtypen ikke finnes fysisk.</p>`;
 }
 function legalDetailHtml(legal={}){
@@ -1703,7 +1715,8 @@ function renderSelectedZone(zone){
   const distance=Number.isFinite(zone.distanceM)?formatDistance(zone.distanceM):'Ingen avstandsgrense';
   const summary=compactReasonText(zone.analysis?.summary||zone.reason||'');
   const cast=castForZone(zone);
-  const castInfo=cast?`<div class="selected-cast"><b>↗ ${zone.fishingMode==='shore'?'Fra land: ':''}Kast ${Math.round(cast.bearing)}° · ca. ${Math.round(cast.lengthM)} m</b><small>${escapeHtml(cast.basis||'Veiledende kasteretning. Kontroller lokale forhold.')}</small></div>`:'<p class="selected-cast-unknown">Ingen sikker kasteretning beregnet for punktet.</p>';
+  const castProfile=cast?.profile?.length?`<small>Bunn langs kast: ${cast.minDepth}–${cast.maxDepth} m · anbefalt slukdybde ${cast.workingDepth.minM}–${cast.workingDepth.maxM} m</small><small>${cast.profile.map(p=>p.distanceM+' m: '+p.depth+' m').join(' · ')}</small><small>${(cast.factors||[]).map(f=>escapeHtml(f.label)+': '+f.score).join(' · ')}</small>`:'';
+  const castInfo=cast?`<div class="selected-cast"><b>↗ ${zone.fishingMode==='shore'?'Fra land: ':''}Kast ${Math.round(cast.bearing)}° · ca. ${Math.round(cast.lengthM)} m</b><small>${escapeHtml(cast.basis||'Veiledende kasteretning. Kontroller lokale forhold.')}</small>${castProfile}</div>`:'<p class="selected-cast-unknown">Ingen sikker kasteretning beregnet for punktet.</p>';
   const photo=zone.photoHint;
   const photoHint=photo?`<div class="photo-hint"><b>${escapeHtml(photo.label)}</b><br>${escapeHtml(photo.detail)} Tolket fra flyfoto. Se Dybde og struktur for eventuell NVE-dybde.<br><button class="secondary" type="button" id="selectedAerial">Vis punkt på flyfoto</button></div>`:'';
   holder.innerHTML=`<div class="selected-title-row"><div><span class="card-label">#${number} · ${escapeHtml(fishLabel)}</span><h2>${escapeHtml(zone.waterName||zone.name||'Anbefalt sone')}</h2></div><strong class="score-badge">${Math.round(zone.score||0)}/100</strong></div><div class="selected-chips"><span>${escapeHtml(zone.name||'')}</span><span>${escapeHtml(distance)}</span>${zone.fishingMode==='shore'?`<span>Landfiske · ${Math.ceil(zone.shore?.distanceM||0)} m fra ${zone.shore?.method==='terrain'?'landprøve (beregnet)':'kartlagt strand'}</span>`:'<span>Båtfiske</span>'}</div><p class="selected-reason">${escapeHtml(summary)}</p>${castInfo}${photoHint}${biteGuideHtml(zone)}${lureDetailsHtml(lure,presentation,fly)}${analysisDetailsHtml(zone)}<button class="secondary selected-map-button" type="button" id="selectedGo">Vis punkt på kartet</button>`;
@@ -1807,6 +1820,8 @@ $('showAerial').addEventListener('click',()=>{$('mapStyle').value=$('mapStyle').
 $('aerialCompareCenter').addEventListener('click',()=>syncAerialCompare());
 $('aerialCompareExpand').addEventListener('click',()=>{const url=new URL($('aerialCompareExternal').href);const [lat,lng]=(url.searchParams.get('c')||'').split(',').map(Number);if(Number.isFinite(lat)&&Number.isFinite(lng))openAerialMap({lat,lng},Number(url.searchParams.get('z')));else openAerialMap();});
 $('aerialViewer').addEventListener('close',()=>$('aerialFrame').removeAttribute('src'));
+$('marine3dLayer')?.addEventListener('change',()=>renderNative3DCanvas());
+$('marine3dExaggeration')?.addEventListener('change',()=>{if(nativeThreeDScene){nativeThreeDScene.verticalExaggeration=Number($('marine3dExaggeration').value)||3;renderNative3DCanvas();}if(bathyScene){bathyScene.verticalExaggeration=Number($('marine3dExaggeration').value)||3;renderBathyCanvas();}});
 $('threeDTopView')?.addEventListener('click',()=>{if(threeDMap)threeDMap.easeTo({pitch:0,bearing:0,duration:450});else native3DCamera('top');});
 $('bathyTopView')?.addEventListener('click',()=>bathyCamera('top'));
 $('bathyPitchView')?.addEventListener('click',()=>bathyCamera('pitch'));
@@ -1839,7 +1854,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=55.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=56.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
@@ -1849,8 +1864,8 @@ if(['0','250','500','1000','2000'].includes(String(savedUiState.baseRadius))) $(
 const legacyBathyMapStyle=savedUiState.mapStyle==='bathy3d';
 if(savedUiState.mapStyle==='marine-depth') $('mapStyle').value='fishing';
 else if(legacyBathyMapStyle) $('mapStyle').value='3d';
-else if(['topo','satellite','aerial','fishing','chart','3d'].includes(savedUiState.mapStyle)) $('mapStyle').value=savedUiState.mapStyle;
-else if(['standard','toporaster','terrain','hybrid'].includes(savedUiState.mapStyle)) $('mapStyle').value='fishing';
+else if(['satellite','aerial','fishing','chart','3d'].includes(savedUiState.mapStyle)) $('mapStyle').value=savedUiState.mapStyle;
+else if(['topo','standard','toporaster','terrain','hybrid'].includes(savedUiState.mapStyle)) $('mapStyle').value='fishing';
 if(freshwaterFishTypes.has($('fishType').value)&&$('mapStyle').value==='chart')$('mapStyle').value='fishing';
 $('nationalSeaTroutToggle')?.setAttribute('aria-pressed',String(showNationalSeaTrout));
 $('nationalSeaTroutToggle')?.classList.toggle('layer-active',showNationalSeaTrout);
