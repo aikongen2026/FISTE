@@ -352,8 +352,8 @@ function renderNative3DCanvas(){
   zones.forEach((zone,index)=>{const z=(bathyGridValueAt(scene.grid,zone.marker.lon,zone.marker.lat)??0)+2;const p=bathyProject(scene,{x:scene.frame.xForLon(zone.marker.lon),y:scene.frame.yForLat(zone.marker.lat),z},w,h,nativeThreeDView);nativeThreeDProjectedZones.push({x:p.x,y:p.y,id:zone.id});ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle=threeDFeatureColor(zone);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.78)';ctx.shadowBlur=3;ctx.fillText(`${index+1} · ${Number.isFinite(zone.depth?.meters)?zone.depth.meters.toFixed(1)+' m':Math.round(zone.score||0)}`,p.x,p.y-10);ctx.shadowBlur=0;});
   const focusPoint=liveActive&&livePosition?{lat:livePosition.lat,lon:livePosition.lon,color:'#38d477',radius:7}:{lat:map.getCenter().lat,lon:map.getCenter().lng,color:'#ef4444',radius:6};
   if(focusPoint.lon>=scene.grid.west&&focusPoint.lon<=scene.grid.east&&focusPoint.lat>=scene.grid.south&&focusPoint.lat<=scene.grid.north){const z=(bathyGridValueAt(scene.grid,focusPoint.lon,focusPoint.lat)??0)+3;const p=bathyProject(scene,{x:scene.frame.xForLon(focusPoint.lon),y:scene.frame.yForLat(focusPoint.lat),z},w,h,nativeThreeDView);ctx.beginPath();ctx.arc(p.x,p.y,focusPoint.radius,0,Math.PI*2);ctx.fillStyle=focusPoint.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
-  ctx.fillStyle='rgba(222,244,234,.92)';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('3D terreng / bunn',12,12);
-  ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(222,244,234,.88)';ctx.fillText(`${scene.grid.waterType==='freshwater'?'NVE':'Kartverket'} · prøver ca. ${scene.grid.sampling||scene.grid.samplingApproxM||'–'} m · høyde ×${scene.verticalExaggeration.toFixed(1)}`,12,h-14);
+  ctx.fillStyle='rgba(222,244,234,.92)';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(scene.mode==='relief'?'3D skyggerelieff':scene.mode==='current'?(scene.overlay?'Norfjords160 · historisk overflatestrøm':'Strømdata utilgjengelig · grå bunnmodell'):'3D dybdekart · dybde i meter',12,12);
+  ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(222,244,234,.88)';ctx.fillText(`${scene.grid.waterType==='freshwater'?'NVE':'Kartverket'} · prøver ca. ${scene.grid.sampling||scene.grid.samplingApproxM||'–'} m · kilde ${scene.grid.sourceResolution?scene.grid.sourceResolution+' m':'ukjent'} · høyde ×${scene.verticalExaggeration.toFixed(1)}`,12,h-14);
 }
 function native3DCamera(kind='pitch'){
   if(kind==='top'){nativeThreeDView.yaw=0;nativeThreeDView.pitch=0;nativeThreeDView.zoom=.98;}
@@ -461,18 +461,28 @@ function bathyTriangleShade(vertices,exaggeration=1){
   return bathyClamp(.5+.7*(-.5*n[0]+.5*n[1]+Math.SQRT1_2*n[2])/len,.42,1.2);
 }
 function bathyOverlayColor(scene,t,base){
-  if(!t.sea||!scene.overlay?.pixels)return base;
-  const {grid}=scene,p=scene.overlay.pixels;
-  const row=t.v.reduce((a,v)=>a+v.row,0)/t.v.length,col=t.v.reduce((a,v)=>a+v.col,0)/t.v.length;
-  const x=Math.round(col/Math.max(1,grid.width-1)*127),y=Math.round(row/Math.max(1,grid.height-1)*127),i=(y*128+x)*4;
-  if(p[i+3]<32)return base;
-  if(scene.overlay.kind==='relief'){
-    const shade=.65+.55*(p[i]+p[i+1]+p[i+2])/765;
-    return bathySeaColor(t.depth,scene.depthCap,t.shade*shade);
+  if(!t.sea)return base;
+  const mode=scene.mode||'none',v=t.v[0],shade=bathyClamp(t.shade??1,.42,1.2);
+  if(mode==='none')return base;
+  // Different visual modes are independent of network availability.
+  // Local shaded relief is derived from the original terrain normals, not a new survey.
+  const relief=bathyClamp(Math.round(130+(shade-.8)*200),48,220);
+  let neutral=mode==='relief'?[relief,relief,relief]:[66,79,83];
+  const pixels=scene.overlay?.kind===mode?scene.overlay.pixels:null;
+  if(pixels&&v){
+    const x=bathyClamp(Math.round(v.col/Math.max(1,scene.grid.width-1)*127),0,127),y=bathyClamp(Math.round(v.row/Math.max(1,scene.grid.height-1)*127),0,127),i=(y*128+x)*4;
+    if(pixels[i+3]>=32){
+      if(mode==='relief'){
+        const gray=(pixels[i]+pixels[i+1]+pixels[i+2])/3;
+        const g=Math.round(relief*.55+gray*.45);neutral=[g,g,g];
+      }else{
+        // Source-defined colours, no invented speeds and no recolouring based on depth.
+        const alpha=pixels[i+3]/255;
+        neutral=neutral.map((n,j)=>Math.round(n*(1-alpha)+pixels[i+j]*alpha));
+      }
+    }
   }
-  const rgb=base.match(/\d+/g)?.map(Number);if(!rgb)return base;
-  const a=.65*p[i+3]/255;
-  return 'rgb('+rgb.map((v,j)=>Math.round(v*(1-a)+p[i+j]*a)).join(',')+')';
+  return 'rgb('+neutral.join(',')+')';
 }
 // Smooth visual normals only: original depths and elevations remain unchanged.
 function bathySurfaceNormals(vertices,exaggeration){
@@ -489,9 +499,10 @@ function bathySurfaceNormals(vertices,exaggeration){
 function bathyPaintSurface(ctx,scene,w,h,view){
   const projected=new Map();
   for(const row of scene.vertices)for(const v of row)if(v)projected.set(v,bathyProject(scene,v,w,h,view));
-  const polys=scene.triangles.map(t=>{const p=t.v.map(v=>projected.get(v));return {t,p,d:(p[0].depth+p[1].depth+p[2].depth)/3};}).sort((a,b)=>a.d-b.d);
+  const polys=scene.triangles.map(t=>{const p=t.v.map(v=>projected.get(v)||bathyProject(scene,v,w,h,view));return {t,p,d:(p[0].depth+p[1].depth+p[2].depth)/3};}).sort((a,b)=>a.d-b.d);
   for(const {t,p} of polys){
-    const shades=t.v.map(v=>scene.normals.get(v)??t.shade);
+    const shadeMap=scene.mode==='relief'?scene.reliefNormals:scene.normals;
+    const shades=t.v.map(v=>shadeMap?.get(v)??t.shade);
     const color=(v,i)=>{
       const part={...t,v:[v],depth:v.depth??t.depth,shade:shades[i]};
       return bathyOverlayColor(scene,part,t.sea?bathySeaColor(part.depth,scene.depthCap,shades[i]):bathyLandColor(Math.max(0,v.z),scene.landCap,shades[i]));
@@ -524,10 +535,12 @@ function bathyPaintContours(ctx,scene,w,h,view){
 }
 function bathyPaintScale(ctx,scene,w,h,view){
   const x=w-22,y=h-36,height=Math.min(125,h*.25),g=ctx.createLinearGradient(0,y-height,0,y);
+  if(scene.mode!=='current'&&scene.mode!=='relief'){
   for(let i=0;i<=10;i++)g.addColorStop(i/10,bathySeaColor(scene.depthCap*i/10,scene.depthCap,1));
   ctx.fillStyle=g;ctx.fillRect(x-9,y-height,9,height);ctx.strokeStyle='rgba(230,250,255,.5)';ctx.strokeRect(x-9,y-height,9,height);
   ctx.fillStyle='#e7f7ff';ctx.font='600 10px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
   ctx.fillText('0 m',x-13,y-height);ctx.fillText(Math.round(scene.depthCap/2)+' m',x-13,y-height/2);ctx.fillText(scene.depthCap+' m+',x-13,y);
+  }
   const nx=w-32,ny=65,dx=-Math.sin(view.yaw)*17,dy=-Math.cos(view.yaw)*17;
   ctx.strokeStyle='#e7f7ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(nx+dx,ny+dy);ctx.stroke();ctx.textAlign='center';ctx.fillText('N',nx+dx*1.4,ny+dy*1.4);
 }
@@ -535,32 +548,41 @@ function bathyPaintScale(ctx,scene,w,h,view){
 function bathyOverlayMode(){return $('threeDOverlayMode')?.value||'none';}
 async function loadBathyOverlay(scene,render){
   if(!scene)return;
-  const kind=bathyOverlayMode(),token=(scene.overlayToken||0)+1;scene.overlayToken=token;scene.overlay=null;render();
+  const kind=bathyOverlayMode(),token=(scene.overlayToken||0)+1;
+  scene.overlayToken=token;scene.mode=kind;scene.overlay=null;render();
   const label=scene===nativeThreeDScene?$('threeDOverlayStatus'):$('bathyOverlayStatus');
-  if(kind==='none'||scene.grid.waterType==='freshwater'){
-    if(label)label.textContent=(scene.grid.waterType==='freshwater'?'NVE':'Kartverket')+' · prøveavstand ca. '+(scene.grid.sampling||scene.grid.samplingApproxM||'–')+' m (ikke kildens oppløsning)';return;
-  }
-  if(label)label.textContent='Henter kartlag …';
+  const g=scene.grid,fresh=g.waterType==='freshwater';
+  const provenance=(fresh?'NVE':'Kartverket')+' · prøveavstand ca. '+(g.sampling||g.samplingApproxM||'–')+' m · kildens oppløsning '+(g.sourceResolution?g.sourceResolution+' m':'ikke dokumentert');
+  const active=()=>scene.overlayToken===token&&(scene===nativeThreeDScene||scene===bathyScene);
+  const legend=$('threeDCurrentLegend');if(legend)legend.hidden=true;
+  if(kind==='none'){if(label)label.textContent=provenance;return;}
+  if(kind==='current'&&fresh){if(label)label.textContent='Norfjords160 dekker ikke ferskvann. Grå bunnmodell uten strømdata.';return;}
+  if(label)label.textContent=kind==='relief'?'Lokalt skyggerelieff · '+provenance+(fresh?'':' · henter eventuelt Kartverket-raster …'):'Henter historisk overflatestrøm (2018–2020, 160 m) …';
+  if(fresh)return;
   try{
-    const g=scene.grid,bbox=[g.west,g.south,g.east,g.north].join(',');
+    const bbox=[g.west,g.south,g.east,g.north].join(',');
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),19000);
-    let response,data;try{response=await fetch('/api/bathymetry-overlay?kind='+kind+'&bbox='+encodeURIComponent(bbox)+'&zoom=13',{signal:controller.signal});data=await response.json();}finally{clearTimeout(timer);}
-    if(scene.overlayToken!==token||(scene!==nativeThreeDScene&&scene!==bathyScene))return;
+    let response,data;try{response=await fetch('/api/bathymetry-overlay?kind='+kind+'&bbox='+encodeURIComponent(bbox)+'&zoom=13',{signal:controller.signal,cache:'no-store'});data=await response.json();}finally{clearTimeout(timer);}
+    if(!active())return;
     if(!response.ok||!data.available||typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error(data.reason||'Ingen bekreftet dekning');
-    const img=new Image();img.src=data.image;await img.decode();
-    if(scene.overlayToken!==token)return;
+    const img=new Image();img.src=data.image;await img.decode();if(!active())return;
     const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,128,128);
     scene.overlay={kind,pixels:ctx.getImageData(0,0,128,128).data};
-    if(label)label.textContent=data.source+' · '+data.title;render();
-  }catch(error){if(scene.overlayToken===token&&label)label.textContent=(error.message||'Kartlag utilgjengelig')+' · lokalt relieff';}
+    if(label)label.textContent=kind==='current'?'HI · Norfjords160 · gjennomsnittlig overflatestrøm 2018–2020 · 160 m · ikke sanntid':'Lokalt skyggerelieff + '+data.source+' · '+provenance;
+    if(legend&&kind==='current')legend.hidden=false;
+    render();
+  }catch(error){if(!active())return;if(label)label.textContent=kind==='relief'?'Lokalt skyggerelieff · '+provenance+' · eksternt raster utilgjengelig':'Ingen bekreftet strømdekning: '+(error.message||'kartkilde utilgjengelig')+' · grå bunnmodell uten strømdata';render();}
 }
 
 function bathyClamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function bathyMix(a,b,t){t=bathyClamp(t,0,1);return Math.round(a+(b-a)*t);}
 function bathySeaColor(depth,cap,shade=1){
-  const t=bathyClamp((depth||0)/Math.max(1,cap),0,1),m=t<.45?t/.45:(t-.45)/.55;
-  const a=t<.45?[157,232,239]:[44,159,202],b=t<.45?[44,159,202]:[6,47,93];
-  return `rgb(${bathyClamp(Math.round(bathyMix(a[0],b[0],m)*shade),0,255)},${bathyClamp(Math.round(bathyMix(a[1],b[1],m)*shade),0,255)},${bathyClamp(Math.round(bathyMix(a[2],b[2],m)*shade),0,255)})`;
+  // Fixed shallow-water breakpoints make banks and channels comparable across views.
+  const stops=[[0,[238,235,164]],[1,[178,226,163]],[3,[82,211,182]],[5,[43,185,203]],[10,[37,139,197]],[20,[24,92,169]],[50,[13,52,119]],[100,[9,31,80]],[180,[6,19,55]]];
+  const d=bathyClamp(Number.isFinite(depth)?depth:0,0,180);
+  const hi=stops.findIndex(p=>p[0]>=d),a=stops[Math.max(0,hi-1)],b=stops[Math.max(0,hi)];
+  const t=a[0]===b[0]?0:(d-a[0])/(b[0]-a[0]),light=bathyClamp(.55+.45*shade,.72,1.1);
+  return 'rgb('+a[1].map((c,i)=>bathyClamp(Math.round(bathyMix(c,b[1][i],t)*light),0,255)).join(',')+')';
 }
 function bathyLandColor(height,cap,shade=1){
   const t=bathyClamp((height||0)/Math.max(1,cap),0,1),a=[49,78,63],b=[16,37,31];
@@ -594,6 +616,27 @@ function bathyContourSegments(scene,level){
   }
   return out;
 }
+// Split mixed land/water triangles at the interpolated zero-elevation shoreline.
+// Never bridge missing samples or change any original depth value.
+function bathyClipTriangle(vertices,sea){
+  if(!vertices.every(Boolean))return [];
+  const inside=v=>v.sea===sea;
+  const out=[];
+  for(let i=0;i<vertices.length;i++){
+    const a=vertices[i],b=vertices[(i+1)%vertices.length],ai=inside(a),bi=inside(b);
+    if(ai)out.push(a);
+    if(ai!==bi){
+      const t=bathyClamp(a.z===b.z?.5:a.z/(a.z-b.z),0,1);
+      out.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:0,depth:sea?0:null,sea,row:a.row+(b.row-a.row)*t,col:a.col+(b.col-a.col)*t});
+    }
+  }
+  const triangles=[];
+  for(let i=1;i+1<out.length;i++){
+    const a=out[0],b=out[i],c=out[i+1];
+    if(Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))>1e-6)triangles.push([a,b,c]);
+  }
+  return triangles;
+}
 function buildBathyScene(grid){
   const smoothPasses=0;grid=smoothBathymetryGrid(grid,smoothPasses);
   const frame=bathyLocalFrame(grid),vertices=[];
@@ -613,12 +656,16 @@ function buildBathyScene(grid){
   const maxXY=Math.max(1,widthM,heightM),verticalSpan=Math.max(20,depthCap+landCap);
   const verticalExaggeration=bathyClamp((maxXY/verticalSpan)*.075,1,2.25);
   const triangles=[];
-  const addTri=(a,b,c)=>{const vals=[a,b,c].filter(Boolean);if(vals.length!==3)return;const seaCount=vals.filter(v=>v.sea).length;const avgDepth=vals.reduce((n,v)=>n+(v.depth||0),0)/3;const avgZ=vals.reduce((n,v)=>n+v.z,0)/3;triangles.push({v:vals,sea:seaCount>=2,depth:avgDepth,z:avgZ,shade:bathyTriangleShade(vals,verticalExaggeration)});};
+  const addTri=(a,b,c)=>{if(!a||!b||!c)return;const original=[a,b,c];
+    const groups=original.every(v=>v.sea===a.sea)?[original]:[...bathyClipTriangle(original,true),...bathyClipTriangle(original,false)];
+    for(const vals of groups){const sea=vals[0].sea,avgDepth=sea?vals.reduce((n,v)=>n+v.depth,0)/3:null,avgZ=vals.reduce((n,v)=>n+v.z,0)/3;triangles.push({v:vals,sea,depth:avgDepth,z:avgZ,shade:bathyTriangleShade(vals,verticalExaggeration)});}
+  };
   for(let r=0;r<grid.height-1;r++)for(let c=0;c<grid.width-1;c++){const a=vertices[r][c],b=vertices[r][c+1],d=vertices[r+1][c],e=vertices[r+1][c+1];addTri(a,b,e);addTri(a,e,d);}
 
   const normals=bathySurfaceNormals(vertices,verticalExaggeration);
+  const reliefNormals=bathySurfaceNormals(vertices,Math.max(4,verticalExaggeration*3));
   const contourLevels=bathyContourLevels(grid.maxDepth||depthCap);
-  return {grid,frame,vertices,triangles,normals,depthCap,landCap,widthM,heightM,maxXY,verticalExaggeration,contourLevels};
+  return {grid,frame,vertices,triangles,normals,reliefNormals,mode:'none',depthCap,landCap,widthM,heightM,maxXY,verticalExaggeration,contourLevels};
 }
 function bathyProject(scene,v,w,h,view=bathyView){
   const yaw=view.yaw,pitch=view.pitch,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -1963,7 +2010,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=61.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=62.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
