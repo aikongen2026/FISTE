@@ -1,4 +1,4 @@
-# Fiste guiden – REV 57
+# Fiste guiden – REV 58
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
@@ -41,3 +41,5 @@ Dataene brukes som biologisk kontekst og regelvarsling, **ikke** som automatisk 
 
 ## REV57
 Felles 3D-renderer med myk normalbelysning, uten kontrasterende trekantnett, dybdekoter og målepunktavstand. Dybdegeometrien beholdes; grafisk utjevning gir ikke høyere måleoppløsning. Høydeoverdrivelse er begrenset til 2,25. Datadekning kontrolleres separat fra regresjonstester.
+
+REV58: Ett hovedkart, lokal dybdevisning som standard, valgfritt radiusutsnitt. Prøveavstand er ikke kildeoppløsning.

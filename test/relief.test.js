@@ -42,3 +42,19 @@ test('REV57 both views paint depth contours, depth scale and no contrasting mesh
  for(const fn of ['bathyPaintContours','bathyPaintScale'])for(const view of ['nativeThreeDView','bathyView'])assert.ok(app.includes(fn+'(ctx,scene,w,h,'+view+')'));
  assert.ok(app.includes('ctx.strokeStyle=fill;'));assert.ok(app.includes('bathySurfaceNormals(vertices,verticalExaggeration)'));
 });
+
+test('REV58 radius bounds retain base and fit sampling budget',()=>{
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ const start=app.indexOf('function focusedBathyBounds('),end=app.indexOf('\nfunction bathyBounds(',start);
+ const bounds=vm.runInNewContext('('+app.slice(start,end)+')');
+ const base={lat:59.15,lon:10.9};
+ for(const radius of [250,500,1000,2000]){
+   const b=bounds(base,radius);
+   assert.ok(b.west<base.lon&&b.east>base.lon&&b.south<base.lat&&b.north>base.lat);
+   const plan=require('../server').bathymetryGridPlan({...b,zoom:16,quality:'standard'});
+   assert.ok(plan.totalPoints<=2400);
+   if(radius===500)assert.ok(plan.spacingM<=30, 'spacing: '+plan.spacingM);
+ }
+ assert.equal(bounds(null,500),null);
+ assert.equal(bounds(base,0),null);
+});
