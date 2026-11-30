@@ -1,6 +1,6 @@
 const uiStateKey='fiste-guiden-ui-state-v3';
 function readUiState(){try{return JSON.parse(localStorage.getItem(uiStateKey)||'{}')||{};}catch{return {};}}
-function saveUiState(){try{const c=map.getCenter();localStorage.setItem(uiStateKey,JSON.stringify({fishType:$('fishType')?.value||'',fishGoal:$('fishGoal')?.value||'numbers',fishingMode:$('fishingMode')?.value||'boat',baseRadius:$('baseRadius')?.value||'500',mapStyle:$('mapStyle')?.value||'topo',center:[c.lat,c.lng],zoom:map.getZoom(),basePoint,nationalSeaTrout:showNationalSeaTrout}));}catch{}}
+function saveUiState(){try{const c=map.getCenter();localStorage.setItem(uiStateKey,JSON.stringify({fishType:$('fishType')?.value||'',fishGoal:$('fishGoal')?.value||'numbers',fishingMode:$('fishingMode')?.value||'boat',baseRadius:$('baseRadius')?.value||'500',mapStyle:$('mapStyle')?.value||'fishing',center:[c.lat,c.lng],zoom:map.getZoom(),basePoint,nationalSeaTrout:showNationalSeaTrout}));}catch{}}
 const savedUiState=readUiState();
 const initialCenter=Array.isArray(savedUiState.center)&&savedUiState.center.length===2?savedUiState.center:[59.21,10.93];
 const initialZoom=Number.isFinite(savedUiState.zoom)?savedUiState.zoom:12;
@@ -407,12 +407,20 @@ let bathyResizeObserver=null;
 let bathyProjectedZones=[];
 const bathyView={yaw:-0.55,pitch:0.88,zoom:1,pointers:new Map(),moved:false,lastPinch:0};
 function isBathy3DMode(){return bathyActive&&Boolean($('bathyPanel')?.open);}
+function focusedBathyBounds(base,radius){
+  if(!base||![base.lat,base.lon,radius].every(Number.isFinite)||radius<250||radius>2000)return null;
+  const pad=radius*1.18+60,latPad=pad/110540,lonPad=pad/(111320*Math.max(.15,Math.cos(base.lat*Math.PI/180)));
+  return {west:base.lon-lonPad,south:base.lat-latPad,east:base.lon+lonPad,north:base.lat+latPad,centerLat:base.lat,centerLon:base.lon,focused:true};
+}
 function bathyBounds(){
   const b=map.getBounds();let west=b.getWest(),east=b.getEast(),south=b.getSouth(),north=b.getNorth();
   const c=map.getCenter(),maxSpan=.16;
+  const radius=Number($('baseRadius')?.value)||0;
+  const focus=$('threeDAreaMode')?.value!=='viewport'?focusedBathyBounds(currentAnalysisBase(),radius):null;
+  if(focus)return focus;
   if(east-west>maxSpan){west=c.lng-maxSpan/2;east=c.lng+maxSpan/2;}
   if(north-south>maxSpan){south=c.lat-maxSpan/2;north=c.lat+maxSpan/2;}
-  return {west,south,east,north,centerLat:c.lat,centerLon:c.lng};
+  return {west,south,east,north,centerLat:c.lat,centerLon:c.lng,focused:false};
 }
 function bathyLocalFrame(grid){
   const centerLat=(grid.south+grid.north)/2,centerLon=(grid.west+grid.east)/2;
@@ -426,7 +434,7 @@ function bathyGridValueAt(grid,lon,lat){
   return grid.elevations?.[row]?.[col]??null;
 }
 async function fetchBathymetryGrid(){
-  const requested=bathyBounds(),zoom=Math.max(10,Math.min(18,Math.round(map.getZoom())));
+  const requested=bathyBounds(),zoom=requested.focused?16:Math.max(10,Math.min(18,Math.round(map.getZoom())));
   const mobile=window.matchMedia?.('(max-width: 850px)').matches||navigator.maxTouchPoints>0;
   const quality=mobile?'mobile':'standard';
   const water=freshwaterFishTypes.has($('fishType')?.value)?'freshwater':'saltwater';
@@ -524,7 +532,7 @@ function bathyPaintScale(ctx,scene,w,h,view){
   ctx.strokeStyle='#e7f7ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(nx+dx,ny+dy);ctx.stroke();ctx.textAlign='center';ctx.fillText('N',nx+dx*1.4,ny+dy*1.4);
 }
 
-function bathyOverlayMode(){return $('bathyOverlayMode')?.value||'relief';}
+function bathyOverlayMode(){return $('threeDOverlayMode')?.value||'none';}
 async function loadBathyOverlay(scene,render){
   if(!scene)return;
   const kind=bathyOverlayMode(),token=(scene.overlayToken||0)+1;scene.overlayToken=token;scene.overlay=null;render();
@@ -607,7 +615,7 @@ function buildBathyScene(grid){
   const triangles=[];
   const addTri=(a,b,c)=>{const vals=[a,b,c].filter(Boolean);if(vals.length!==3)return;const seaCount=vals.filter(v=>v.sea).length;const avgDepth=vals.reduce((n,v)=>n+(v.depth||0),0)/3;const avgZ=vals.reduce((n,v)=>n+v.z,0)/3;triangles.push({v:vals,sea:seaCount>=2,depth:avgDepth,z:avgZ,shade:bathyTriangleShade(vals,verticalExaggeration)});};
   for(let r=0;r<grid.height-1;r++)for(let c=0;c<grid.width-1;c++){const a=vertices[r][c],b=vertices[r][c+1],d=vertices[r+1][c],e=vertices[r+1][c+1];addTri(a,b,e);addTri(a,e,d);}
-  $('bathyDepthMax').textContent=`${depthCap} m+`;
+
   const normals=bathySurfaceNormals(vertices,verticalExaggeration);
   const contourLevels=bathyContourLevels(grid.maxDepth||depthCap);
   return {grid,frame,vertices,triangles,normals,depthCap,landCap,widthM,heightM,maxXY,verticalExaggeration,contourLevels};
@@ -751,6 +759,7 @@ function clearBasePoint(){
   saveUiState();
   setState('ready','Base fjernet · avstandsfilter er slått av.');
   loadZones({immediate:true});
+  scheduleNative3DRefresh(350);
 }
 function setBasePoint(latlng,{label='Base',focus=true}={}){
   basePoint={lat:Number(latlng.lat),lon:Number(latlng.lng)};
@@ -765,6 +774,7 @@ function setBasePoint(latlng,{label='Base',focus=true}={}){
   if(focus) focusBaseRadius();
   syncAerialCompare(latlng);
   loadZones({immediate:true});
+  scheduleNative3DRefresh(350);
 }
 // Only draw directions checked by the backend; no guessed compass angle or length.
 function castForZone(zone){
@@ -1448,9 +1458,9 @@ function setAerialCompare(active){
 }
 function applyMapStyle() {
   const freshwater=freshwaterFishTypes.has($('fishType').value);
-  const allowed=new Set(['fishing','topo','3d','satellite','aerial','chart']);
+  const allowed=new Set(['fishing','3d','satellite','aerial','chart']);
   let style=$('mapStyle').value;
-  if(!allowed.has(style))style=freshwater?'fishing':'topo';
+  if(!allowed.has(style))style='fishing';
   if(freshwater&&style==='chart')style='fishing';
   $('mapStyle').value=style;
   for(const layer of [standardLayer,topoLayer,satelliteLayer,seaChartLayer,detailedDepthLayer]) if(map.hasLayer(layer)) map.removeLayer(layer);
@@ -1904,7 +1914,7 @@ $('retry').addEventListener('click', () => loadZones({immediate:true}));
 $('fishType').addEventListener('change', () => { if($('fishType').value!=='all') $('catchFish').value=$('fishType').value; if(!['aerial','satellite'].includes($('mapStyle').value)) $('mapStyle').value='fishing'; updateFilterSummary(); renderFishingInsights(); updateWaterModeUI(); loadNationalSeaTrout({force:true}); saveUiState(); loadZones({immediate:true}); });
 $('fishGoal').addEventListener('change',()=>{saveUiState();loadZones({immediate:true});});
 $('fishingMode').addEventListener('change',()=>{saveUiState();updateFilterSummary();selectedZoneId=null;renderZones([]);loadZones({immediate:true});});
-$('baseRadius').addEventListener('change',()=>{saveUiState();updateBaseRadiusCircle();if(basePoint&&Number($('baseRadius').value)>0)focusBaseRadius();loadZones({immediate:true});});
+$('baseRadius').addEventListener('change',()=>{saveUiState();updateBaseRadiusCircle();if(basePoint&&Number($('baseRadius').value)>0)focusBaseRadius();loadZones({immediate:true});scheduleNative3DRefresh(350);});
 $('setBase').addEventListener('click',()=>{if(basePoint)clearBasePoint();else setBasePoint(map.getCenter(),{label:'Valgt base'});});
 $('mapStyle').addEventListener('change',()=>{updateFilterSummary();updateMapLegend();applyMapStyle();saveUiState();});
 $('showAerial').addEventListener('click',()=>{$('mapStyle').value=$('mapStyle').value==='aerial'?'fishing':'aerial';updateFilterSummary();updateMapLegend();applyMapStyle();});
@@ -1912,7 +1922,9 @@ $('aerialCompareCenter').addEventListener('click',()=>syncAerialCompare());
 $('aerialCompareExpand').addEventListener('click',()=>{const url=new URL($('aerialCompareExternal').href);const [lat,lng]=(url.searchParams.get('c')||'').split(',').map(Number);if(Number.isFinite(lat)&&Number.isFinite(lng))openAerialMap({lat,lng},Number(url.searchParams.get('z')));else openAerialMap();});
 $('aerialViewer').addEventListener('close',()=>$('aerialFrame').removeAttribute('src'));
 $('threeDTopView')?.addEventListener('click',()=>{if(threeDMap)threeDMap.easeTo({pitch:0,bearing:0,duration:450});else native3DCamera('top');});
-for(const id of ['bathyOverlayMode','threeDOverlayMode']) $(id)?.addEventListener('change',()=>{const value=$(id).value;for(const other of ['bathyOverlayMode','threeDOverlayMode']) if($(other))$(other).value=value;if(native3DActiveNow()&&nativeThreeDScene)void loadBathyOverlay(nativeThreeDScene,renderNative3DCanvas);if(isBathy3DMode()&&bathyScene)void loadBathyOverlay(bathyScene,renderBathyCanvas);});
+$('threeDOverlayMode')?.addEventListener('change',()=>{if(native3DActiveNow()&&nativeThreeDScene)void loadBathyOverlay(nativeThreeDScene,renderNative3DCanvas);});
+$('threeDAreaMode')?.addEventListener('change',()=>scheduleNative3DRefresh(0));
+$('threeDRefresh')?.addEventListener('click',()=>scheduleNative3DRefresh(0));
 $('bathyTopView')?.addEventListener('click',()=>bathyCamera('top'));
 $('bathyPitchView')?.addEventListener('click',()=>bathyCamera('pitch'));
 $('bathyResetView')?.addEventListener('click',()=>bathyResetView());
@@ -1944,7 +1956,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=57.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=58.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
@@ -1954,8 +1966,8 @@ if(['0','250','500','1000','2000'].includes(String(savedUiState.baseRadius))) $(
 const legacyBathyMapStyle=savedUiState.mapStyle==='bathy3d';
 if(savedUiState.mapStyle==='marine-depth') $('mapStyle').value='fishing';
 else if(legacyBathyMapStyle) $('mapStyle').value='3d';
-else if(['topo','satellite','aerial','fishing','chart','3d'].includes(savedUiState.mapStyle)) $('mapStyle').value=savedUiState.mapStyle;
-else if(['standard','toporaster','terrain','hybrid'].includes(savedUiState.mapStyle)) $('mapStyle').value='fishing';
+else if(['satellite','aerial','fishing','chart','3d'].includes(savedUiState.mapStyle)) $('mapStyle').value=savedUiState.mapStyle;
+else if(['topo','standard','toporaster','terrain','hybrid'].includes(savedUiState.mapStyle)) $('mapStyle').value='fishing';
 if(freshwaterFishTypes.has($('fishType').value)&&$('mapStyle').value==='chart')$('mapStyle').value='fishing';
 $('nationalSeaTroutToggle')?.setAttribute('aria-pressed',String(showNationalSeaTrout));
 $('nationalSeaTroutToggle')?.classList.toggle('layer-active',showNationalSeaTrout);
@@ -1968,6 +1980,6 @@ $('exportJson')?.addEventListener('click',exportCatchJson);
 setLiveButton();
 renderLiveHud();
 updateWaterModeUI();
-if(legacyBathyMapStyle&&$('bathyPanel')){$('bathyPanel').open=true;enableBathy3D();}
+
 loadReferenceLayers();
 loadZones({immediate:true});
