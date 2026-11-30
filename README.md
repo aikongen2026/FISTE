@@ -1,4 +1,4 @@
-# Fiste guiden REV50 – Strategy Engine
+# Fiste guiden REV51 – kontekststyrt sjøørretstrategi
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
