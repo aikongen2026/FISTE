@@ -1,6 +1,7 @@
 const seaTroutV51=require('./lib/sea-trout-strategy');
 const marineStructure=require('./lib/marine-structure');
 const shoreAccess=require('./lib/shore-access');
+const reliefLayers=require('./lib/relief-layers');
 const localObs=require('./lib/local-observations');
 const windField=require('./lib/wind-field');
 const http = require('http');
@@ -2597,9 +2598,30 @@ function send(res, code, data, type='application/json; charset=utf-8', extraHead
   const body=type.startsWith('application/json')&&!Buffer.isBuffer(data)&&typeof data!=='string'?JSON.stringify(data):data;
   res.end(body);
 }
+
+async function optionalBathyRaster(kind,bounds){
+  const meta=reliefLayers.SOURCES[kind];
+  const key='3d-wms:'+kind+':'+[bounds.west,bounds.south,bounds.east,bounds.north].map(n=>n.toFixed(5)).join(',');
+  try{
+    return await cached(key,6*60*60*1000,async()=>{
+      const layer=await cached('3d-wms-capabilities:'+kind,24*60*60*1000,async()=>{
+        const xml=await fetchBuffer(reliefLayers.capabilitiesURL(kind),{'User-Agent':MET_USER_AGENT},8000);
+        const selected=reliefLayers.selectLayer(xml.toString('utf8'),kind);
+        if(!selected)throw Error('Ingen entydig kartlagsdefinisjon');
+        return selected;
+      });
+      const data=await fetchBuffer(reliefLayers.mapURL(kind,layer.name,bounds),{'User-Agent':MET_USER_AGENT},8000);
+      if(data.length>1024*1024||data.length<24||data.readUInt32BE(0)!==0x89504e47||data.readUInt32BE(16)!==128||data.readUInt32BE(20)!==128)throw Error('Ugyldig raster');
+      const png=pngParser().sync.read(data);
+      if(!reliefLayers.rasterHasCoverage(png))return {available:false,source:meta.label,reason:'Ingen bekreftet rasterdekning'};
+      return {available:true,source:meta.label,layer:layer.name,title:layer.title,image:'data:image/png;base64,'+data.toString('base64')};
+    });
+  }catch(error){return {available:false,source:meta.label,reason:'Kartkilden svarte ikke eller laget kunne ikke identifiseres'};}
+}
+
 async function handleApi(req,res,url) {
   try {
-    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,shoreTerrainFallbackV55:true,localObservationsV54:true,regionalWindFieldV54:true,absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
+    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,shoreTerrainFallbackV55:true,bathymetryOverlayV56:true,localObservationsV54:true,regionalWindFieldV54:true,absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
     if(url.pathname==='/api/weather') {
       const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon'));
       if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<57||lat>72||lon<3||lon>32) return send(res,400,{error:'Ugyldig lat/lon for Norge'});
@@ -2628,6 +2650,12 @@ async function handleApi(req,res,url) {
       let input;try{input=validateZoneRequest(url.searchParams.get('bbox'),url.searchParams.get('zoom')||'13');}catch(error){return send(res,400,{error:error.message});}
       input={...input,...resolveDepthFocus(input,url.searchParams.get('focusLat'),url.searchParams.get('focusLon'))};
       try{return send(res,200,await freshwaterDepthOverlay(input),'application/json; charset=utf-8',{'Cache-Control':'public, max-age=7200'});}catch(error){return send(res,502,{error:error.message});}
+    }
+    if(url.pathname==='/api/bathymetry-overlay') {
+      let input;try{input=validateZoneRequest(url.searchParams.get('bbox'),url.searchParams.get('zoom')||'13');}catch(error){return send(res,400,{error:error.message});}
+      const kind=url.searchParams.get('kind');
+      if(!Object.hasOwn(reliefLayers.SOURCES,kind)||input.east-input.west>.18||input.north-input.south>.18)return send(res,400,{error:'Ugyldig kartlag eller utsnitt'});
+      return send(res,200,await optionalBathyRaster(kind,input));
     }
     if(url.pathname==='/api/bathymetry-grid') {
       let input;try{input=validateZoneRequest(url.searchParams.get('bbox'),url.searchParams.get('zoom')||'13');}catch(error){return send(res,400,{error:error.message});}
