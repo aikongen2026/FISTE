@@ -184,7 +184,7 @@ let threeDActive=false;
 let threeDSyncing=false;
 let threeDProgrammaticMove=false;
 let threeDErrorCount=0;
-let forceNative3DTerrain=false;
+let forceNative3DTerrain=true;
 let nativeThreeDLoadToken=0;
 let nativeThreeDReady=false;
 let nativeThreeDScene=null;
@@ -334,14 +334,14 @@ function ensureNative3DCanvas(){
 }
 function native3DCanvas(){return $('terrain3DCanvas');}
 function native3DEmpty(){return $('terrain3DEmpty');}
-function native3DActiveNow(){return threeDActive&&$('mapStyle')?.value==='3d';}
+function native3DActiveNow(){return threeDActive&&$('mapStyle')?.value==='3d'&&forceNative3DTerrain;}
 function renderNative3DCanvas(){
   const canvas=native3DCanvas();
   if(!canvas||!nativeThreeDScene||!native3DActiveNow()) return;
   const {ctx,w,h}=bathyEnsureCanvasSize(canvas),scene=nativeThreeDScene;if(w<20||h<20)return;
   const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#173a31');bg.addColorStop(.38,'#0e241d');bg.addColorStop(1,'#061713');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
   const polys=scene.triangles.map(t=>{const p=t.v.map(v=>bathyProject(scene,v,w,h,nativeThreeDView));return {t,p,d:(p[0].depth+p[1].depth+p[2].depth)/3};}).sort((a,b)=>a.d-b.d);
-  for(const item of polys){const {t,p}=item;const shade=.9+bathyClamp((item.d+1)*.085,0,.18);ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.fillStyle=t.sea?bathySeaColor(t.depth,scene.depthCap,shade):bathyLandColor(Math.max(0,t.z),scene.landCap,shade);ctx.fill();ctx.strokeStyle=t.sea?'rgba(210,248,255,.14)':'rgba(170,210,190,.12)';ctx.lineWidth=.55;ctx.stroke();}
+  for(const item of polys){const {t,p}=item;const shade=t.shade;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.fillStyle=bathyOverlayColor(scene,t,t.sea?bathySeaColor(t.depth,scene.depthCap,shade):bathyLandColor(Math.max(0,t.z),scene.landCap,shade));ctx.fill();ctx.strokeStyle=t.sea?'rgba(210,248,255,.14)':'rgba(170,210,190,.12)';ctx.lineWidth=.55;ctx.stroke();}
   ctx.strokeStyle='rgba(195,246,252,.72)';ctx.lineWidth=1.15;ctx.beginPath();
   for(let r=0;r<scene.grid.height;r++)for(let c=0;c<scene.grid.width-1;c++){const a=scene.vertices[r][c],b=scene.vertices[r][c+1];if(a&&b&&a.sea!==b.sea){const pa=bathyProject(scene,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:0},w,h,nativeThreeDView);ctx.moveTo(pa.x-1,pa.y);ctx.lineTo(pa.x+1,pa.y);}}
   ctx.stroke();
@@ -375,11 +375,11 @@ async function refreshNative3DMap(){
   ensureNative3DCanvas();
   const token=++nativeThreeDLoadToken;const empty=native3DEmpty();
   if(empty){empty.hidden=false;empty.textContent='Henter terreng- og dybdedata fra Kartverket …';}
-  const notice=document.querySelector('.map-notice');if(notice)notice.textContent='3D terreng: dra for å rotere, bruk musehjul eller to fingre for zoom. Velg sone under til høyre for å hoppe i utsnittet.';
+  const notice=document.querySelector('.map-notice');if(notice)notice.textContent='3D bunn og terreng: dra for å rotere, bruk musehjul eller to fingre for zoom. Velg sone i listen for å flytte utsnittet.';
   try{
     const grid=await fetchBathymetryGrid();
     if(token!==nativeThreeDLoadToken||!native3DActiveNow()) return;
-    nativeThreeDScene=buildBathyScene(grid);nativeThreeDReady=true;bindNative3DCanvas();requestAnimationFrame(()=>{renderNative3DCanvas();if(empty)empty.hidden=true;});
+    nativeThreeDScene=buildBathyScene(grid);nativeThreeDReady=true;bindNative3DCanvas();void loadBathyOverlay(nativeThreeDScene,renderNative3DCanvas);requestAnimationFrame(()=>{renderNative3DCanvas();if(empty)empty.hidden=true;});
   }catch(error){
     if(token!==nativeThreeDLoadToken) return;
     nativeThreeDReady=false;nativeThreeDScene=null;
@@ -443,6 +443,51 @@ async function fetchBathymetryGrid(){
   if(grid.elevations.length!==grid.height||grid.depths.length!==grid.height)throw new Error('3D-bunnen er ufullstendig.');
   return {...grid,sourceResolution:Number(grid.sourceResolution)||null,sampling:Number(grid.samplingApproxM)||null};
 }
+function bathyTriangleShade(vertices,exaggeration=1){
+  const [a,b,c]=vertices;
+  const u=[b.x-a.x,b.y-a.y,(b.z-a.z)*exaggeration],v=[c.x-a.x,c.y-a.y,(c.z-a.z)*exaggeration];
+  let n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+  if(n[2]<0)n=n.map(x=>-x);
+  const len=Math.hypot(...n);if(!len)return 1;
+  return bathyClamp(.5+.7*(-.5*n[0]+.5*n[1]+Math.SQRT1_2*n[2])/len,.42,1.2);
+}
+function bathyOverlayColor(scene,t,base){
+  if(!t.sea||!scene.overlay?.pixels)return base;
+  const {grid}=scene,p=scene.overlay.pixels;
+  const row=t.v.reduce((a,v)=>a+v.row,0)/3,col=t.v.reduce((a,v)=>a+v.col,0)/3;
+  const x=Math.round(col/Math.max(1,grid.width-1)*127),y=Math.round(row/Math.max(1,grid.height-1)*127),i=(y*128+x)*4;
+  if(p[i+3]<32)return base;
+  if(scene.overlay.kind==='relief'){
+    const shade=.65+.55*(p[i]+p[i+1]+p[i+2])/765;
+    return bathySeaColor(t.depth,scene.depthCap,t.shade*shade);
+  }
+  const rgb=base.match(/\d+/g)?.map(Number);if(!rgb)return base;
+  const a=.65*p[i+3]/255;
+  return 'rgb('+rgb.map((v,j)=>Math.round(v*(1-a)+p[i+j]*a)).join(',')+')';
+}
+function bathyOverlayMode(){return $('bathyOverlayMode')?.value||'relief';}
+async function loadBathyOverlay(scene,render){
+  if(!scene)return;
+  const kind=bathyOverlayMode(),token=(scene.overlayToken||0)+1;scene.overlayToken=token;scene.overlay=null;render();
+  const label=$('bathyOverlayStatus');
+  if(kind==='none'||scene.grid.waterType==='freshwater'){
+    if(label)label.textContent=scene.grid.waterType==='freshwater'?'NVE – lokalt terrengrelieff':'Terrengrelieff fra dybder';return;
+  }
+  if(label)label.textContent='Henter kartlag …';
+  try{
+    const g=scene.grid,bbox=[g.west,g.south,g.east,g.north].join(',');
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),19000);
+    let response,data;try{response=await fetch('/api/bathymetry-overlay?kind='+kind+'&bbox='+encodeURIComponent(bbox)+'&zoom=13',{signal:controller.signal});data=await response.json();}finally{clearTimeout(timer);}
+    if(scene.overlayToken!==token)return;
+    if(!response.ok||!data.available||typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error(data.reason||'Ingen bekreftet dekning');
+    const img=new Image();img.src=data.image;await img.decode();
+    if(scene.overlayToken!==token)return;
+    const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,128,128);
+    scene.overlay={kind,pixels:ctx.getImageData(0,0,128,128).data};
+    if(label)label.textContent=data.source+' · '+data.title;render();
+  }catch(error){if(scene.overlayToken===token&&label)label.textContent='Kartlag utilgjengelig – viser lokalt dybderelieff';}
+}
+
 function bathyClamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function bathyMix(a,b,t){t=bathyClamp(t,0,1);return Math.round(a+(b-a)*t);}
 function bathySeaColor(depth,cap,shade=1){
@@ -501,7 +546,7 @@ function buildBathyScene(grid){
   const maxXY=Math.max(1,widthM,heightM),verticalSpan=Math.max(20,depthCap+landCap);
   const verticalExaggeration=bathyClamp((maxXY/verticalSpan)*.105,1.45,4.2);
   const triangles=[];
-  const addTri=(a,b,c)=>{const vals=[a,b,c].filter(Boolean);if(vals.length!==3)return;const seaCount=vals.filter(v=>v.sea).length;const avgDepth=vals.reduce((n,v)=>n+(v.depth||0),0)/3;const avgZ=vals.reduce((n,v)=>n+v.z,0)/3;triangles.push({v:vals,sea:seaCount>=2,depth:avgDepth,z:avgZ});};
+  const addTri=(a,b,c)=>{const vals=[a,b,c].filter(Boolean);if(vals.length!==3)return;const seaCount=vals.filter(v=>v.sea).length;const avgDepth=vals.reduce((n,v)=>n+(v.depth||0),0)/3;const avgZ=vals.reduce((n,v)=>n+v.z,0)/3;triangles.push({v:vals,sea:seaCount>=2,depth:avgDepth,z:avgZ,shade:bathyTriangleShade(vals,verticalExaggeration)});};
   for(let r=0;r<grid.height-1;r++)for(let c=0;c<grid.width-1;c++){const a=vertices[r][c],b=vertices[r][c+1],d=vertices[r+1][c],e=vertices[r+1][c+1];addTri(a,b,e);addTri(a,e,d);}
   $('bathyDepthMax').textContent=`${depthCap} m+`;
   const contourLevels=bathyContourLevels(depthCap);
@@ -526,7 +571,7 @@ function renderBathyCanvas(){
   const {ctx,w,h}=bathyEnsureCanvasSize(canvas),scene=bathyScene;if(w<20||h<20)return;
   const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#12332b');bg.addColorStop(1,'#061713');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
   const polys=scene.triangles.map(t=>{const p=t.v.map(v=>bathyProject(scene,v,w,h));return {t,p,d:(p[0].depth+p[1].depth+p[2].depth)/3};}).sort((a,b)=>a.d-b.d);
-  for(const item of polys){const {t,p}=item;const shade=.86+bathyClamp((item.d+1)*.09,0,.22);ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.fillStyle=t.sea?bathySeaColor(t.depth,scene.depthCap,shade):bathyLandColor(Math.max(0,t.z),scene.landCap,shade);ctx.fill();ctx.strokeStyle=t.sea?'rgba(210,248,255,.13)':'rgba(156,201,179,.10)';ctx.lineWidth=.55;ctx.stroke();}
+  for(const item of polys){const {t,p}=item;const shade=t.shade;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.fillStyle=bathyOverlayColor(scene,t,t.sea?bathySeaColor(t.depth,scene.depthCap,shade):bathyLandColor(Math.max(0,t.z),scene.landCap,shade));ctx.fill();ctx.strokeStyle=t.sea?'rgba(210,248,255,.13)':'rgba(156,201,179,.10)';ctx.lineWidth=.55;ctx.stroke();}
   // Sea-level coastline accent where sign changes between adjacent samples.
   ctx.strokeStyle='rgba(183,242,245,.72)';ctx.lineWidth=1.15;ctx.beginPath();
   for(let r=0;r<scene.grid.height;r++)for(let c=0;c<scene.grid.width-1;c++){const a=scene.vertices[r][c],b=scene.vertices[r][c+1];if(a&&b&&a.sea!==b.sea){const pa=bathyProject(scene,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:0},w,h);ctx.moveTo(pa.x-1,pa.y);ctx.lineTo(pa.x+1,pa.y);}}
@@ -561,7 +606,7 @@ async function refreshBathy3D(){
   const freshwater=freshwaterFishTypes.has($('fishType')?.value);if(status)status.textContent='Henter bunn for kartutsnittet …';if(summary)summary.textContent='Laster …';if(empty){empty.hidden=false;empty.textContent=freshwater?'Henter oppmålte NVE-dybder …':'Henter Kartverkets høyde- og dybdedata …';}
   try{
     const grid=await fetchBathymetryGrid();if(token!==bathyLoadToken||!bathyActive)return;
-    bathyLastGrid=grid;bathyScene=buildBathyScene(grid);bathyPlotReady=true;bindBathyCanvas();
+    bathyLastGrid=grid;bathyScene=buildBathyScene(grid);bathyPlotReady=true;bindBathyCanvas();void loadBathyOverlay(bathyScene,renderBathyCanvas);
     requestAnimationFrame(()=>{renderBathyCanvas();if(empty)empty.hidden=true;});
     const pointCount=latestZones.filter(v=>v?.marker&&v.marker.lon>=grid.west&&v.marker.lon<=grid.east&&v.marker.lat>=grid.south&&v.marker.lat<=grid.north).slice(0,10).length;
     const sourceLabel=grid.waterType==='freshwater'?`NVE 3D · ${grid.lakeName||'innsjø'}`:'Kartverket 3D';
@@ -1808,6 +1853,7 @@ $('aerialCompareCenter').addEventListener('click',()=>syncAerialCompare());
 $('aerialCompareExpand').addEventListener('click',()=>{const url=new URL($('aerialCompareExternal').href);const [lat,lng]=(url.searchParams.get('c')||'').split(',').map(Number);if(Number.isFinite(lat)&&Number.isFinite(lng))openAerialMap({lat,lng},Number(url.searchParams.get('z')));else openAerialMap();});
 $('aerialViewer').addEventListener('close',()=>$('aerialFrame').removeAttribute('src'));
 $('threeDTopView')?.addEventListener('click',()=>{if(threeDMap)threeDMap.easeTo({pitch:0,bearing:0,duration:450});else native3DCamera('top');});
+$('bathyOverlayMode')?.addEventListener('change',()=>{if(native3DActiveNow()&&nativeThreeDScene)void loadBathyOverlay(nativeThreeDScene,renderNative3DCanvas);if(isBathy3DMode()&&bathyScene)void loadBathyOverlay(bathyScene,renderBathyCanvas);});
 $('bathyTopView')?.addEventListener('click',()=>bathyCamera('top'));
 $('bathyPitchView')?.addEventListener('click',()=>bathyCamera('pitch'));
 $('bathyResetView')?.addEventListener('click',()=>bathyResetView());
@@ -1839,7 +1885,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=55.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=56.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
