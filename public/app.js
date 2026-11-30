@@ -384,7 +384,7 @@ async function refreshNative3DMap(){
   }catch(error){
     if(token!==nativeThreeDLoadToken) return;
     nativeThreeDReady=false;nativeThreeDScene=null;
-    if(empty){empty.hidden=false;empty.textContent=error.message+' – velg Fiskekart eller Detaljert topo for 2D.';}
+    if(empty){empty.hidden=false;empty.textContent=error.message+' – velg Fiskekart for 2D.';}
     setWarning('3d',`3D terreng kunne ikke oppdateres: ${error.message}`);
   }
 }
@@ -538,7 +538,7 @@ async function loadBathyOverlay(scene,render){
   const kind=bathyOverlayMode(),token=(scene.overlayToken||0)+1;scene.overlayToken=token;scene.overlay=null;render();
   const label=scene===nativeThreeDScene?$('threeDOverlayStatus'):$('bathyOverlayStatus');
   if(kind==='none'||scene.grid.waterType==='freshwater'){
-    if(label)label.textContent=scene.grid.waterType==='freshwater'?'NVE – lokalt terrengrelieff':'Terrengrelieff fra dybder';return;
+    if(label)label.textContent=(scene.grid.waterType==='freshwater'?'NVE':'Kartverket')+' · prøveavstand ca. '+(scene.grid.sampling||scene.grid.samplingApproxM||'–')+' m (ikke kildens oppløsning)';return;
   }
   if(label)label.textContent='Henter kartlag …';
   try{
@@ -1415,7 +1415,7 @@ async function loadFreshwaterDepthOverlay({force=false}={}){
     updateMapLegend();return data;
   }catch(error){
     if(error?.name==='AbortError'||freshwaterDepthKey!==key)return null;freshwaterDepthLayer.clearLayers();freshwaterDepthInfo=null;freshwaterDepthGrid=null;
-    if(notice)notice.textContent='NVE-dybder kunne ikke hentes akkurat nå. Detaljert topo vises videre.';
+    if(notice)notice.textContent='NVE-dybder kunne ikke hentes akkurat nå. grunnkartet vises videre.';
     setWarning('nve-map','NVE-dybdekartet svarte ikke akkurat nå. Topokartet og fiskeanalysen fungerer fortsatt.');
     return null;
   }
