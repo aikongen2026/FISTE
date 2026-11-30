@@ -1,4 +1,4 @@
-# Fiste guiden – REV 56
+# Fiste guiden – REV 57
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
@@ -38,3 +38,6 @@ Dataene brukes som biologisk kontekst og regelvarsling, **ikke** som automatisk 
 
 ## REV56
 3D-bunn bruker målt dybdegeometri med belysning ut fra helning. Valgfrie WMS-kartlag for skyggerelieff og historisk Norfjords160-strøm lastes separat. Manglende eller tvetydige kartlag gir lokal dybderelieffvisning, ikke oppdiktede data. Historisk strøm er ikke sanntidsdata og påvirker ikke BiteGuide. Lokal dekning varierer. 
+
+## REV57
+Felles 3D-renderer med myk normalbelysning, uten kontrasterende trekantnett, dybdekoter og målepunktavstand. Dybdegeometrien beholdes; grafisk utjevning gir ikke høyere måleoppløsning. Høydeoverdrivelse er begrenset til 2,25. Datadekning kontrolleres separat fra regresjonstester.
