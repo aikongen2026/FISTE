@@ -353,7 +353,7 @@ function renderNative3DCanvas(){
   const focusPoint=liveActive&&livePosition?{lat:livePosition.lat,lon:livePosition.lon,color:'#38d477',radius:7}:{lat:map.getCenter().lat,lon:map.getCenter().lng,color:'#ef4444',radius:6};
   if(focusPoint.lon>=scene.grid.west&&focusPoint.lon<=scene.grid.east&&focusPoint.lat>=scene.grid.south&&focusPoint.lat<=scene.grid.north){const z=(bathyGridValueAt(scene.grid,focusPoint.lon,focusPoint.lat)??0)+3;const p=bathyProject(scene,{x:scene.frame.xForLon(focusPoint.lon),y:scene.frame.yForLat(focusPoint.lat),z},w,h,nativeThreeDView);ctx.beginPath();ctx.arc(p.x,p.y,focusPoint.radius,0,Math.PI*2);ctx.fillStyle=focusPoint.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
   ctx.fillStyle='rgba(222,244,234,.92)';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('3D terreng / bunn',12,12);
-  ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(222,244,234,.88)';ctx.fillText('`${scene.grid.waterType==='freshwater'?'NVE':'Kartverket'} · prøver ca. ${scene.grid.sampling||scene.grid.samplingApproxM||'–'} m · høyde ×${scene.verticalExaggeration.toFixed(1)}`,12,h-14);
+  ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(222,244,234,.88)';ctx.fillText(`${scene.grid.waterType==='freshwater'?'NVE':'Kartverket'} · prøver ca. ${scene.grid.sampling||scene.grid.samplingApproxM||'–'} m · høyde ×${scene.verticalExaggeration.toFixed(1)}`,12,h-14);
 }
 function native3DCamera(kind='pitch'){
   if(kind==='top'){nativeThreeDView.yaw=0;nativeThreeDView.pitch=0;nativeThreeDView.zoom=.98;}
@@ -537,14 +537,14 @@ async function loadBathyOverlay(scene,render){
     const g=scene.grid,bbox=[g.west,g.south,g.east,g.north].join(',');
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),19000);
     let response,data;try{response=await fetch('/api/bathymetry-overlay?kind='+kind+'&bbox='+encodeURIComponent(bbox)+'&zoom=13',{signal:controller.signal});data=await response.json();}finally{clearTimeout(timer);}
-    if(scene.overlayToken!==token)return;
+    if(scene.overlayToken!==token||(scene!==nativeThreeDScene&&scene!==bathyScene))return;
     if(!response.ok||!data.available||typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error(data.reason||'Ingen bekreftet dekning');
     const img=new Image();img.src=data.image;await img.decode();
     if(scene.overlayToken!==token)return;
     const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,128,128);
     scene.overlay={kind,pixels:ctx.getImageData(0,0,128,128).data};
     if(label)label.textContent=data.source+' · '+data.title;render();
-  }catch(error){if(scene.overlayToken===token&&label)label.textContent='Kartlag utilgjengelig – viser lokalt dybderelieff';}
+  }catch(error){if(scene.overlayToken===token&&label)label.textContent=(error.message||'Kartlag utilgjengelig')+' · lokalt relieff';}
 }
 
 function bathyClamp(v,a,b){return Math.max(a,Math.min(b,v));}
