@@ -1,4 +1,4 @@
-# Fiste guiden – REV 59
+# Fiste guiden – REV 60
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
@@ -45,3 +45,5 @@ Felles 3D-renderer med myk normalbelysning, uten kontrasterende trekantnett, dyb
 REV58: Ett hovedkart, lokal dybdevisning som standard, valgfritt radiusutsnitt. Prøveavstand er ikke kildeoppløsning.
 
 REV59: Gradvis nattstrategi, temperatur, dybde og individuell belastning fra vind, bølger og strøm. Usikkerhetsfradrag ved manglende data eller ukjent slukvekt. 28 kontrollerte scenarioer.
+
+REV60: 121 bildeoppføringer gjennomgått; 116 kandidater til sjøørret. Kvalitativ kroppstone brukes i rangeringen. Kandidatantall oppgis i appen. Fluebokser og løse jighoder holdes utenfor automatisk sjøørretrangering.
