@@ -1,8 +1,8 @@
 {
   "name": "sjoorret-live-kart-v11",
   "version": "21.0.0",
-  "appRevision": 60,
-  "description": "Fiste guiden REV60 – bildebasert slukrangering",
+  "appRevision": 61,
+  "description": "Fiste guiden REV61 – tydelig fargeinformasjon i BiteGuide og slukboks",
   "main": "server.js",
   "scripts": {
     "start": "node scripts/verify-layout.js && node server.js",
