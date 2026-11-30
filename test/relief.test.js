@@ -29,10 +29,16 @@ test('both client 3D views use ground normals and identical overlay mapping',()=
  assert.equal(shade(slope,2),m.triangleShade(slope,2));
  assert.equal(shade(slope,2),shade([...slope].reverse(),2));
  assert.notEqual(shade(flat),shade(slope,2));
- assert.equal((app.match(/ctx.fillStyle=bathyOverlayColor/g)||[]).length,2);
+ assert.equal((app.match(/bathyPaintSurface\(ctx,scene,w,h,(?:nativeThreeDView|bathyView)\)/g)||[]).length,2);
 });
 test('overlay HTTP endpoint rejects invalid kind before network access',async t=>{
  const server=require('../server').createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
  const url='http://127.0.0.1:'+server.address().port+'/api/bathymetry-overlay?bbox=10.8,59.2,10.9,59.3&zoom=13&kind=bad';
  assert.equal((await fetch(url)).status,400);
+});
+
+test('REV57 both views paint depth contours, depth scale and no contrasting mesh edges',()=>{
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ for(const fn of ['bathyPaintContours','bathyPaintScale'])for(const view of ['nativeThreeDView','bathyView'])assert.ok(app.includes(fn+'(ctx,scene,w,h,'+view+')'));
+ assert.ok(app.includes('ctx.strokeStyle=fill;'));assert.ok(app.includes('bathySurfaceNormals(vertices,verticalExaggeration)'));
 });

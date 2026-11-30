@@ -1,8 +1,8 @@
 {
   "name": "sjoorret-live-kart-v11",
   "version": "21.0.0",
-  "appRevision": 56,
-  "description": "Fiste guiden REV56 – 3D bunnrelieff, valgfrie offisielle kartlag og kontekststyrt fiskestrategi.",
+  "appRevision": 57,
+  "description": "Fiste guiden REV57 – lesbart 3D bunnkart med dybdekoter, skyggerelieff og fiskestrategi.",
   "main": "server.js",
   "scripts": {
     "start": "node scripts/verify-layout.js && node server.js",

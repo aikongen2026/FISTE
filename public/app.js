@@ -340,19 +340,20 @@ function renderNative3DCanvas(){
   if(!canvas||!nativeThreeDScene||!native3DActiveNow()) return;
   const {ctx,w,h}=bathyEnsureCanvasSize(canvas),scene=nativeThreeDScene;if(w<20||h<20)return;
   const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#173a31');bg.addColorStop(.38,'#0e241d');bg.addColorStop(1,'#061713');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-  const polys=scene.triangles.map(t=>{const p=t.v.map(v=>bathyProject(scene,v,w,h,nativeThreeDView));return {t,p,d:(p[0].depth+p[1].depth+p[2].depth)/3};}).sort((a,b)=>a.d-b.d);
-  for(const item of polys){const {t,p}=item;const shade=t.shade;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.fillStyle=bathyOverlayColor(scene,t,t.sea?bathySeaColor(t.depth,scene.depthCap,shade):bathyLandColor(Math.max(0,t.z),scene.landCap,shade));ctx.fill();ctx.strokeStyle=t.sea?'rgba(210,248,255,.14)':'rgba(170,210,190,.12)';ctx.lineWidth=.55;ctx.stroke();}
+  bathyPaintSurface(ctx,scene,w,h,nativeThreeDView);
   ctx.strokeStyle='rgba(195,246,252,.72)';ctx.lineWidth=1.15;ctx.beginPath();
   for(let r=0;r<scene.grid.height;r++)for(let c=0;c<scene.grid.width-1;c++){const a=scene.vertices[r][c],b=scene.vertices[r][c+1];if(a&&b&&a.sea!==b.sea){const pa=bathyProject(scene,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:0},w,h,nativeThreeDView);ctx.moveTo(pa.x-1,pa.y);ctx.lineTo(pa.x+1,pa.y);}}
   ctx.stroke();
+  bathyPaintContours(ctx,scene,w,h,nativeThreeDView);
+  bathyPaintScale(ctx,scene,w,h,nativeThreeDView);
   nativeThreeDProjectedZones=[];
   const zones=latestZones.filter(v=>v?.marker&&v.marker.lon>=scene.grid.west&&v.marker.lon<=scene.grid.east&&v.marker.lat>=scene.grid.south&&v.marker.lat<=scene.grid.north).slice(0,10);
   for(const zone of zones){const c=castForZone(zone);if(!c||c.end.lon<scene.grid.west||c.end.lon>scene.grid.east||c.end.lat<scene.grid.south||c.end.lat>scene.grid.north)continue;const project=q=>bathyProject(scene,{x:scene.frame.xForLon(q.lon),y:scene.frame.yForLat(q.lat),z:2},w,h,nativeThreeDView);const a=project(c.start||zone.marker),b=project(c.end),angle=Math.atan2(b.y-a.y,b.x-a.x),active=zone.id===selectedZoneId;ctx.strokeStyle=active?'#ff9f1c':'#f2d477';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=active?4:2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-8*Math.cos(angle-.45),b.y-8*Math.sin(angle-.45));ctx.lineTo(b.x-8*Math.cos(angle+.45),b.y-8*Math.sin(angle+.45));ctx.closePath();ctx.fill();}
-  zones.forEach((zone,index)=>{const z=(bathyGridValueAt(scene.grid,zone.marker.lon,zone.marker.lat)??0)+2;const p=bathyProject(scene,{x:scene.frame.xForLon(zone.marker.lon),y:scene.frame.yForLat(zone.marker.lat),z},w,h,nativeThreeDView);nativeThreeDProjectedZones.push({x:p.x,y:p.y,id:zone.id});ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle=threeDFeatureColor(zone);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.78)';ctx.shadowBlur=3;ctx.fillText(`${index+1} · ${Math.round(zone.score||0)}`,p.x,p.y-10);ctx.shadowBlur=0;});
+  zones.forEach((zone,index)=>{const z=(bathyGridValueAt(scene.grid,zone.marker.lon,zone.marker.lat)??0)+2;const p=bathyProject(scene,{x:scene.frame.xForLon(zone.marker.lon),y:scene.frame.yForLat(zone.marker.lat),z},w,h,nativeThreeDView);nativeThreeDProjectedZones.push({x:p.x,y:p.y,id:zone.id});ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle=threeDFeatureColor(zone);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.78)';ctx.shadowBlur=3;ctx.fillText(`${index+1} · ${Number.isFinite(zone.depth?.meters)?zone.depth.meters.toFixed(1)+' m':Math.round(zone.score||0)}`,p.x,p.y-10);ctx.shadowBlur=0;});
   const focusPoint=liveActive&&livePosition?{lat:livePosition.lat,lon:livePosition.lon,color:'#38d477',radius:7}:{lat:map.getCenter().lat,lon:map.getCenter().lng,color:'#ef4444',radius:6};
   if(focusPoint.lon>=scene.grid.west&&focusPoint.lon<=scene.grid.east&&focusPoint.lat>=scene.grid.south&&focusPoint.lat<=scene.grid.north){const z=(bathyGridValueAt(scene.grid,focusPoint.lon,focusPoint.lat)??0)+3;const p=bathyProject(scene,{x:scene.frame.xForLon(focusPoint.lon),y:scene.frame.yForLat(focusPoint.lat),z},w,h,nativeThreeDView);ctx.beginPath();ctx.arc(p.x,p.y,focusPoint.radius,0,Math.PI*2);ctx.fillStyle=focusPoint.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
   ctx.fillStyle='rgba(222,244,234,.92)';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText('3D terreng / bunn',12,12);
-  ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(222,244,234,.88)';ctx.fillText('Kartverket · interaktiv 3D',12,h-14);
+  ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(222,244,234,.88)';ctx.fillText(`${scene.grid.waterType==='freshwater'?'NVE':'Kartverket'} · prøver ca. ${scene.grid.sampling||scene.grid.samplingApproxM||'–'} m · høyde ×${scene.verticalExaggeration.toFixed(1)}`,12,h-14);
 }
 function native3DCamera(kind='pitch'){
   if(kind==='top'){nativeThreeDView.yaw=0;nativeThreeDView.pitch=0;nativeThreeDView.zoom=.98;}
@@ -454,7 +455,7 @@ function bathyTriangleShade(vertices,exaggeration=1){
 function bathyOverlayColor(scene,t,base){
   if(!t.sea||!scene.overlay?.pixels)return base;
   const {grid}=scene,p=scene.overlay.pixels;
-  const row=t.v.reduce((a,v)=>a+v.row,0)/3,col=t.v.reduce((a,v)=>a+v.col,0)/3;
+  const row=t.v.reduce((a,v)=>a+v.row,0)/t.v.length,col=t.v.reduce((a,v)=>a+v.col,0)/t.v.length;
   const x=Math.round(col/Math.max(1,grid.width-1)*127),y=Math.round(row/Math.max(1,grid.height-1)*127),i=(y*128+x)*4;
   if(p[i+3]<32)return base;
   if(scene.overlay.kind==='relief'){
@@ -465,6 +466,64 @@ function bathyOverlayColor(scene,t,base){
   const a=.65*p[i+3]/255;
   return 'rgb('+rgb.map((v,j)=>Math.round(v*(1-a)+p[i+j]*a)).join(',')+')';
 }
+// Smooth visual normals only: original depths and elevations remain unchanged.
+function bathySurfaceNormals(vertices,exaggeration){
+  const normals=new Map();
+  for(const row of vertices)for(const v of row){if(!v)continue;
+    const get=(r,c)=>{const q=vertices[r]?.[c];return q&&q.sea===v.sea?q:null;};
+    const l=get(v.row,v.col-1)||v,r=get(v.row,v.col+1)||v,n=get(v.row-1,v.col)||v,b=get(v.row+1,v.col)||v;
+    const dx=r.x-l.x,dy=n.y-b.y;
+    const nx=dx?-(r.z-l.z)*exaggeration/dx:0,ny=dy?-(n.z-b.z)*exaggeration/dy:0;
+    const len=Math.hypot(nx,ny,1);
+    normals.set(v,bathyClamp(.5+.7*(-.5*nx+.5*ny+Math.SQRT1_2)/len,.42,1.2));
+  }return normals;
+}
+function bathyPaintSurface(ctx,scene,w,h,view){
+  const projected=new Map();
+  for(const row of scene.vertices)for(const v of row)if(v)projected.set(v,bathyProject(scene,v,w,h,view));
+  const polys=scene.triangles.map(t=>{const p=t.v.map(v=>projected.get(v));return {t,p,d:(p[0].depth+p[1].depth+p[2].depth)/3};}).sort((a,b)=>a.d-b.d);
+  for(const {t,p} of polys){
+    const shades=t.v.map(v=>scene.normals.get(v)??t.shade);
+    const color=(v,i)=>{
+      const part={...t,v:[v],depth:v.depth??t.depth,shade:shades[i]};
+      return bathyOverlayColor(scene,part,t.sea?bathySeaColor(part.depth,scene.depthCap,shades[i]):bathyLandColor(Math.max(0,v.z),scene.landCap,shades[i]));
+    };
+    // Gradient shading along the projected color slope; no visible triangle wireframe.
+    const colors=t.v.map(color);let a=0,b=1,span=0;
+    for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){const d=Math.abs(shades[i]-shades[j])+Math.abs((t.v[i].depth??0)-(t.v[j].depth??0))/Math.max(5,scene.depthCap);if(d>span){a=i;b=j;span=d;}}
+    let fill=colors[0];
+    if(colors[a]!==colors[b]&&Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y)>.25){
+      const g=ctx.createLinearGradient(p[a].x,p[a].y,p[b].x,p[b].y);g.addColorStop(0,colors[a]);g.addColorStop(1,colors[b]);fill=g;
+    }
+    ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=fill;ctx.lineWidth=.65;ctx.stroke();
+  }
+}
+function bathyPaintContours(ctx,scene,w,h,view){
+  ctx.font='600 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const labels=[];
+  for(const level of scene.contourLevels||[]){
+    const segments=bathyContourSegments(scene,level);ctx.beginPath();let longest=null;
+    for(const seg of segments){
+      const a=bathyProject(scene,seg[0],w,h,view),b=bathyProject(scene,seg[1],w,h,view),d=Math.hypot(b.x-a.x,b.y-a.y);
+      ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
+      if(x>35&&x<w-35&&y>55&&y<h-36&&(!longest||d>longest.d)&&!labels.some(q=>Math.hypot(q.x-x,q.y-y)<46))longest={x,y,d};
+    }
+    ctx.strokeStyle=level<=10?'rgba(229,250,255,.52)':'rgba(202,233,246,.32)';ctx.lineWidth=level<=10?1.0:.65;ctx.stroke();
+    if(longest){labels.push(longest);ctx.lineWidth=3;ctx.strokeStyle='rgba(4,30,42,.85)';ctx.strokeText(level+' m',longest.x,longest.y);ctx.fillStyle='#e6f7ff';ctx.fillText(level+' m',longest.x,longest.y);}
+  }
+}
+function bathyPaintScale(ctx,scene,w,h,view){
+  const x=w-22,y=h-36,height=Math.min(125,h*.25),g=ctx.createLinearGradient(0,y-height,0,y);
+  for(let i=0;i<=10;i++)g.addColorStop(i/10,bathySeaColor(scene.depthCap*i/10,scene.depthCap,1));
+  ctx.fillStyle=g;ctx.fillRect(x-9,y-height,9,height);ctx.strokeStyle='rgba(230,250,255,.5)';ctx.strokeRect(x-9,y-height,9,height);
+  ctx.fillStyle='#e7f7ff';ctx.font='600 10px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.fillText('0 m',x-13,y-height);ctx.fillText(Math.round(scene.depthCap/2)+' m',x-13,y-height/2);ctx.fillText(scene.depthCap+' m+',x-13,y);
+  const nx=w-32,ny=65,dx=-Math.sin(view.yaw)*17,dy=-Math.cos(view.yaw)*17;
+  ctx.strokeStyle='#e7f7ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(nx+dx,ny+dy);ctx.stroke();ctx.textAlign='center';ctx.fillText('N',nx+dx*1.4,ny+dy*1.4);
+}
+
 function bathyOverlayMode(){return $('bathyOverlayMode')?.value||'relief';}
 async function loadBathyOverlay(scene,render){
   if(!scene)return;
@@ -478,14 +537,14 @@ async function loadBathyOverlay(scene,render){
     const g=scene.grid,bbox=[g.west,g.south,g.east,g.north].join(',');
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),19000);
     let response,data;try{response=await fetch('/api/bathymetry-overlay?kind='+kind+'&bbox='+encodeURIComponent(bbox)+'&zoom=13',{signal:controller.signal});data=await response.json();}finally{clearTimeout(timer);}
-    if(scene.overlayToken!==token)return;
+    if(scene.overlayToken!==token||(scene!==nativeThreeDScene&&scene!==bathyScene))return;
     if(!response.ok||!data.available||typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error(data.reason||'Ingen bekreftet dekning');
     const img=new Image();img.src=data.image;await img.decode();
     if(scene.overlayToken!==token)return;
     const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,128,128);
     scene.overlay={kind,pixels:ctx.getImageData(0,0,128,128).data};
     if(label)label.textContent=data.source+' · '+data.title;render();
-  }catch(error){if(scene.overlayToken===token&&label)label.textContent='Kartlag utilgjengelig – viser lokalt dybderelieff';}
+  }catch(error){if(scene.overlayToken===token&&label)label.textContent=(error.message||'Kartlag utilgjengelig')+' · lokalt relieff';}
 }
 
 function bathyClamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -517,7 +576,7 @@ function smoothBathymetryGrid(grid,passes=1){
   }
   return {...grid,elevations,depths};
 }
-function bathyContourLevels(maxDepth){return [2,5,10,15,20,30,40,50,75,100,150].filter(v=>v<maxDepth*.98);}
+function bathyContourLevels(maxDepth){return [1,2,3,5,7.5,10,15,20,30,40,50,75,100,150].filter(v=>v<maxDepth*.98);}
 function bathyContourSegments(scene,level){
   const out=[];
   const edgePoint=(a,b)=>{const da=a?.depth,db=b?.depth;if(!Number.isFinite(da)||!Number.isFinite(db)||(da-level)*(db-level)>0||da===db)return null;const t=(level-da)/(db-da);if(t<0||t>1)return null;return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t,depth:level};};
@@ -544,13 +603,14 @@ function buildBathyScene(grid){
   }
   const widthM=Math.abs(frame.xForLon(grid.east)-frame.xForLon(grid.west)),heightM=Math.abs(frame.yForLat(grid.north)-frame.yForLat(grid.south));
   const maxXY=Math.max(1,widthM,heightM),verticalSpan=Math.max(20,depthCap+landCap);
-  const verticalExaggeration=bathyClamp((maxXY/verticalSpan)*.105,1.45,4.2);
+  const verticalExaggeration=bathyClamp((maxXY/verticalSpan)*.075,1,2.25);
   const triangles=[];
   const addTri=(a,b,c)=>{const vals=[a,b,c].filter(Boolean);if(vals.length!==3)return;const seaCount=vals.filter(v=>v.sea).length;const avgDepth=vals.reduce((n,v)=>n+(v.depth||0),0)/3;const avgZ=vals.reduce((n,v)=>n+v.z,0)/3;triangles.push({v:vals,sea:seaCount>=2,depth:avgDepth,z:avgZ,shade:bathyTriangleShade(vals,verticalExaggeration)});};
   for(let r=0;r<grid.height-1;r++)for(let c=0;c<grid.width-1;c++){const a=vertices[r][c],b=vertices[r][c+1],d=vertices[r+1][c],e=vertices[r+1][c+1];addTri(a,b,e);addTri(a,e,d);}
   $('bathyDepthMax').textContent=`${depthCap} m+`;
-  const contourLevels=bathyContourLevels(depthCap);
-  return {grid,frame,vertices,triangles,depthCap,landCap,widthM,heightM,maxXY,verticalExaggeration,contourLevels};
+  const normals=bathySurfaceNormals(vertices,verticalExaggeration);
+  const contourLevels=bathyContourLevels(grid.maxDepth||depthCap);
+  return {grid,frame,vertices,triangles,normals,depthCap,landCap,widthM,heightM,maxXY,verticalExaggeration,contourLevels};
 }
 function bathyProject(scene,v,w,h,view=bathyView){
   const yaw=view.yaw,pitch=view.pitch,cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
@@ -570,14 +630,13 @@ function renderBathyCanvas(){
   const canvas=$('bathyCanvas');if(!canvas||!bathyScene||!$('bathyPanel')?.open)return;
   const {ctx,w,h}=bathyEnsureCanvasSize(canvas),scene=bathyScene;if(w<20||h<20)return;
   const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#12332b');bg.addColorStop(1,'#061713');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
-  const polys=scene.triangles.map(t=>{const p=t.v.map(v=>bathyProject(scene,v,w,h));return {t,p,d:(p[0].depth+p[1].depth+p[2].depth)/3};}).sort((a,b)=>a.d-b.d);
-  for(const item of polys){const {t,p}=item;const shade=t.shade;ctx.beginPath();ctx.moveTo(p[0].x,p[0].y);ctx.lineTo(p[1].x,p[1].y);ctx.lineTo(p[2].x,p[2].y);ctx.closePath();ctx.fillStyle=bathyOverlayColor(scene,t,t.sea?bathySeaColor(t.depth,scene.depthCap,shade):bathyLandColor(Math.max(0,t.z),scene.landCap,shade));ctx.fill();ctx.strokeStyle=t.sea?'rgba(210,248,255,.13)':'rgba(156,201,179,.10)';ctx.lineWidth=.55;ctx.stroke();}
+  bathyPaintSurface(ctx,scene,w,h,bathyView);
   // Sea-level coastline accent where sign changes between adjacent samples.
   ctx.strokeStyle='rgba(183,242,245,.72)';ctx.lineWidth=1.15;ctx.beginPath();
   for(let r=0;r<scene.grid.height;r++)for(let c=0;c<scene.grid.width-1;c++){const a=scene.vertices[r][c],b=scene.vertices[r][c+1];if(a&&b&&a.sea!==b.sea){const pa=bathyProject(scene,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,z:0},w,h);ctx.moveTo(pa.x-1,pa.y);ctx.lineTo(pa.x+1,pa.y);}}
   ctx.stroke();
-  // FjordSpot-like readable depth contours on top of the mesh.
-  for(const level of scene.contourLevels||[]){const segments=bathyContourSegments(scene,level);ctx.beginPath();for(const seg of segments){const a=bathyProject(scene,seg[0],w,h),b=bathyProject(scene,seg[1],w,h);ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}ctx.strokeStyle=level<=10?'rgba(225,252,255,.42)':'rgba(203,240,248,.28)';ctx.lineWidth=level<=10?1.05:.75;ctx.stroke();}
+  bathyPaintContours(ctx,scene,w,h,bathyView);
+  bathyPaintScale(ctx,scene,w,h,bathyView);
   bathyProjectedZones=[];
   const zones=latestZones.filter(v=>v?.marker&&v.marker.lon>=scene.grid.west&&v.marker.lon<=scene.grid.east&&v.marker.lat>=scene.grid.south&&v.marker.lat<=scene.grid.north).slice(0,10);
   zones.forEach((zone,index)=>{const z=(bathyGridValueAt(scene.grid,zone.marker.lon,zone.marker.lat)??0)+2;const p=bathyProject(scene,{x:scene.frame.xForLon(zone.marker.lon),y:scene.frame.yForLat(zone.marker.lat),z},w,h);bathyProjectedZones.push({x:p.x,y:p.y,id:zone.id});ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle=threeDFeatureColor(zone);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=3;ctx.fillText(`${index+1} · ${Math.round(zone.score||0)}`,p.x,p.y-10);ctx.shadowBlur=0;});
@@ -1885,7 +1944,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=56.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=57.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
