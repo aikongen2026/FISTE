@@ -1,3 +1,4 @@
+const seaTroutV51=require('./lib/sea-trout-strategy');
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
@@ -267,9 +268,9 @@ function norwegianHour(date = new Date()) {
 
 function solarLightProfile({hour,lat,lon,now=new Date(),cloud=50}) {
   const fallbackLow=hour<=8||hour>=19;
-  if(!Number.isFinite(lat)||!Number.isFinite(lon)) return {lowLight:fallbackLow,bright:!fallbackLow&&cloud<35,elevation:null,basis:'klokkeslett'};
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)) return {lowLight:fallbackLow,bright:!fallbackLow&&cloud<35,mode:hour<=6||hour>=21?'night':hour<=8||hour>=19?'twilight':cloud>=70?'overcast':'day',elevation:null,basis:'klokkeslett'};
   const base=now instanceof Date?new Date(now):new Date(now);
-  if(!Number.isFinite(base.getTime())) return {lowLight:fallbackLow,bright:!fallbackLow&&cloud<35,elevation:null,basis:'klokkeslett'};
+  if(!Number.isFinite(base.getTime())) return {lowLight:fallbackLow,bright:!fallbackLow&&cloud<35,mode:hour<=6||hour>=21?'night':hour<=8||hour>=19?'twilight':cloud>=70?'overcast':'day',elevation:null,basis:'klokkeslett'};
   const localHour=norwegianHour(base);
   let delta=hour-localHour;
   if(delta>12) delta-=24;
@@ -287,7 +288,8 @@ function solarLightProfile({hour,lat,lon,now=new Date(),cloud=50}) {
   const latitude=lat*Math.PI/180;
   const cosZenith=Math.sin(latitude)*Math.sin(decl)+Math.cos(latitude)*Math.cos(decl)*Math.cos(hourAngle);
   const elevation=90-Math.acos(Math.max(-1,Math.min(1,cosZenith)))*180/Math.PI;
-  return {lowLight:elevation<8,bright:elevation>=20&&cloud<35,elevation:Math.round(elevation*10)/10,basis:'beregnet solhøyde'};
+  const mode=elevation<=-6?'night':elevation<0?'twilight':cloud>=70?'overcast':'day';
+  return {lowLight:elevation<8,bright:elevation>=20&&cloud<35,mode,elevation:Math.round(elevation*10)/10,basis:'beregnet solhøyde'};
 }
 
 function buildDataQuality({ weather = null, depth = null, waterType = 'saltwater' } = {}) {
@@ -585,7 +587,7 @@ function effectiveLureTags(item={}) {
   return new Set([...(item.tags||[]),...colorTagsFromText(`${item.color||''} ${item.name||''} ${item.bestConditions||''}`)]);
 }
 function estimatedWaterClarity({precipitation,wind,depthMeters,freshwater=false}={}){
-  const rain=Number(precipitation),w=Number(wind),depth=Number(depthMeters);
+  const rain=optionalNumber(precipitation),w=optionalNumber(wind),depth=optionalNumber(depthMeters);
   if(Number.isFinite(rain)&&rain>=3) return {id:'stained',label:'antatt farget',confidence:'lav',reason:'nedbør kan øke partikler og avrenning'};
   if(freshwater&&Number.isFinite(w)&&w>=8&&Number.isFinite(depth)&&depth<=4) return {id:'stained',label:'antatt litt farget',confidence:'lav',reason:'vind over grunt vann kan redusere sikten'};
   if(Number.isFinite(rain)&&rain<=.1&&Number.isFinite(w)&&w<=4) return {id:'clear',label:'antatt klart/normal sikt',confidence:'lav',reason:'lite nedbør og moderat vind'};
@@ -664,15 +666,16 @@ function lurePhysicalProfile(item={}){
 function scoreNear(value,target,tolerance=.28){return clamp(Math.round(100-Math.abs(Number(value)-Number(target))/Math.max(.01,tolerance)*55),5,100);}
 function strategyTypeScore(typeClass,targets={}){const direct=Number(targets[typeClass]);if(Number.isFinite(direct))return clamp(Math.round(direct*100),10,100);return 28;}
 function lakeSizeClass(areaKm2){if(!Number.isFinite(areaKm2))return 'unknown';return areaKm2<.08?'small':areaKm2<.8?'medium':'large';}
-function deriveStrategyProfile({fishType,goal='numbers',hour,cloud,wind,temp,waterTemp,seaTemp,tempTrend,precipitation,tideTrend3h,tideState,exposed,sheltered,depthMeters,lowLight,structureLabel='',shorelineShape='',coastQuality=.5,waterName='',lakeAreaKm2=null,referenceChoice=null}){
+function deriveStrategyProfile({fishType,goal='numbers',hour,cloud,wind,temp,waterTemp,seaTemp,tempTrend,precipitation,tideTrend3h,tideState,exposed,sheltered,depthMeters,lowLight,lightProfile,conservativeShallow=false,habitat={},waveHeight,currentVelocity,waterTempSource=null,weatherObserved=true,structureLabel='',shorelineShape='',coastQuality=.5,waterName='',lakeAreaKm2=null,referenceChoice=null}){
   const freshwater=isFreshwaterFish(fishType),structure=String(structureLabel||'').toLocaleLowerCase('no-NO'),shore=String(shorelineShape||'').toLocaleLowerCase('no-NO');
   const shallow=Number.isFinite(depthMeters)&&depthMeters<=3.5,deep=Number.isFinite(depthMeters)&&depthMeters>=8;
-  const edge=/dybdekant|dypkant|marbakke|renne|grop|bratt kant/.test(structure),ridge=/grunn[et]|rygg|odde|platå/.test(structure)||/odde|utstikk/.test(shore),bay=/bukt|innsving|vik/.test(shore),vegetation=/vegetasjon|siv|tang/.test(structure);
+  const edge=/dybdekant|dypkant|marbakke|renne|grop|bratt kant/.test(structure),ridge=/grunn[et]|rygg|odde|platå/.test(structure)||/odde|utstikk/.test(shore),bay=/bukt|innsving|vik/.test(shore),vegetation=/vegetasjon|siv|tang|ålegras|tare/.test(structure)||Boolean(habitat.eelgrass||habitat.kelp);
   const actualWaterTemp=optionalNumber(waterTemp) ?? optionalNumber(seaTemp);
   const clarity=estimatedWaterClarity({precipitation,wind,depthMeters,freshwater});
+  const lightMode=lightProfile?.mode||(lowLight?'night':cloud>=70?'overcast':'day');
   const dark=Boolean(lowLight)||cloud>=72,bright=!lowLight&&cloud<30;
   const habitatClass=vegetation&&shallow?'vegetation':edge?'edge':vegetation?'vegetation':deep?'deep':ridge?'point':bay?'bay':shallow?'shallow':'shore';
-  let targetTypes={},targetSize=.48,targetDepth=.45,targetVibration=.40,targetCast=clamp(.30+Number(wind||0)/14+(exposed?.20:0),.2,1),targetPause=.45;
+  let seaPlan=null,targetTypes={},targetSize=.48,targetDepth=.45,targetVibration=.40,targetCast=clamp(.30+Number(wind||0)/14+(exposed?.20:0),.2,1),targetPause=.45;
   if(fishType==='orret'){
     // Trout deliberately changes tackle strategy with microhabitat and activity.
     // Cold/low-activity fish favour pause-friendly minnow/spoon profiles; active fish
@@ -718,31 +721,29 @@ function deriveStrategyProfile({fishType,goal='numbers',hour,cloud,wind,temp,wat
     targetSize=goal==='big'?.92:cold?.61:.70;
     targetVibration=cold?.28:stained?.86:warm?.70:.48;targetPause=cold?.88:warm?.38:.55;
   }else if(fishType==='sjoorret'){
-    targetTypes=deep?{spoon:1,minnow:.92,'casting-metal':.90,spinner:.62,vibration:.55}
-      :(exposed||wind>=7)?{'casting-metal':1,spoon:.93,spinner:.82,minnow:.77}
-      :edge?{minnow:.96,spoon:.94,'casting-metal':.86,spinner:.74}
-      :{minnow:.95,spoon:.94,spinner:.91,'casting-metal':.78};targetSize=goal==='big'?0.68:0.55;targetDepth=(edge||deep)?0.64:(shallow?0.20:0.38);targetVibration=0.42;targetPause=Number.isFinite(actualWaterTemp)&&actualWaterTemp<=6?0.72:0.45;
+    ({seaPlan,targetTypes,targetSize,targetDepth,targetVibration,targetCast,targetPause}=seaTroutV51.seaTroutStrategy({goal,lightMode,actualWaterTemp,wind,cloud,depthMeters,conservativeShallow,habitatClass,vegetation,exposed,waveHeight,currentVelocity,clarity,waterTempSource,weatherObserved,habitat}));
   }else if(fishType==='makrell'){
     targetTypes={'casting-metal':1,spoon:.90,minnow:.62,vibration:.52};targetSize=.67;targetDepth=deep?0.72:0.46;targetVibration=.50;targetPause=.28;
   }else{
     targetTypes={'casting-metal':1,spoon:.88,minnow:.68,'large-predator':.55};targetSize=.72;targetDepth=deep?0.78:0.58;targetVibration=.48;targetPause=.40;
   }
-  const visibility=clarity.id==='stained'?{natural:.35,contrast:.90,flash:.62,warm:.78,dark:.66}:dark?{natural:.52,contrast:.82,flash:.45,warm:.68,dark:.78}:bright?{natural:.90,contrast:.35,flash:.70,warm:.26,dark:.22}:{natural:.76,contrast:.58,flash:.62,warm:.42,dark:.42};
-  const activityBase=(Number.isFinite(actualWaterTemp)?(fishType==='orret'?rangeSuitability(actualWaterTemp,6,15,1,22):fishType==='abbor'?rangeSuitability(actualWaterTemp,12,23,4,29):fishType==='gjedde'?rangeSuitability(actualWaterTemp,7,19,1,27):80):70);
-  const activity=clamp(Math.round((activityBase??70)*.55+(lowLight?92:cloud>=65?82:68)*.25+(wind>=1&&wind<=7?86:wind>10?52:72)*.20),20,100);
-  const targetDepthText=fishType==='orret'?(targetDepth>.62?'1–3 m, særlig langs kant/renne':targetDepth<.3?'0,2–1,2 m langs grunt land/odde':'0,5–2 m, søk trinnvis'):fishType==='gjedde'?(targetDepth>.55?'langs dypkant, men over bunnen':'0,5–2 m over vegetasjon/strandkant'):fishType==='abbor'?(targetDepth>.55?'0,5–1,5 m over bunn langs kant':'grunt til midtvann rundt struktur'):targetDepth>.6?'midtre/nedre vannlag langs kant':'øvre/midtre vannlag';
-  let presentation=targetPause>.65?'Rolig til moderat fart med tydelige stopp og kontrollert synk.':targetVibration>.72?'Søk aktivt med tydelig vibrasjon; senk farten og legg inn korte stopp ved kontakt.':'Jevn moderat fart med korte fartsendringer og stopp.';
-  const confidenceParts=[{ok:Number.isFinite(depthMeters),w:24},{ok:Boolean(structureLabel)&&!/ikke|ingen|ukjent/i.test(structureLabel),w:20},{ok:Number.isFinite(actualWaterTemp),w:13},{ok:clarity.confidence!=='lav',w:8},{ok:Number.isFinite(wind),w:12},{ok:Number.isFinite(cloud),w:8},{ok:Boolean(waterName),w:7},{ok:Number.isFinite(coastQuality),w:8}];
+  const visibility=seaPlan?seaTroutV51.seaTroutVisibility(seaPlan.colorMode):clarity.id==='stained'?{natural:.35,contrast:.90,flash:.62,warm:.78,dark:.66}:dark?{natural:.52,contrast:.82,flash:.45,warm:.68,dark:.78}:bright?{natural:.90,contrast:.35,flash:.70,warm:.26,dark:.22}:{natural:.76,contrast:.58,flash:.62,warm:.42,dark:.42};
+  const activityBase=(Number.isFinite(actualWaterTemp)?(fishType==='sjoorret'?rangeSuitability(actualWaterTemp,7,14,1,23):fishType==='orret'?rangeSuitability(actualWaterTemp,6,15,1,22):fishType==='abbor'?rangeSuitability(actualWaterTemp,12,23,4,29):fishType==='gjedde'?rangeSuitability(actualWaterTemp,7,19,1,27):80):70);
+  const lightActivity=seaPlan?(seaPlan.cold?(lightMode==='night'?48:88):seaPlan.warm?(lightMode==='night'||lightMode==='twilight'?93:55):lightMode==='night'?83:78):(lowLight?92:cloud>=65?82:68);
+  const activity=clamp(Math.round((activityBase??70)*.55+lightActivity*.25+(wind>=1&&wind<=7?86:wind>10?52:72)*.20),20,100);
+  const targetDepthText=seaPlan?`${seaPlan.depthBand.minM.toLocaleString('nb-NO')}–${seaPlan.depthBand.maxM.toLocaleString('nb-NO')} m under overflaten (anbefalt søkebånd)` :fishType==='orret'?(targetDepth>.62?'1–3 m, særlig langs kant/renne':targetDepth<.3?'0,2–1,2 m langs grunt land/odde':'0,5–2 m, søk trinnvis'):fishType==='gjedde'?(targetDepth>.55?'langs dypkant, men over bunnen':'0,5–2 m over vegetasjon/strandkant'):fishType==='abbor'?(targetDepth>.55?'0,5–1,5 m over bunn langs kant':'grunt til midtvann rundt struktur'):targetDepth>.6?'midtre/nedre vannlag langs kant':'øvre/midtre vannlag';
+  let presentation=seaPlan?seaPlan.presentation:targetPause>.65?'Rolig til moderat fart med tydelige stopp og kontrollert synk.':targetVibration>.72?'Søk aktivt med tydelig vibrasjon; senk farten og legg inn korte stopp ved kontakt.':'Jevn moderat fart med korte fartsendringer og stopp.';
+  const confidenceParts=[{ok:Number.isFinite(depthMeters),w:24},{ok:Boolean(structureLabel)&&!/ikke|ingen|ukjent/i.test(structureLabel),w:20},{ok:Number.isFinite(actualWaterTemp),w:13},{ok:clarity.confidence!=='lav',w:8},{ok:weatherObserved&&Number.isFinite(wind),w:12},{ok:weatherObserved&&Number.isFinite(cloud),w:8},{ok:Boolean(waterName),w:7},{ok:Number.isFinite(coastQuality),w:8}];
   const known=confidenceParts.reduce((a,p)=>a+(p.ok?p.w:0),0),total=confidenceParts.reduce((a,p)=>a+p.w,0),confidence=clamp(Math.round(38+known/total*62),38,100);
   const typeNames={minnow:'minnow/wobbler',spoon:'skjesluk',spinner:'spinner',spinnerbait:'spinnerbait',shad:'myk shad / softbait',vibration:'vibrasjonsagn','casting-metal':'langtkastende metallsluk','large-predator':'større predatoragn',fly:'flue'};
   const rankedTypes=Object.entries(targetTypes).sort((a,b)=>b[1]-a[1]);const primaryType=rankedTypes[0]?.[0]||'spoon';
   const sizeText=targetSize>=.8?'stor profil':targetSize>=.6?'middels–stor profil':targetSize<=.36?'liten profil':'liten–middels profil';
-  const color=visibility.natural>=.8?'Naturtro sølv/grønn/blå eller dempet byttefisk':visibility.warm>=.7?'Kobber/gull/oransje med tydelig kontrast':visibility.dark>=.7?'Mørk silhuett med moderat flash':'Balansert naturtro profil med moderat kontrast';
+  const color=seaPlan?seaTroutV51.colors[seaPlan.colorMode]:visibility.natural>=.8?'Naturtro sølv/grønn/blå eller dempet byttefisk':visibility.warm>=.7?'Kobber/gull/oransje med tydelig kontrast':visibility.dark>=.7?'Mørk silhuett med moderat flash':'Balansert naturtro profil med moderat kontrast';
   const preferredTags=rankedTypes.slice(0,3).map(([k])=>k==='casting-metal'?'sea-metal':k==='vibration'?'vibration':k==='large-predator'?'large':k).concat(targetDepth>.6?['sinking','deep']:['shallow'],targetPause>.65?['pause']:[]);
   const colorTags=visibility.natural>=.8?['natural','silver','green','blue']:visibility.warm>=.7?['copper','gold','orange','contrast']:visibility.dark>=.7?['dark','contrast','copper']:['natural','contrast','silver'];
-  const contextBits=[waterName||null,habitatClass==='edge'?'dybdekant/renne':habitatClass==='point'?'odde/utstikk':habitatClass==='bay'?'bukt/innsving':habitatClass==='vegetation'?'vegetasjon':habitatClass==='shallow'?'grunt område':habitatClass==='deep'?'dypere område':'vannkant',Number.isFinite(depthMeters)?`${depthMeters.toFixed(1).replace('.',',')} m`:null,lowLight?'lavt lys':bright?'klart lys':'dempet lys',clarity.label,Number.isFinite(actualWaterTemp)?`${actualWaterTemp.toFixed(1).replace('.',',')} °C vann`:null].filter(Boolean);
-  const sources=[];const guidance=SOURCE_BACKED_LURE_DATA.guidanceSources?.[fishType];if(guidance)sources.push({label:guidance.label,url:guidance.url,kind:guidance.kind});if(referenceChoice?.sourceLabel)sources.push({label:referenceChoice.sourceLabel,url:referenceChoice.sourceUrl,kind:'Produsentdata / modellreferanse'});
-  return {engine:'REV43 strategy-first',habitatClass,activity,targetTypes,targetSize,targetDepth,targetVibration,targetCast,targetPause,visibility,clarity,confidence,waterTemp:actualWaterTemp,type:`${typeNames[primaryType]||primaryType} · ${sizeText}`,size:sizeText,color,targetDepthText,presentation,preferredTags:[...new Set(preferredTags)],colorTags:[...new Set(colorTags)],whyNow:`Strategien er laget fra ${contextBits.join(', ')}. Slukboksen vurderes først etter denne analysen.`,basis:'Sted/habitat → fiskens aktivitet og sannsynlige fiskedybde → presentasjon → idealagn → match mot dine egne sluker. Poeng er absolutt match, ikke fangstsannsynlighet.',sources,referenceModel:referenceChoice?{id:referenceChoice.id,name:referenceChoice.name,family:referenceChoice.family,variant:referenceChoice.variant,image:referenceChoice.image,sourceLabel:referenceChoice.sourceLabel,sourceUrl:referenceChoice.sourceUrl}:null,site:{waterName,shorelineShape,structureLabel,lakeAreaKm2,coastQuality,exposed,sheltered}};
+  const contextBits=[waterName||null,habitatClass==='edge'?'dybdekant/renne':habitatClass==='point'?'odde/utstikk':habitatClass==='bay'?'bukt/innsving':habitatClass==='vegetation'?'vegetasjon':habitatClass==='shallow'?'grunt område':habitatClass==='deep'?'dypere område':'vannkant',Number.isFinite(depthMeters)?`${depthMeters.toFixed(1).replace('.',',')} m`:null,seaPlan?(lightMode==='night'?'mørke':lightMode==='twilight'?'skumring/grålysning':lightMode==='overcast'?'overskyet dagslys':'dagslys'):lowLight?'lavt lys':bright?'klart lys':'dempet lys',clarity.label,Number.isFinite(actualWaterTemp)?`${actualWaterTemp.toFixed(1).replace('.',',')} °C vann`:null].filter(Boolean);
+  const sources=seaPlan?seaTroutV51.seaTroutSources(seaPlan):[];const guidance=SOURCE_BACKED_LURE_DATA.guidanceSources?.[fishType];if(guidance)sources.push({label:guidance.label,url:guidance.url,kind:guidance.kind});if(referenceChoice?.sourceLabel)sources.push({label:referenceChoice.sourceLabel,url:referenceChoice.sourceUrl,kind:'Produsentdata / modellreferanse'});
+  return {engine:seaPlan?'REV51 context-first':'REV43 strategy-first',seaPlan,lightMode,lightProfile:lightProfile||null,habitatClass,activity,targetTypes,targetSize,targetDepth,targetVibration,targetCast,targetPause,visibility,clarity,confidence,waterTemp:actualWaterTemp,type:`${typeNames[primaryType]||primaryType} · ${sizeText}`,size:sizeText,color,targetDepthText,presentation,preferredTags:[...new Set(preferredTags)],colorTags:[...new Set(colorTags)],whyNow:`Strategien er laget fra ${contextBits.join(', ')}. Slukboksen vurderes først etter denne analysen.`,basis:'Sted/habitat → fiskens aktivitet og sannsynlige fiskedybde → presentasjon → idealagn → match mot dine egne sluker. Poeng er absolutt match, ikke fangstsannsynlighet.',sources,referenceModel:referenceChoice?{id:referenceChoice.id,name:referenceChoice.name,family:referenceChoice.family,variant:referenceChoice.variant,image:referenceChoice.image,sourceLabel:referenceChoice.sourceLabel,sourceUrl:referenceChoice.sourceUrl}:null,site:{waterName,shorelineShape,structureLabel,lakeAreaKm2,coastQuality,exposed,sheltered}};
 }
 function deriveIdealLureProfile(input){return deriveStrategyProfile(input);}
 function lureComponentScores(item,strategy,fishType,goal='numbers'){
@@ -751,11 +752,12 @@ function lureComponentScores(item,strategy,fishType,goal='numbers'){
   const typeClass=t.typeClass; // A pike-specialist spinner remains a spinner; a wobbler remains a wobbler.
   const type=strategyTypeScore(typeClass,strategy.targetTypes);
   let size=scoreNear(t.size,strategy.targetSize,.34);
-  const adaptive=fishType==='gjedde'||fishType==='abbor';
+  const adaptive=fishType==='gjedde'||fishType==='abbor'||fishType==='sjoorret';
   // Soft plastics can change working depth with the rig; the head weight is not measured.
   const workingSink=t.typeClass==='shad'?clamp(strategy.targetDepth,.20,.80):t.sink;
   const depth=scoreNear(workingSink,strategy.targetDepth,.30)-(t.typeClass==='shad'?9:0);
-  const v=strategy.visibility||{},color=weightedAverage([{score:scoreNear(t.natural,v.natural,.5),weight:3},{score:scoreNear(t.contrast,v.contrast,.5),weight:2},{score:scoreNear(t.flash,v.flash,.5),weight:2},{score:scoreNear(t.warm,v.warm,.5),weight:1.5},{score:scoreNear(t.dark,v.dark,.5),weight:1.5}])||55;
+  const v=strategy.visibility||{};let color=weightedAverage([{score:scoreNear(t.natural,v.natural,.5),weight:3},{score:scoreNear(t.contrast,v.contrast,.5),weight:2},{score:scoreNear(t.flash,v.flash,.5),weight:2},{score:scoreNear(t.warm,v.warm,.5),weight:1.5},{score:scoreNear(t.dark,v.dark,.5),weight:1.5}] )||55;
+  if(fishType==='sjoorret'&&strategy.seaPlan)color=seaTroutV51.seaTroutColorFit(item,t,strategy,colorTagsFromText);
   let habitat=58;if(hab==='edge'||hab==='deep')habitat=weightedAverage([{score:scoreNear(t.sink,.75,.45),weight:4},{score:scoreNear(t.castability,.65,.5),weight:2},{score:Math.max(type,45),weight:4}])||58;else if(hab==='vegetation')habitat=weightedAverage([{score:scoreNear(t.weedability,.72,.6),weight:4},{score:scoreNear(t.sink,.28,.45),weight:3},{score:Math.max(type,45),weight:3}])||58;else if(hab==='point'||hab==='shallow')habitat=weightedAverage([{score:scoreNear(t.sink,.28,.45),weight:4},{score:scoreNear(t.castability,.58,.55),weight:2},{score:Math.max(type,45),weight:4}])||58;else if(hab==='bay')habitat=weightedAverage([{score:scoreNear(t.vibration,.52,.55),weight:3},{score:scoreNear(t.sink,.28,.45),weight:3},{score:Math.max(type,45),weight:4}])||58;
   if(adaptive){habitat=weightedAverage([{score:scoreNear(workingSink,strategy.targetDepth,.36),weight:5},{score:hab==='vegetation'?scoreNear(t.weedability,.65,.55):scoreNear(t.pause,strategy.targetPause,.55),weight:3},{score:type,weight:2}])||58;}
   const tempSeason=weightedAverage([{score:scoreNear(t.pause,strategy.targetPause,.55),weight:5},{score:scoreNear(t.vibration,strategy.targetVibration,.6),weight:3},{score:type,weight:2}])||60;
@@ -766,7 +768,7 @@ function lureComponentScores(item,strategy,fishType,goal='numbers'){
   return {species,type,size,depth,color,habitat,tempSeason,windWater,timeLight,traits:t};
 }
 function absoluteLureMatch(item,strategy,fishType,goal='numbers'){
-  const c=lureComponentScores(item,strategy,fishType,goal),weights=['abbor','gjedde'].includes(fishType)?{species:8,habitat:12,depth:17,type:20,size:10,color:13,tempSeason:14,windWater:4,timeLight:2}:{species:15,habitat:15,depth:15,type:15,size:10,color:10,tempSeason:8,windWater:7,timeLight:5};
+  const c=lureComponentScores(item,strategy,fishType,goal),weights=fishType==='sjoorret'?{species:8,habitat:10,depth:20,type:18,size:10,color:22,tempSeason:8,windWater:4,timeLight:0}:['abbor','gjedde'].includes(fishType)?{species:8,habitat:12,depth:17,type:20,size:10,color:13,tempSeason:14,windWater:4,timeLight:2}:{species:15,habitat:15,depth:15,type:15,size:10,color:10,tempSeason:8,windWater:7,timeLight:5};
   const score=Math.round(Object.entries(weights).reduce((sum,[k,w])=>sum+(Number(c[k])||0)*w,0)/100);
   const labels={species:'art/bytteprofil',habitat:'habitat',depth:'arbeidsdybde',type:'agntype',size:'størrelse',color:'lys/sikt',tempSeason:'temperatur/presentasjon',windWater:'vind/kast',timeLight:'tidspunkt/lys'};
   const reasons=Object.keys(weights).map(k=>({k,label:labels[k],score:Math.round(c[k])})).sort((a,b)=>b.score-a.score).slice(0,4).map(x=>`${x.label} ${x.score}/100`);
@@ -788,12 +790,20 @@ function lureTacticKey(row){
 }
 function selectPhotographedLures({ fishType='sjoorret', goal='numbers', hour, cloud, wind, temp, waterTemp, seaTemp, precipitation, tideTrend3h, exposure, coastQuality, depthMeters, conservativeShallow, exposed, sheltered, lowLight: lowLightOverride, lat, lon, structureLabel='', shorelineShape='', waterName='', lakeAreaKm2=null, idealProfile=null }) {
   const freshwater=isFreshwaterFish(fishType),requiredWaterType=freshwater?'freshwater':'saltwater';
-  const eligible=lureCatalog.filter(item=>lureIsVerifiedForSpecies(item,fishType)&&item.waterTypes.includes(requiredWaterType)&&lureTypeClass(item)!=='terminal');
+  const eligible=lureCatalog.filter(item=>lureIsVerifiedForSpecies(item,fishType)&&item.waterTypes.includes(requiredWaterType)&&lureTypeClass(item)!=='terminal'&&!(fishType==='sjoorret'&&lureTypeClass(item)==='fly'));
   if(!eligible.length) throw new Error(`Ingen fotograferte sluker er klassifisert for ${fishType} i ${requiredWaterType}`);
   const lowLight=typeof lowLightOverride==='boolean'?lowLightOverride:(hour<=8||hour>=19);
   const strategy=idealProfile?.engine?idealProfile:deriveStrategyProfile({fishType,goal,hour,cloud,wind,temp,waterTemp,seaTemp,precipitation,tideTrend3h,exposed,sheltered,depthMeters,lowLight,structureLabel,shorelineShape,coastQuality,waterName,lakeAreaKm2});
   const ranked=eligible.map(item=>{const match=absoluteLureMatch(item,strategy,fishType,goal);const strategyKey=lureStrategyKey(item,match.traits.tags);const row={item,...match,strategyKey};row.tacticKey=lureTacticKey(row);return row;}).sort((a,b)=>b.score-a.score||b.components.habitat-a.components.habitat||a.item.id.localeCompare(b.item.id));
   const best=ranked[0],picked=[best],used=new Set([best.item.id]),usedTactics=new Set([best.tacticKey]);
+  if(fishType==='sjoorret'&&strategy.seaPlan){
+    // Include a feasible contrast or alternative colour before filling with variants of the same family.
+    const isShallow=strategy.seaPlan.nearSurface;
+    const alternative=ranked.find(row=>row.item.id!==best.item.id&&row.score>=Math.max(58,best.score-16)&&(!isShallow||row.traits.sink<=.55)&&row.traits.typeClass!==best.traits.typeClass);
+    if(alternative){picked.push(alternative);used.add(alternative.item.id);usedTactics.add(alternative.tacticKey);}
+    const contrast=ranked.filter(row=>!used.has(row.item.id)&&row.score>=Math.max(58,best.score-16)&&(!isShallow||row.traits.sink<=.55)&&Math.abs(row.traits.warm-best.traits.warm)+Math.abs(row.traits.dark-best.traits.dark)+Math.abs(row.traits.flash-best.traits.flash)>=.55).sort((a,b)=>b.score-a.score);
+    if(contrast.length){const row=contrast[0];picked.push(row);used.add(row.item.id);usedTactics.add(row.tacticKey);}
+  }
   if(['gjedde','abbor'].includes(fishType)){
     const classes=new Set([best.traits.typeClass]);
     for(const row of ranked){if(row.score<Math.max(58,best.score-18)||classes.has(row.traits.typeClass))continue;picked.push(row);used.add(row.item.id);usedTactics.add(row.tacticKey);classes.add(row.traits.typeClass);if(picked.length>=4)break;}
@@ -1010,7 +1020,7 @@ function recommendLure(input = {}) {
   const lowLight=lightProfile.lowLight;
   const exposed = exposure >= 0.72 || wind >= 6;
   const sheltered = exposure <= 0.35 && wind < 4;
-  const conservativeShallow = !freshwater && (depthMeters !== null && depthMeters <= 5 || input.shallowRisk === true || depthMeters === null && coastQuality >= 0.75);
+  const conservativeShallow = !freshwater && (depthMeters !== null ? depthMeters<=3.5 : input.shallowRisk===true||coastQuality>=.75);
   const noDepth = depthMeters === null ? null : depthMeters.toLocaleString('no-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   let type = 'Smal kystsluk';
@@ -1037,7 +1047,7 @@ function recommendLure(input = {}) {
   }
 
   // Independent ideal profile is computed before any reference model or owned lure.
-  const idealProfile=deriveIdealLureProfile({fishType,goal,hour,cloud,wind,temp,waterTemp:input.waterTemp,seaTemp:input.seaTemp,tempTrend,precipitation,tideTrend3h:input.tideTrend3h,tideState:input.tideState,exposed,sheltered,depthMeters,lowLight,structureLabel:input.structureLabel||'',shorelineShape:input.shorelineShape||'',coastQuality,waterName:input.waterName||'',lakeAreaKm2:input.lakeAreaKm2});
+  const idealProfile=deriveIdealLureProfile({fishType,goal,hour,cloud,wind,temp,waterTemp:input.waterTemp,seaTemp:input.seaTemp,tempTrend,precipitation,tideTrend3h:input.tideTrend3h,tideState:input.tideState,exposed,sheltered,depthMeters,lowLight,lightProfile,conservativeShallow,habitat:input.habitat||{},waveHeight:input.waveHeight,currentVelocity:input.currentVelocity,waterTempSource:input.waterTempSource||null,weatherObserved:Number.isFinite(input.wind)&&Number.isFinite(input.cloud),structureLabel:input.structureLabel||'',shorelineShape:input.shorelineShape||'',coastQuality,waterName:input.waterName||'',lakeAreaKm2:input.lakeAreaKm2});
   const referenceCards=biteReferenceCards({fishType,profile:idealProfile});
   const referenceChoice=referenceCards[0]?.model||null;
   if(referenceChoice){idealProfile.referenceModel=referenceChoice;idealProfile.sources.push({label:referenceChoice.sourceLabel,url:referenceChoice.sourceUrl,kind:'Produsentdata / eksempelmodell'});}
@@ -1045,7 +1055,7 @@ function recommendLure(input = {}) {
   const primary = choices[0];
   type=primary.family||type;
   const solarNote=Number.isFinite(lightProfile.elevation)?` (beregnet solhøyde ${lightProfile.elevation.toFixed(1)}°)`:'';
-  const timeReason = lowLight ? `lavt lys${solarNote}` : cloud < 25 ? `klart dagslys${solarNote}` : `dempet dagslys${solarNote}`;
+  const timeReason = fishType==='sjoorret'?`${lightProfile.mode==='night'?'mørke':lightProfile.mode==='twilight'?'skumring/grålysning':lightProfile.mode==='overcast'?'overskyet dagslys':'dagslys'}${solarNote}`:lowLight?`lavt lys${solarNote}`:cloud<25?`klart dagslys${solarNote}`:`dempet dagslys${solarNote}`;
   const placeReason = exposed ? 'åpen og vindutsatt plass' : sheltered ? 'lun plass' : freshwater ? 'middels eksponert vannkant' : 'middels eksponert kyst';
   const depthReason = noDepth ? `estimert dybde ${noDepth} m` : freshwater ? 'innlandsdybde utilgjengelig' : 'dybdedata utilgjengelig';
   const tackleReason = conservativeShallow && fishType === 'sjoorret' ? `${depthReason}; svært grunt eller svært kystnært, velger lett og gruntgående konservativt` : `${depthReason}; ${placeReason}`;
@@ -1699,7 +1709,7 @@ async function nearCoastInfo(lat, lon, width, height, zoom) {
   if (!land.length) return null;
   const avg = land.reduce((a,d) => ({ vx:a.vx+d.vx, vy:a.vy+d.vy }), {vx:0,vy:0});
   const normal = Math.atan2(avg.vy, avg.vx);
-  return { tangent: normal + Math.PI / 2, coastNormal: ((normal * 180 / Math.PI) + 360) % 360, landCount: land.length, quality: clamp(land.length / 4, 0.25, 1) };
+  return { tangent: normal + Math.PI / 2, coastNormal: ((90-normal * 180 / Math.PI) + 360) % 360, landCount: land.length, quality: clamp(land.length / 4, 0.25, 1) };
 }
 function makeRibbon(lat, lon, angle, length, width) {
   const dx=Math.cos(angle),dy=Math.sin(angle),px=-dy,py=dx,left=[],right=[],count=10;
@@ -1856,9 +1866,9 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
     zone.name=zone.score>=82?'Svært høy':zone.score>=68?'Høy':'Moderat';
     const area=freshwaterAtPoint(zone._point.lat,zone._point.lon,freshwaterAreas);
     zone.waterReference=selectWaterReference({lat:zone._point.lat,lon:zone._point.lon,freshwater,area,areas:freshwaterAreas,stations:options.waterStations});
-    const zoneHydrology={waterTemp:zone.waterReference.usedInBiteGuide ? zone.waterReference.waterTemp.value : null};
+    const zoneHydrology={waterTemp:zone.waterReference.usedInBiteGuide ? zone.waterReference.waterTemp.value : null,waterTempSource:zone.waterReference.usedInBiteGuide?(zone.waterReference.sameWater?'lokal måling':'nærliggende måling'):Number.isFinite(marineConditions?.seaTemp)?'Open-Meteo Marine modell':null};
     const structureLabel=depth&&structure?.available ? structure.label : zone.photoHint?.label||structure?.label||'';
-    zone.lure=recommendLure({...currentWeather,...(marineConditions||{}),...zoneHydrology,coastQuality:zone._coast.quality,exposure:zone._exposure,hour:zone._hour,lat:zone._point.lat,lon:zone._point.lon,depthMeters:depth?.meters,shallowRisk,fishType,goal,structureLabel,shorelineShape:zone._coast?.shorelineShape||'',waterName:zone._freshwaterName||'',lakeAreaKm2:zone._coast?.lakeAreaKm2});
+    zone.lure=recommendLure({...currentWeather,...(marineConditions||{}),...zoneHydrology,coastQuality:zone._coast.quality,exposure:zone._exposure,hour:zone._hour,lat:zone._point.lat,lon:zone._point.lon,depthMeters:depth?.meters,shallowRisk,fishType,goal,habitat,structureLabel,shorelineShape:zone._coast?.shorelineShape||'',waterName:zone._freshwaterName||'',lakeAreaKm2:zone._coast?.lakeAreaKm2});
     zone.biteGuide=buildZoneBiteGuide({zone,currentWeather,fishType});
     const waterName=zone._freshwaterName?` i ${zone._freshwaterName}`:'';
     const depthPhrase=Number.isFinite(depth?.meters)?` NVE-dybde ved punktet er ca. ${depth.meters.toFixed(1).replace('.',',')} m${structure?.available?` og området har ${structure.label.toLowerCase()}`:''}.`:'';
@@ -2178,6 +2188,7 @@ async function freshwaterDepthOverlay({west,south,east,north,zoom=13,focusLat=nu
 // Reference profiles are independent of the personal inventory. Images illustrate the type,
 // never claim to be an exact manufacturer's model or its recommended colour.
 function biteReferenceCards({fishType,profile={}}){
+  if(fishType==='sjoorret'&&profile.seaPlan)return seaTroutV51.seaTroutReferenceCards(profile,SOURCE_BACKED_LURES);
   const predator=fishType==='gjedde',perch=fishType==='abbor',sea=['sjoorret','makrell','sei'].includes(fishType);
   const p=profile,targets=p.targetTypes||{},targetDepth=p.targetDepth??.45,targetSize=p.targetSize??.45,targetPause=p.targetPause??.45,targetVibration=p.targetVibration??.45;
   // [id, type class, name, photo, depth tendency, action/vibration, pause, model example]
@@ -2213,7 +2224,7 @@ function biteReferenceCards({fishType,profile={}}){
   const best=candidates[0];if(!best)return [];
   // Keep genuinely different useful tactics, with no random rotation or inventory influence.
   const selected=[best],usedClasses=new Set([best.cls]);
-  for(const row of candidates){if(usedClasses.has(row.cls)||row.fit<best.fit-24)continue;selected.push(row);usedClasses.add(row.cls);if(selected.length===3)break;}
+  for(const row of candidates){if(usedClasses.has(row.cls)||selected.some(x=>x.photoId===row.photoId)||row.fit<best.fit-24)continue;selected.push(row);usedClasses.add(row.cls);if(selected.length===3)break;}
   for(const row of candidates){if(selected.length===3)break;if(selected.includes(row)||selected.some(x=>x.photoId===row.photoId)||row.fit<best.fit-24)continue;selected.push(row);}
   const bestColor=p.color||'Naturtro profil med moderat kontrast';
   return selected.map((row,i)=>{
@@ -2237,7 +2248,7 @@ function buildZoneBiteGuide({zone,currentWeather,fishType}){
   const timeline=hourly.slice(0,12).map(item=>{const live=fishingHourScore(item,fishType);const score=clamp(Math.round(habitat*.58+live.score*.42),0,100);return {time:item.time,score,label:score>=82?'Svært bra':score>=68?'Bra':score>=52?'Brukbart':'Svakt'};});
   const current=timeline[0]?.score??clamp(Math.round(Number(zone?.score)||0),0,100),best=timeline.slice().sort((a,b)=>b.score-a.score)[0]||null;
   const profile=zone?.lure?.idealProfile||{},references=biteReferenceCards({fishType,profile});
-  return {score:current,label:current>=82?'Svært gode huggforhold':current>=68?'Gode huggforhold':current>=52?'Brukbare huggforhold':'Svake huggforhold',timeline,bestTime:best?.time||null,recommended:{type:profile.type||'Sluk/wobbler tilpasset forholdene',color:profile.color||'Tilpass lys og vannfarge',size:profile.size||'Middels størrelse',targetDepth:profile.targetDepthText||profile.targetDepth||'',method:profile.presentation||'Varier fart og korte pauser.',whyNow:profile.whyNow||'',basis:profile.basis||'',sources:profile.sources||[],referenceModel:profile.referenceModel||null,clarity:profile.clarity||null,waterTemp:profile.waterTemp??null,confidence:profile.confidence??null,activity:profile.activity??null,habitatClass:profile.habitatClass||null},references,disclaimer:'BiteScore er en veiledende forholdsscore, ikke sannsynlighet eller garanti for fangst. Referanseagnene er uavhengige av din slukboks; deretter matches bare dine egne fotograferte sluker.'};
+  return {score:current,label:current>=82?'Svært gode huggforhold':current>=68?'Gode huggforhold':current>=52?'Brukbare huggforhold':'Svake huggforhold',timeline,bestTime:best?.time||null,recommended:{type:profile.type||'Sluk/wobbler tilpasset forholdene',color:profile.color||'Tilpass lys og vannfarge',size:profile.size||'Middels størrelse',targetDepth:profile.targetDepthText||profile.targetDepth||'',method:profile.presentation||'Varier fart og korte pauser.',whyNow:profile.whyNow||'',basis:profile.basis||'',sources:profile.sources||[],referenceModel:profile.referenceModel||null,clarity:profile.clarity||null,waterTemp:profile.waterTemp??null,confidence:profile.confidence??null,activity:profile.activity??null,habitatClass:profile.habitatClass||null,lightMode:profile.lightMode||null,lightProfile:profile.lightProfile||null,seaPlan:profile.seaPlan||null},references,disclaimer:'BiteScore er en veiledende forholdsscore, ikke sannsynlighet eller garanti for fangst. Referanseagnene er uavhengige av din slukboks; deretter matches bare dine egne fotograferte sluker.'};
 }
 async function kartverketBathymetryGrid({west,south,east,north,zoom=13,quality='standard'}) {
   const plan=bathymetryGridPlan({west,south,east,north,zoom,quality});
@@ -2442,7 +2453,7 @@ function send(res, code, data, type='application/json; charset=utf-8', extraHead
 }
 async function handleApi(req,res,url) {
   try {
-    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
+    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
     if(url.pathname==='/api/weather') {
       const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon'));
       if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<57||lat>72||lon<3||lon>32) return send(res,400,{error:'Ugyldig lat/lon for Norge'});
@@ -2542,4 +2553,4 @@ function createServer() {
 }
 function startServer(port=PORT) { const server=createServer(); return server.listen(port,()=>{ let ip='localhost'; for(const list of Object.values(os.networkInterfaces())) for(const item of list||[]) if(item.family==='IPv4'&&!item.internal) ip=item.address; console.log(`Fiste guiden kjører på http://${ip}:${port}`); }); }
 if(require.main===module) startServer();
-module.exports={resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
+module.exports={solarLightProfile,resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
