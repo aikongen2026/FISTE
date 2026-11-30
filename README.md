@@ -1,4 +1,4 @@
-# Fiste guiden – REV 61
+# Fiste guiden – REV 62
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
@@ -49,3 +49,5 @@ REV59: Gradvis nattstrategi, temperatur, dybde og individuell belastning fra vin
 REV60: 121 bildeoppføringer gjennomgått; 116 kandidater til sjøørret. Kvalitativ kroppstone brukes i rangeringen. Kandidatantall oppgis i appen. Fluebokser og løse jighoder holdes utenfor automatisk sjøørretrangering.
 
 REV61: egen tydelig fargelinje på alle BiteGuide-referanseagn, eget førstevalg og egne alternativer. Vekt/størrelse vises separat; ingen endring av illustrasjoner eller beregningsmotor.
+
+REV62: faste dybdefarger (0, 1, 3, 5, 10, 20, 50, 100, 180 m), lokalt grått skyggerelieff, separat historisk strømlag med dokumentert Norfjords160-ID, tydelig grå visning uten strømdata ved manglende dekning. Strandlinjen interpoleres mellom kjente land- og vannprøver uten å endre rådybder. Oppgitt prøveavstand er ikke kildens oppløsning.
