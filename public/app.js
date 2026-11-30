@@ -41,6 +41,8 @@ mapContainerObserver.observe(document.querySelector('.map-wrap'));
 window.addEventListener('load', () => setTimeout(() => map.invalidateSize({ pan: false }), 0));
 let timer;
 let controller;
+let lastAnalysisAttempt=0;
+let analysisInFlight=false;
 let analysisRequestId=0;
 let locationMarker;
 let baseMarker;
@@ -579,7 +581,7 @@ function syncBathyZones(){if(isBathy3DMode()&&bathyPlotReady&&bathyScene)renderB
 const labels = { vind:'Vind', skydekke:'Skydekke', kyst:'Kyst', vannkant:'Vannkant', eksponering:'Eksponering', temperatur:'Temperatur', lufttemperatur:'Lufttemperatur', tidspunkt:'Tidspunkt', dybde:'Dybde', storfisk:'Stor fisk', lufttrykk:'Lufttrykk', sjoetemperatur:'Sjøtemp', boelger:'Bølger', havstroem:'Havstrøm', tidevann:'Tidevann', maane:'Måne', personlig:'Mine fangster', habitat:'Habitat', forhold:'Nå' };
 const freshwaterFishTypes = new Set(['orret','abbor','gjedde']);
 const catchStorageKey='fiste-guiden-catch-log-v1';
-const analysisCacheKey='fiste-guiden-last-analysis-v52';
+const analysisCacheKey='fiste-guiden-last-analysis-v53';
 const fishLabels={all:'Alle sjøarter',sjoorret:'Sjøørret',makrell:'Makrell',sei:'Sei',orret:'Ørret (ferskvann)',abbor:'Abbor',gjedde:'Gjedde'};
 const speciesColors={sjoorret:'#ef4444',makrell:'#3b82f6',sei:'#22c55e'};
 let latestWeather=null;
@@ -1642,9 +1644,26 @@ function biteGuideHtml(zone={}){
     ? `${rec.waterTemp.toFixed(1).replace('.',',')} °C ${zone.fishType&&!freshwaterFishTypes.has(zone.fishType)?'modellert sjøtemperatur':'vann'}`
     : 'Vanntemperatur ukjent';
   const context=[rec.clarity?.label,waterTempLabel].filter(Boolean).join(' · ');
+  const plan=rec.seaPlan||{},inputs=rec.inputSummary||{},light=plan.light||{},flow=plan.flow||{};
+  const fmt=(v,unit='',digits=1)=>Number.isFinite(v)?v.toLocaleString('nb-NO',{maximumFractionDigits:digits})+unit:'Ukjent';
+  const factors=[
+    ['Lys',light.label||rec.lightMode||'Ukjent'],
+    ['Solhøyde',fmt(light.elevation,'°')],
+    ['Skydekke',fmt(inputs.cloud,' %',0)],
+    ['Vind',fmt(inputs.wind,' m/s')+' · '+fmt(inputs.windDirection,'°',0)],
+    ['Bølger',fmt(inputs.waveHeight,' m',2)+' · '+fmt(inputs.waveDirection,'°',0)],
+    ['Strøm',fmt(inputs.currentVelocity,' km/t',2)+' · '+fmt(inputs.currentDirection,'°',0)],
+    ['Tidevann / 3 t',fmt(inputs.tideTrend3h,' m',2)],
+    ['Lokal kantretning',fmt(flow.shallowBearing,'°',0)],
+    ['Modellert vindeksponering',Number.isFinite(flow.windExposure)?fmt(flow.windExposure*100,' %',0):'Ukjent'],
+    ['Bunndybde',fmt(inputs.depthMeters,' m')],
+    ['Vanntemperatur',fmt(inputs.waterTemp,' °C')],
+    ['Anbefalt agnvekt',Array.isArray(plan.weightRange)?plan.weightRange.join('–')+' g':'Ikke beregnet']
+  ];
+  const conditionsHtml=rec.inputSummary?`<div class="bite-rec"><section><b>Dette ligger bak slukvalget</b><small>Beregnet ${escapeHtml(formatSourceTime(rec.analysisAt))} · automatisk ny analyse ca. hvert 10. minutt når appen er åpen.</small><div class="lure-score-grid">${factors.map(([label,value])=>`<span><small>${escapeHtml(label)}</small><b>${escapeHtml(value)}</b></span>`).join('')}</div><small>${escapeHtml(flow.basis||'Vær og temperatur er kildedata; sikt er estimert.')}</small><small>Vanntemperatur: ${escapeHtml(inputs.waterTempSource||'Kilde ikke angitt')}. Trykktrend og månefase er ikke direkte fargevalg.</small></section></div>`:'';
   const refs=Array.isArray(guide.references)?guide.references:[];
   const referenceHtml=refs.length?`<div class="bite-reference-wrap"><div class="bite-reference-head"><b>REFERANSEAGN · IKKE FRA DIN SLUKBOKS</b><span>Viser agntyper som passer forholdene nå; illustrasjoner er ikke produktfoto</span></div><div class="bite-reference-grid">${refs.map((ref,index)=>`<article class="bite-reference-card"><div class="bite-ref-mode">${escapeHtml(ref.mode||`Alternativ ${index+1}`)}</div>${ref.image?`<img class="zoomable-lure" src="${escapeHtml(ref.image)}" alt="Referanseagn: ${escapeHtml(ref.title||ref.type||'sluk')}" loading="lazy" tabindex="0">`:''}<div><b>${escapeHtml(ref.title||ref.type||'Referanseagn')}</b><small>${escapeHtml([ref.color,ref.size].filter(Boolean).join(' · '))}</small><p>${escapeHtml(ref.why||'')}</p>${ref.sourceLabel?`<em>${escapeHtml(ref.sourceLabel)}</em>`:''}</div></article>`).join('')}</div></div>`:'';
-  return `<details class="zone-detail bite-guide-detail"><summary><span>🎯 BiteGuide</span><small>${score}/100 · best ${best}</small></summary><div class="bite-score-card"><strong>${score}</strong><div><b>${escapeHtml(guide.label||'Huggforhold')}</b><small>Best neste timer: ${best}${Number.isFinite(Number(rec.confidence))?` · datatillit ${Math.round(Number(rec.confidence))}%`:''}</small></div></div>${bars}<div class="bite-rec bite-rec-profile"><section><span>ANBEFALT PROFIL · UAVHENGIG AV DIN SLUKBOKS</span><b>${escapeHtml(rec.type||'Sluk/wobbler')}</b><p><strong>Farge:</strong> ${escapeHtml(rec.color||'–')}<br><strong>Størrelse:</strong> ${escapeHtml(rec.size||'–')}${rec.targetDepth?`<br><strong>Måldybde:</strong> ${escapeHtml(rec.targetDepth)}`:''}${Number.isFinite(Number(rec.activity))?`<br><strong>Aktivitetsnivå:</strong> ${Math.round(Number(rec.activity))}/100`:''}${rec.habitatClass?`<br><strong>Mikrohabitat:</strong> ${escapeHtml(rec.habitatClass)}`:''}${context?`<br><strong>Forhold:</strong> ${escapeHtml(context)}`:''}</p><small>${escapeHtml(rec.method||'')}</small>${rec.whyNow?`<p class="bite-why">${escapeHtml(rec.whyNow)}</p>`:''}${sourceLabels?`<em>Grunnlag: ${escapeHtml(sourceLabels)}</em>`:''}</section></div>${referenceHtml}${biteGuideWaterReferenceHtml(zone.waterReference)}<p class="detail-caveat">${escapeHtml(guide.disclaimer||'Veiledende score – ingen garanti for fangst.')}</p></details>`;
+  return `<details class="zone-detail bite-guide-detail"><summary><span>🎯 BiteGuide</span><small>${score}/100 · best ${best}</small></summary><div class="bite-score-card"><strong>${score}</strong><div><b>${escapeHtml(guide.label||'Huggforhold')}</b><small>Best neste timer: ${best}${Number.isFinite(Number(rec.confidence))?` · datatillit ${Math.round(Number(rec.confidence))}%`:''}</small></div></div>${bars}<div class="bite-rec bite-rec-profile"><section><span>ANBEFALT PROFIL · UAVHENGIG AV DIN SLUKBOKS</span><b>${escapeHtml(rec.type||'Sluk/wobbler')}</b><p><strong>Farge:</strong> ${escapeHtml(rec.color||'–')}<br><strong>Størrelse:</strong> ${escapeHtml(rec.size||'–')}${rec.targetDepth?`<br><strong>Måldybde:</strong> ${escapeHtml(rec.targetDepth)}`:''}${Number.isFinite(Number(rec.activity))?`<br><strong>Aktivitetsnivå:</strong> ${Math.round(Number(rec.activity))}/100`:''}${rec.habitatClass?`<br><strong>Mikrohabitat:</strong> ${escapeHtml(rec.habitatClass)}`:''}${context?`<br><strong>Forhold:</strong> ${escapeHtml(context)}`:''}</p><small>${escapeHtml(rec.method||'')}</small>${rec.whyNow?`<p class="bite-why">${escapeHtml(rec.whyNow)}</p>`:''}${sourceLabels?`<em>Grunnlag: ${escapeHtml(sourceLabels)}</em>`:''}</section></div>${conditionsHtml}${referenceHtml}${biteGuideWaterReferenceHtml(zone.waterReference)}<p class="detail-caveat">${escapeHtml(guide.disclaimer||'Veiledende score – ingen garanti for fangst.')}</p></details>`;
 }
 
 function lureComponentStripHtml(lure={}){
@@ -1707,7 +1726,7 @@ function renderZones(zones) {
 }
 async function loadZones({ immediate=false }={}) {
   if(!Object.hasOwn(fishLabels,$('fishType').value)) {
-    clearTimeout(timer); ++analysisRequestId;controller?.abort(); zoneLayer.clearLayers(); navigationLayer.clearLayers(); latestZones=[]; selectedZoneId=null;sync3DZones();
+    clearTimeout(timer); ++analysisRequestId;controller?.abort(); analysisInFlight=false; zoneLayer.clearLayers(); navigationLayer.clearLayers(); latestZones=[]; selectedZoneId=null;sync3DZones();
     $('zones').innerHTML='<div class="empty"><b>Velg fisketype</b><span>Velg art i nedtrekksmenyen for å starte kartanalysen.</span></div>';
     $('mask').textContent='Velg fisketype for å starte analysen.';
     setState('ready','Velg fisketype for å starte.');
@@ -1715,6 +1734,7 @@ async function loadZones({ immediate=false }={}) {
   }
   clearTimeout(timer);
   const requestId=++analysisRequestId;controller?.abort();
+  lastAnalysisAttempt=Date.now();analysisInFlight=true;
   timer = setTimeout(async () => {
     const requestController=new AbortController();controller=requestController;
     const bounds = map.getBounds();
@@ -1744,7 +1764,7 @@ async function loadZones({ immediate=false }={}) {
       const cached=readCachedAnalysis();
       if(cached){applyAnalysisData(cached.data,{cached:true,offline,errorMessage:error.message});setState('ready',offline?`Offline · sist lagret ${formatSourceTime(cached.savedAt)}`:`Midlertidig datafeil · viser sist lagret ${formatSourceTime(cached.savedAt)}`);}
       else{setWarning('analysis-error',offline?'Ingen nettforbindelse.':'Analysen kunne ikke oppdateres akkurat nå.');setState('error',offline ? 'Du er offline og har ingen lagret analyse for dette området.' : `Kunne ikke oppdatere: ${error.message}`);$('zones').innerHTML = `<div class="empty error"><b>${offline ? 'Ingen nettforbindelse' : 'Midlertidig analysefeil'}</b><span>Prøv igjen. Kartet kan fortsatt brukes.</span></div>`;}
-    } finally { if(requestId===analysisRequestId)$('zones').setAttribute('aria-busy','false'); }
+    } finally { if(requestId===analysisRequestId){analysisInFlight=false;$('zones').setAttribute('aria-busy','false');} }
   }, immediate ? 0 : 550);
 }
 function updateFilterSummary(){
@@ -1796,10 +1816,17 @@ map.on('locationfound', event => { if (locationMarker) locationMarker.remove(); 
 map.on('locationerror', () => setState('error','Kunne ikke hente posisjonen. Tillat posisjon eller flytt kartet manuelt.'));
 window.addEventListener('online', () => loadZones({immediate:true}));
 window.addEventListener('offline', () => {const cached=readCachedAnalysis();setState(cached?'ready':'error',cached?'Du er offline. Siste lagrede analyse er tilgjengelig.':'Du er offline. Kartskallet virker; lagret analyse vises når den finnes.');});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveActive) acquireLiveWakeLock();});
+function refreshConditionsIfDue(){
+  if(document.visibilityState!=='visible'||navigator.onLine===false||analysisInFlight||Date.now()-lastAnalysisAttempt<600000)return;
+  if(!Object.hasOwn(fishLabels,$('fishType').value))return;
+  loadZones({immediate:true});
+}
+setInterval(refreshConditionsIfDue,60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(liveActive)acquireLiveWakeLock();refreshConditionsIfDue();}});
+window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=52.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=53.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
