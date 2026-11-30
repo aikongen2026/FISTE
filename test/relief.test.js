@@ -1,0 +1,38 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const m=require('../lib/relief-layers');
+const root=path.join(__dirname,'..');
+const xml=(name,title)=>'<Layer><Name>'+name+'</Name><Title>'+title+'</Title></Layer>';
+test('WMS accepts identified leaf layers only',()=>{
+ assert.equal(m.selectLayer(xml('shade50','Skyggerelieff 50 m'),'relief').name,'shade50');
+ assert.equal(m.selectLayer(xml('other','Other'),'relief'),null);
+ assert.equal(m.selectLayer(xml('mean_surface','Gjennomsnittlig overflatestrøm'),'current').name,'mean_surface');
+ assert.equal(m.selectLayer(xml('max_surface','Maks overflatestrøm'),'current'),null);
+ assert.equal(m.selectLayer(xml('mean_surface','Mean surface current')+xml('mean_surface2','Mean surface current'),'current'),null);
+});
+test('WMS bbox and fixed upstream URL',()=>{
+ const u=new URL(m.mapURL('relief','shade50',{west:10.8,south:59.2,east:10.9,north:59.3}));
+ assert.equal(u.hostname,'wms.geonorge.no');assert.equal(u.searchParams.get('bbox'),'10.8,59.2,10.9,59.3');
+ assert.throws(()=>m.mapURL('relief','../bad',{west:10.8,south:59.2,east:10.9,north:59.3}));
+ assert.throws(()=>m.mapURL('relief','x',{west:10,south:59,east:12,north:60}));
+});
+test('transparent and flat empty rasters cannot advertise coverage',()=>{
+ const data=new Uint8Array(128*128*4),png={width:128,height:128,data};
+ assert.equal(m.rasterHasCoverage(png),false);data.fill(255);assert.equal(m.rasterHasCoverage(png),false);
+ data[0]=42;assert.equal(m.rasterHasCoverage(png),true);
+});
+test('both client 3D views use ground normals and identical overlay mapping',()=>{
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ const start=app.indexOf('function bathyTriangleShade('),end=app.indexOf('\nfunction bathyOverlayColor(',start);
+ const shade=vm.runInNewContext('('+app.slice(start,end)+')',{bathyClamp:(x,a,b)=>Math.max(a,Math.min(b,x))});
+ const flat=[{x:0,y:0,z:0},{x:10,y:0,z:0},{x:0,y:10,z:0}],slope=[flat[0],{x:10,y:0,z:10},flat[2]];
+ assert.equal(shade(flat),m.triangleShade(flat));
+ assert.equal(shade(slope,2),m.triangleShade(slope,2));
+ assert.equal(shade(slope,2),shade([...slope].reverse(),2));
+ assert.notEqual(shade(flat),shade(slope,2));
+ assert.equal((app.match(/ctx.fillStyle=bathyOverlayColor/g)||[]).length,2);
+});
+test('overlay HTTP endpoint rejects invalid kind before network access',async t=>{
+ const server=require('../server').createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>server.close());
+ const url='http://127.0.0.1:'+server.address().port+'/api/bathymetry-overlay?bbox=10.8,59.2,10.9,59.3&zoom=13&kind=bad';
+ assert.equal((await fetch(url)).status,400);
+});
