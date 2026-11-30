@@ -225,7 +225,7 @@ function ensure3DDataLayers(){
   addSource('fiste-zones');addSource('fiste-casts');addSource('fiste-reference');addSource('fiste-live-track');addSource('fiste-restrictions');addSource('fiste-source-spots');
   if(!threeDMap.getLayer('fiste-restrictions')) threeDMap.addLayer({id:'fiste-restrictions',type:'line',source:'fiste-restrictions',paint:{'line-color':'#ff3b30','line-width':6,'line-opacity':0.9,'line-dasharray':[2,1.4]}});
   if(!threeDMap.getLayer('fiste-source-spots')) threeDMap.addLayer({id:'fiste-source-spots',type:'circle',source:'fiste-source-spots',paint:{'circle-radius':8,'circle-color':['get','color'],'circle-opacity':0.45,'circle-stroke-color':['get','color'],'circle-stroke-width':2}});
-  if(!threeDMap.getLayer('fiste-casts')) threeDMap.addLayer({id:'fiste-casts',type:'line',source:'fiste-casts',paint:{'line-color':'#ff9f1c','line-width':4,'line-opacity':0.9}});
+  if(!threeDMap.getLayer('fiste-casts')) threeDMap.addLayer({id:'fiste-casts',type:'line',source:'fiste-casts',paint:{'line-color':['case',['==',['get','selected'],1],'#ff9f1c','#f2d477'],'line-width':['case',['==',['get','selected'],1],4,2],'line-opacity':0.9}});
   if(!threeDMap.getLayer('fiste-live-track')) threeDMap.addLayer({id:'fiste-live-track',type:'line',source:'fiste-live-track',paint:{'line-color':'#38d477','line-width':4,'line-opacity':0.95}});
   if(!threeDMap.getLayer('fiste-zone-halo')) threeDMap.addLayer({id:'fiste-zone-halo',type:'circle',source:'fiste-zones',paint:{'circle-radius':['case',['==',['get','selected'],1],18,14],'circle-color':['get','color'],'circle-opacity':0.20,'circle-stroke-color':['case',['==',['get','selected'],1],'#ffffff','#0b241d'],'circle-stroke-width':['case',['==',['get','selected'],1],4,2]}});
   if(!threeDMap.getLayer('fiste-zone-points')) threeDMap.addLayer({id:'fiste-zone-points',type:'circle',source:'fiste-zones',paint:{'circle-radius':7,'circle-color':['get','color'],'circle-stroke-color':'#10251f','circle-stroke-width':2}});
@@ -241,7 +241,7 @@ function sync3DZones(){
   if(!zoneSource||!castSource)return;
   const features=latestZones.map((zone,index)=>({type:'Feature',geometry:{type:'Point',coordinates:[zone.marker.lon,zone.marker.lat]},properties:{id:zone.id,rank:index+1,score:Math.round(zone.score||0),selected:zone.id===selectedZoneId?1:0,color:threeDFeatureColor(zone),label:`${index+1}${Number.isFinite(zone.depth?.meters)?' · '+zone.depth.meters.toFixed(1)+' m':''}`}}));
   zoneSource.setData({type:'FeatureCollection',features});
-  const castFeatures=latestZones.slice(0,3).filter(zone=>Number.isFinite(zone.castBearing)).map((zone,index)=>{const length=index===0?90:60,rad=zone.castBearing*Math.PI/180,dLat=(Math.sin(rad)*length)/110540,dLon=(Math.cos(rad)*length)/(111320*Math.max(.2,Math.cos(zone.marker.lat*Math.PI/180)));return {type:'Feature',geometry:{type:'LineString',coordinates:[[zone.marker.lon,zone.marker.lat],[zone.marker.lon+dLon,zone.marker.lat+dLat]]},properties:{id:zone.id}};});
+  const castFeatures=latestZones.filter(zone=>castForZone(zone)).map(zone=>({type:'Feature',geometry:{type:'LineString',coordinates:[[zone.marker.lon,zone.marker.lat],[zone.cast.end.lon,zone.cast.end.lat]]},properties:{id:zone.id,selected:zone.id===selectedZoneId?1:0}}));
   castSource.setData({type:'FeatureCollection',features:castFeatures});
   if(native3DActiveNow()) renderNative3DCanvas();
 }
@@ -345,6 +345,7 @@ function renderNative3DCanvas(){
   ctx.stroke();
   nativeThreeDProjectedZones=[];
   const zones=latestZones.filter(v=>v?.marker&&v.marker.lon>=scene.grid.west&&v.marker.lon<=scene.grid.east&&v.marker.lat>=scene.grid.south&&v.marker.lat<=scene.grid.north).slice(0,10);
+  for(const zone of zones){const c=castForZone(zone);if(!c||c.end.lon<scene.grid.west||c.end.lon>scene.grid.east||c.end.lat<scene.grid.south||c.end.lat>scene.grid.north)continue;const project=q=>bathyProject(scene,{x:scene.frame.xForLon(q.lon),y:scene.frame.yForLat(q.lat),z:2},w,h,nativeThreeDView);const a=project(zone.marker),b=project(c.end),angle=Math.atan2(b.y-a.y,b.x-a.x),active=zone.id===selectedZoneId;ctx.strokeStyle=active?'#ff9f1c':'#f2d477';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=active?4:2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-8*Math.cos(angle-.45),b.y-8*Math.sin(angle-.45));ctx.lineTo(b.x-8*Math.cos(angle+.45),b.y-8*Math.sin(angle+.45));ctx.closePath();ctx.fill();}
   zones.forEach((zone,index)=>{const z=(bathyGridValueAt(scene.grid,zone.marker.lon,zone.marker.lat)??0)+2;const p=bathyProject(scene,{x:scene.frame.xForLon(zone.marker.lon),y:scene.frame.yForLat(zone.marker.lat),z},w,h,nativeThreeDView);nativeThreeDProjectedZones.push({x:p.x,y:p.y,id:zone.id});ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle=threeDFeatureColor(zone);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.78)';ctx.shadowBlur=3;ctx.fillText(`${index+1} · ${Math.round(zone.score||0)}`,p.x,p.y-10);ctx.shadowBlur=0;});
   const focusPoint=liveActive&&livePosition?{lat:livePosition.lat,lon:livePosition.lon,color:'#38d477',radius:7}:{lat:map.getCenter().lat,lon:map.getCenter().lng,color:'#ef4444',radius:6};
   if(focusPoint.lon>=scene.grid.west&&focusPoint.lon<=scene.grid.east&&focusPoint.lat>=scene.grid.south&&focusPoint.lat<=scene.grid.north){const z=(bathyGridValueAt(scene.grid,focusPoint.lon,focusPoint.lat)??0)+3;const p=bathyProject(scene,{x:scene.frame.xForLon(focusPoint.lon),y:scene.frame.yForLat(focusPoint.lat),z},w,h,nativeThreeDView);ctx.beginPath();ctx.arc(p.x,p.y,focusPoint.radius,0,Math.PI*2);ctx.fillStyle=focusPoint.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
@@ -578,7 +579,7 @@ function syncBathyZones(){if(isBathy3DMode()&&bathyPlotReady&&bathyScene)renderB
 const labels = { vind:'Vind', skydekke:'Skydekke', kyst:'Kyst', vannkant:'Vannkant', eksponering:'Eksponering', temperatur:'Temperatur', lufttemperatur:'Lufttemperatur', tidspunkt:'Tidspunkt', dybde:'Dybde', storfisk:'Stor fisk', lufttrykk:'Lufttrykk', sjoetemperatur:'Sjøtemp', boelger:'Bølger', havstroem:'Havstrøm', tidevann:'Tidevann', maane:'Måne', personlig:'Mine fangster', habitat:'Habitat', forhold:'Nå' };
 const freshwaterFishTypes = new Set(['orret','abbor','gjedde']);
 const catchStorageKey='fiste-guiden-catch-log-v1';
-const analysisCacheKey='fiste-guiden-last-analysis-v51';
+const analysisCacheKey='fiste-guiden-last-analysis-v52';
 const fishLabels={all:'Alle sjøarter',sjoorret:'Sjøørret',makrell:'Makrell',sei:'Sei',orret:'Ørret (ferskvann)',abbor:'Abbor',gjedde:'Gjedde'};
 const speciesColors={sjoorret:'#ef4444',makrell:'#3b82f6',sei:'#22c55e'};
 let latestWeather=null;
@@ -659,21 +660,30 @@ function setBasePoint(latlng,{label='Base',focus=true}={}){
   syncAerialCompare(latlng);
   loadZones({immediate:true});
 }
+// Only draw directions checked by the backend; no guessed compass angle or length.
+function castForZone(zone){
+  const c=zone?.cast,point=zone?.marker;
+  if(!c||!point||![point.lat,point.lon,c.bearing,c.lengthM,c.end?.lat,c.end?.lon].every(Number.isFinite)||c.bearing<0||c.bearing>=360||c.lengthM<=0||c.lengthM>150)return null;
+  if(Math.abs(c.end.lat-point.lat)>.003||Math.abs(c.end.lon-point.lon)>.006)return null;
+  return c;
+}
 function drawNavigation(zones=[]){
   navigationLayer.clearLayers();
-  if(!zones.length) return;
-  const best=zones[0];
+  if(!zones.length)return;
+  const selected=zones.find(z=>z.id===selectedZoneId)||zones[0];
   const analysisBase=currentAnalysisBase();
-  if(analysisBase&&Number.isFinite(best.distanceM)){
-    L.polyline([[analysisBase.lat,analysisBase.lon],[best.marker.lat,best.marker.lon]],{color:'#38d477',weight:4,dashArray:'8 8',opacity:.9}).addTo(navigationLayer);
+  if(analysisBase&&Number.isFinite(selected.distanceM)){
+    L.polyline([[analysisBase.lat,analysisBase.lon],[selected.marker.lat,selected.marker.lon]],{color:'#38d477',weight:2,dashArray:'6 8',opacity:.75,interactive:false}).addTo(navigationLayer);
   }
-  zones.slice(0,3).forEach((zone,index)=>{
-    if(!Number.isFinite(zone.castBearing)) return;
-    const length=index===0?85:55, rad=zone.castBearing*Math.PI/180;
-    const dLat=(Math.sin(rad)*length)/110540;
-    const dLon=(Math.cos(rad)*length)/(111320*Math.cos(zone.marker.lat*Math.PI/180));
-    L.polyline([[zone.marker.lat,zone.marker.lon],[zone.marker.lat+dLat,zone.marker.lon+dLon]],{color:index===0?'#ff9f1c':'#f2c94c',weight:index===0?5:3,opacity:.95}).bindTooltip(index===0?'Kast langs kanten':'Kastretning',{permanent:false}).addTo(navigationLayer);
-  });
+  for(const zone of zones){
+    const c=castForZone(zone);if(!c)continue;
+    const active=zone.id===selected.id,color=active?'#ff9f1c':'#f2d477';
+    // Actual endpoint remains geographically anchored, including at high zoom.
+    L.polyline([[zone.marker.lat,zone.marker.lon],[c.end.lat,c.end.lon]],{color,weight:active?4:2,opacity:active?1:.72,interactive:false}).addTo(navigationLayer);
+    // Fixed pixel-size arrow beside the point stays visible at low zoom.
+    const icon=L.divIcon({className:'cast-arrow-icon'+(active?' cast-arrow-selected':''),html:'<span style="transform:rotate('+c.bearing+'deg) translateY(-23px)">▲</span>',iconSize:[30,30],iconAnchor:[15,15]});
+    L.marker([zone.marker.lat,zone.marker.lon],{icon,interactive:false,keyboard:false,zIndexOffset:active?500:100}).addTo(navigationLayer);
+  }
 }
 function renderBestNow(zones=[]){
   const holder=$('bestNow');
@@ -1174,7 +1184,7 @@ function renderSources(weather,stats={}) {
   const modelTime=formatSourceTime(weather?.observedAt);
   const analysisTime=formatSourceTime(stats.generatedAt);
   const freshwater=stats.waterType === 'freshwater';
-  $('analysisSources').innerHTML=`<b>Værmodell:</b> ${escapeHtml(weather?.source || 'MET Norway')} · ${modelTime}<br><b>Analyse:</b> ${analysisTime} · ${freshwater ? `${escapeHtml(stats.freshwaterLookup||'NVE/OSM vanngeometri')} · NVE dybdekart brukes automatisk der oppmålt data finnes` : `OSM-kystgeometri · EMODnet-dybde/struktur · Open-Meteo Marine · habitatdekning ${Number.isFinite(stats.habitatCoveragePercent)?stats.habitatCoveragePercent+' %':'–'}`}`;
+  $('analysisSources').innerHTML=`<b>Værmodell:</b> ${escapeHtml(weather?.source || 'MET Norway')} · ${modelTime}<br><b>Analyse:</b> ${analysisTime} · ${freshwater ? `${escapeHtml(stats.freshwaterLookup||'NVE/OSM vanngeometri')} · NVE dybdekart brukes automatisk der oppmålt data finnes` : `${stats.marineWholeArea?`Kartverket · ${Number.isFinite(stats.marineSamples)?stats.marineSamples:'–'} dybde-/landprøver · ca. ${Number.isFinite(stats.marineSamplingM)?stats.marineSamplingM:'–'} m prøveavstand (ikke kildeoppløsning)`:'OSM-kystgeometri · EMODnet-dybde/struktur'} · Open-Meteo Marine · habitatdekning ${Number.isFinite(stats.habitatCoveragePercent)?stats.habitatCoveragePercent+' %':'–'}`}`;
 }
 
 function freshwaterDepthFocus(){
@@ -1663,9 +1673,11 @@ function renderSelectedZone(zone){
   const number=Math.max(1,latestZones.findIndex(x=>x.id===zone.id)+1);
   const distance=Number.isFinite(zone.distanceM)?formatDistance(zone.distanceM):'Ingen avstandsgrense';
   const summary=compactReasonText(zone.analysis?.summary||zone.reason||'');
+  const cast=castForZone(zone);
+  const castInfo=cast?`<div class="selected-cast"><b>↗ Kast ${Math.round(cast.bearing)}° · ca. ${Math.round(cast.lengthM)} m</b><small>${escapeHtml(cast.basis||'Veiledende kasteretning. Kontroller lokale forhold.')}</small></div>`:'<p class="selected-cast-unknown">Ingen sikker kasteretning beregnet for punktet.</p>';
   const photo=zone.photoHint;
   const photoHint=photo?`<div class="photo-hint"><b>${escapeHtml(photo.label)}</b><br>${escapeHtml(photo.detail)} Tolket fra flyfoto. Se Dybde og struktur for eventuell NVE-dybde.<br><button class="secondary" type="button" id="selectedAerial">Vis punkt på flyfoto</button></div>`:'';
-  holder.innerHTML=`<div class="selected-title-row"><div><span class="card-label">#${number} · ${escapeHtml(fishLabel)}</span><h2>${escapeHtml(zone.waterName||zone.name||'Anbefalt sone')}</h2></div><strong class="score-badge">${Math.round(zone.score||0)}/100</strong></div><div class="selected-chips"><span>${escapeHtml(zone.name||'')}</span><span>${escapeHtml(distance)}</span></div><p class="selected-reason">${escapeHtml(summary)}</p>${photoHint}${biteGuideHtml(zone)}${lureDetailsHtml(lure,presentation,fly)}${analysisDetailsHtml(zone)}<button class="secondary selected-map-button" type="button" id="selectedGo">Vis punkt på kartet</button>`;
+  holder.innerHTML=`<div class="selected-title-row"><div><span class="card-label">#${number} · ${escapeHtml(fishLabel)}</span><h2>${escapeHtml(zone.waterName||zone.name||'Anbefalt sone')}</h2></div><strong class="score-badge">${Math.round(zone.score||0)}/100</strong></div><div class="selected-chips"><span>${escapeHtml(zone.name||'')}</span><span>${escapeHtml(distance)}</span></div><p class="selected-reason">${escapeHtml(summary)}</p>${castInfo}${photoHint}${biteGuideHtml(zone)}${lureDetailsHtml(lure,presentation,fly)}${analysisDetailsHtml(zone)}<button class="secondary selected-map-button" type="button" id="selectedGo">Vis punkt på kartet</button>`;
   $('selectedGo')?.addEventListener('click',()=>focusMapOnZone(zone,15));
   $('selectedAerial')?.addEventListener('click',()=>openAerialMap(zone.marker,16));
   const depthDetails=holder.querySelector('.depth-detail');
@@ -1677,6 +1689,7 @@ function selectZone(zoneId,{scroll=false,syncPhoto=true}={}) {
   zoneLayer.eachLayer(layer=>{if(!layer._zoneId||typeof layer.setStyle!=='function')return;layer.setStyle({weight:layer._zoneId===zoneId?4:2,fillOpacity:(layer._zoneId===zoneId ? .48 : .24)});});
   const selected=latestZones.find(zone=>zone.id===zoneId);
   renderSelectedZone(selected||null);
+  drawNavigation(latestZones);
   if(syncPhoto&&selected?.marker)syncAerialCompare(selected.marker,Math.max(15,map.getZoom()-1));
   if(selected&&!$('catchPlace').value) $('catchPlace').value=selected?.waterName||selected?.name||'';
   if(selected&&!$('catchLure').value) $('catchLure').value=lureText(selected);
@@ -1694,7 +1707,7 @@ function renderZones(zones) {
 }
 async function loadZones({ immediate=false }={}) {
   if(!Object.hasOwn(fishLabels,$('fishType').value)) {
-    clearTimeout(timer); ++analysisRequestId;controller?.abort(); zoneLayer.clearLayers();
+    clearTimeout(timer); ++analysisRequestId;controller?.abort(); zoneLayer.clearLayers(); navigationLayer.clearLayers(); latestZones=[]; selectedZoneId=null;sync3DZones();
     $('zones').innerHTML='<div class="empty"><b>Velg fisketype</b><span>Velg art i nedtrekksmenyen for å starte kartanalysen.</span></div>';
     $('mask').textContent='Velg fisketype for å starte analysen.';
     setState('ready','Velg fisketype for å starte.');
@@ -1786,7 +1799,7 @@ window.addEventListener('offline', () => {const cached=readCachedAnalysis();setS
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveActive) acquireLiveWakeLock();});
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=51.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=52.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
