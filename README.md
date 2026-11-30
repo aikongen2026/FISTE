@@ -1,4 +1,4 @@
-# Fiste guiden REV53 – kontinuerlig lys og lokale fiskeforhold
+# Fiste guiden – REV 56
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
@@ -35,3 +35,6 @@ REV44 brukte Agder-visningen som kilde. REV45 bruker den nasjonale portalen **Re
 Kartlaget er tilgjengelig for sjøørret/alle sjøarter i norske kartutsnitt og henter bare gjeldende kartutsnitt for å holde appen rask. Det viser relevante bekke-/anadrom-strekninger, utløp, vandringshindre og observasjoner når slike lag finnes i den nasjonale portalen.
 
 Dataene brukes som biologisk kontekst og regelvarsling, **ikke** som automatisk bonus til et fiskepunkt. Dekning og kvalitet kan variere mellom fylker og vassdrag.
+
+## REV56
+3D-bunn bruker målt dybdegeometri med belysning ut fra helning. Valgfrie WMS-kartlag for skyggerelieff og historisk Norfjords160-strøm lastes separat. Manglende eller tvetydige kartlag gir lokal dybderelieffvisning, ikke oppdiktede data. Historisk strøm er ikke sanntidsdata og påvirker ikke BiteGuide. Lokal dekning varierer. 
