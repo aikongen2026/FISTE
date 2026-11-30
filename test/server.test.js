@@ -359,7 +359,11 @@ test('BiteGuide distinguishes missing water temperature from a measured zero',()
   assert.match(zero.whyNow,/0,0 °C vann/);
   assert.ok(unknown.targetPause<zero.targetPause);
   assert.ok(unknown.confidence<zero.confidence);
-  assert.equal(fallback.waterTemp,5.5);
+  // Freshwater species must not inherit an ocean-model temperature.
+  assert.equal(fallback.waterTemp,null);
+  assert.equal(profile({waterTemp:'5.5',seaTemp:12}).waterTemp,5.5);
+  const marineFallback=app.deriveStrategyProfile({...base,fishType:'sjoorret',waterTemp:' ',seaTemp:'5.5'});
+  assert.equal(marineFallback.waterTemp,5.5);
 
   const source=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const render=source.slice(source.indexOf('function biteGuideHtml('),source.indexOf('\n}',source.indexOf('function biteGuideHtml('))+2);
@@ -785,4 +789,11 @@ test('REV55 terrain fallback rejects unknown, fresh water and offshore-only data
  assert.equal(s.terrainCandidates(edges,[edges[0].points.map(p=>({...p,isSea:false,isLand:false}))],bounds).length,0);
  assert.equal(s.terrainEdges([sea,{...sea,col:2,lon:10.802}]).length,0);
  assert.equal(s.terrainClass({...sea,terrain:'innsjø'}),null);
+});
+
+test('REV59 missing marine levels do not become zero or fabricated tide trend',()=>{
+ const x=app.deriveMarineSummary({current:{time:'2026-11-30T20:00',sea_level_height_msl:null},hourly:{time:['2026-11-30T20:00','2026-11-30T21:00','2026-11-30T22:00','2026-11-30T23:00'],sea_level_height_msl:[null,null,null,.4]}});
+ assert.equal(x.seaLevel,null);assert.equal(x.tideTrend3h,null);
+ const y=app.deriveMarineSummary({current:{time:'2026-11-30T20:00',sea_level_height_msl:0},hourly:{time:['2026-11-30T20:00','2026-11-30T21:00','2026-11-30T22:00','2026-11-30T23:00'],sea_level_height_msl:[0,.1,.2,.3]}});
+ assert.equal(y.seaLevel,0);assert.equal(y.tideTrend3h,.3);
 });
