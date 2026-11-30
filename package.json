@@ -1,8 +1,8 @@
 {
   "name": "sjoorret-live-kart-v11",
   "version": "21.0.0",
-  "appRevision": 52,
-  "description": "Fiste guiden REV52 – kontekststyrt sjøørretstrategi + nasjonal portal for sjøørretbekker i hele Norge.",
+  "appRevision": 53,
+  "description": "Fiste guiden REV53 – kontekststyrt sjøørretstrategi + nasjonal portal for sjøørretbekker i hele Norge.",
   "main": "server.js",
   "scripts": {
     "start": "node scripts/verify-layout.js && node server.js",
