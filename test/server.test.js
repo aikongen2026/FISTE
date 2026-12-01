@@ -742,7 +742,14 @@ test('REV55 low winter sun changes actual lure ranking before sunset',()=>{
  const a=app.recommendLure({...base,now:'2026-11-30T11:57:00Z',hour:12});
  const b=app.recommendLure({...base,now:'2026-11-30T14:09:00Z',hour:15});
  assert.equal(a.idealProfile.lightMode,b.idealProfile.lightMode);
- assert.notEqual(a.id,b.id);
+ // Different light must change actual relative ranking, not force a different winner.
+ // A measured 14 g spoon may remain the best total match under both conditions.
+ const eligible=app.eligiblePhotographedLures('sjoorret');
+ const ar=app.rankPhotographedLures(eligible,a.idealProfile,'sjoorret'),br=app.rankPhotographedLures(eligible,b.idealProfile,'sjoorret');
+ assert.notDeepEqual(ar.map(r=>r.item.id),br.map(r=>r.item.id));
+ assert.equal(a.id,ar[0].item.id);assert.equal(b.id,br[0].item.id);
+ const colorGap=rows=>rows.find(r=>r.item.id==='L049').components.color-rows.find(r=>r.item.id==='L050').components.color;
+ assert.ok(colorGap(br)>colorGap(ar),'dark body must gain relative colour suitability as light fades');
  assert.ok(a.idealProfile.seaPlan.light.fade<b.idealProfile.seaPlan.light.fade);
  assert.ok(a.idealProfile.targetDepth>b.idealProfile.targetDepth);
  assert.notEqual(a.idealProfile.color,b.idealProfile.color);
