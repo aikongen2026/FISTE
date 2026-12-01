@@ -1,0 +1,35 @@
+{
+  "time": "2026-12-01T20:16:16.565Z",
+  "sourceMode": "Real public provider responses through Node network transport; no synthetic data or map tiles",
+  "views": [
+    {
+      "mode": "desktop",
+      "errors": [],
+      "failed": [],
+      "overflow": {
+        "width": 1440,
+        "scrollWidth": 1440
+      },
+      "relief": "Lokalt skyggerelieff · Kartverket · prøveavstand ca. 15 m · kildens oppløsning ikke dokumentert · eksternt raster utilgjengelig",
+      "current": "HI · Norfjords160 · gjennomsnittlig overflatestrøm 2018–2020 · 160 m · ikke sanntid",
+      "revision": "REV 67",
+      "conditions": "Sjøtemperatur\n7.2 °C\nprognose · Havvarsel / HI og MET modell · 1.12., 21:00 · 0,17 km fra kildepunkt\nBølger (signifikant)\n1.70 m · –\nprognose · MET Norway Oceanforecast modell · 1.12., 21:00 · 0,18 km fra kildepunkt\nBølger fra\nSV · 217°\nprognose · MET Norway Oceanforecast modell · 1.12., 21:00 · 0,18 km fra kildepunkt\nHavstrøm\n0.31 m/s (1.13 km/t)\nprognose · Havvarsel / HI og MET modell · 1.12., 21:00 · 0,17 km fra kildepunkt\nStrøm mot\nNV · 315°\nprognose · Havvarsel / HI og MET modell · 1.12., 21:00 · 0,17 km fra kildepunkt\nVannstand inkl. vær\n76 cm over sjøkartnull (CD)\nlokalt beregnet fra måling · Kartverket vannstand · 1.12., 21:10 · 0,17 km fra kildepunkt\nAstronomisk tidevann\n68 cm over sjøkartnull (CD)\nastronomisk beregning · Kartverket vannstand · 1.12., 21:16 · 0,17 km fra kildepunkt\nVannstandsendring\nStigende · +17 cm neste 3 t\nprognose · Kartverket vannstand · 1.12., 21:16 · 0,17 km fra kildepunkt\nNeste flo (astronomisk)\n1.12., 23:12 · 77 cm CD · Kartverket vannstand\nNeste fjære (astronomisk)\n2.12., 04:32 · 50 cm CD · Kartverket vannstand\nSaltholdighet\n27.5 ‰\nprognose · Havvarsel / HI og MET modell · 1.12., 21:00 · 0,17 km fra kildepunkt\nMåne\nSiste kvarter · 52%",
+      "selected": "Svært høy"
+    },
+    {
+      "mode": "mobile",
+      "errors": [],
+      "failed": [],
+      "overflow": {
+        "width": 393,
+        "scrollWidth": 393
+      },
+      "relief": "Lokalt skyggerelieff · Kartverket · prøveavstand ca. 19 m · kildens oppløsning ikke dokumentert · eksternt raster utilgjengelig",
+      "current": "HI · Norfjords160 · gjennomsnittlig overflatestrøm 2018–2020 · 160 m · ikke sanntid",
+      "revision": "REV 67",
+      "conditions": "Sjøtemperatur\n7.2 °C\nprognose · Havvarsel / HI og MET modell · 1.12., 21:00 · 0,17 km fra kildepunkt\nBølger (signifikant)\n1.70 m · –\nprognose · MET Norway Oceanforecast modell · 1.12., 21:00 · 0,18 km fra kildepunkt\nBølger fra\nSV · 217°\nprognose · MET Norway Oceanforecast modell · 1.12., 21:00 · 0,18 km fra kildepunkt\nHavstrøm\n0.31 m/s (1.13 km/t)\nprognose · Havvarsel / HI og MET modell · 1.12., 21:00 · 0,17 km fra kildepunkt\nStrøm mot\nNV · 315°\nprognose · Havvarsel / HI og MET modell · 1.12., 21:00 · 0,17 km fra kildepunkt\nVannstand inkl. vær\n76 cm over sjøkartnull (CD)\nlokalt beregnet fra måling · Kartverket vannstand · 1.12., 21:10 · 0,17 km fra kildepunkt\nAstronomisk tidevann\n69 cm over sjøkartnull (CD)\nastronomisk beregning · Kartverket vannstand · 1.12., 21:19 · 0,17 km fra kildepunkt\nVannstandsendring\nStigende · +17 cm neste 3 t\nprognose · Kartverket vannstand · 1.12., 21:19 · 0,17 km fra kildepunkt\nNeste flo (astronomisk)\n1.12., 23:12 · 77 cm CD · Kartverket vannstand\nNeste fjære (astronomisk)\n2.12., 04:32 · 50 cm CD · Kartverket vannstand\nSaltholdighet\n27.5 ‰\nprognose · Havvarsel / HI og MET modell · 1.12., 21:00 · 0,17 km fra kildepunkt\nMåne\nSiste kvarter · 52%",
+      "selected": "Svært høy"
+    }
+  ],
+  "passed": true
+}

@@ -247,7 +247,7 @@ test('source failures remain distinct from verified empty data and a failed refr
   await expect(content).toContainText('Ingen registreringer returnert. Dette bekrefter ikke at området er uten redskap');
   await expect(content).toContainText('Ingen registreringer returnert for utsetting i perioden');
   await expect(content).toContainText('Ingen publiserte marine farevarsler funnet for punktet nå');
-  await expect(content).toContainText('Ingen ferske bølgepunkter i dette kartutsnittet');
+  await expect(content).toContainText('Ingen ferske, forhåndsdefinerte bølgepunkter i dette utsnittet');
   await expect(content).not.toContainText('Kan ikke hente registreringer');
   await expect(page.locator('#coastalGearToggle')).toBeEnabled();
   await expect(page.locator('#map .coastal-gear-current, #map .coastal-gear-history, #map .coastal-wave')).toHaveCount(0);

@@ -98,7 +98,7 @@ test('REV66 all source failures return explicit unavailability and no fabricated
   const urls=[];
   const out=await marine.collect(point,{now,userAgent:'Fiste test',fetchJson:async(url,_headers,timeout)=>{urls.push({url,timeout});throw Error('offline');}});
   assert.equal(out.available,false);assert.equal(out.status,'unavailable');assert.equal(out.waveHeight,null);assert.equal(out.currentVelocity,null);assert.equal(out.seaTemp,null);
-  assert.equal(urls.length,3);assert.ok(urls.every(r=>r.timeout<=6500));
+  assert.equal(urls.length,4);assert.ok(urls.some(r=>r.url.includes('havvarsel.no')));assert.ok(urls.every(r=>r.timeout<=6500));
   const wfs=new URL(urls.find(r=>r.url.includes('geoserver')).url);assert.equal(wfs.searchParams.get('maxFeatures'),'200');
 });
 

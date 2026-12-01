@@ -11,7 +11,7 @@ window.FisteCoastal = (() => {
   function link(value,label) {
     try {
       const url=new URL(value);
-      if(url.protocol==='https:'&&!url.username&&!url.password&&['www.barentswatch.no','barentswatch.no','api.met.no','met.no','www.met.no','yr.no','www.yr.no'].includes(url.hostname))return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+      if(url.protocol==='https:'&&!url.username&&!url.password&&['www.barentswatch.no','barentswatch.no','api.met.no','met.no','www.met.no','yr.no','www.yr.no','havvarsel.no','api.havvarsel.no','vannstand.kartverket.no','www.kartverket.no'].includes(url.hostname))return `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
     } catch {}
     return esc(label);
   }
@@ -83,20 +83,27 @@ window.FisteCoastal = (() => {
         const marine=data.marine;
         if(marine?.available) {
           html+='<div class="coastal-readings">'+[
-            ['Sjøtemperatur','seaTemp','°C'],['Havstrøm','currentVelocity','km/t'],['Bølger ved sjøpunkt','waveHeight','m']
+            ['Sjøtemperatur','seaTemp','°C'],['Havstrøm','currentVelocity','m/s'],['Bølger ved sjøpunkt','waveHeight','m'],['Vannstand inkl. vær','seaLevel','cm'],['Astronomisk tidevann','tidePrediction','cm'],['Saltholdighet','salinity','‰']
           ].map(([label,key,unit])=>{
             const meta=marine.fieldMetadata?.[key]||{},source=marine.fieldSources?.[key]||marine.source;
-            return `<div><span>${esc(label)} · modell</span><b>${esc(num(marine[key],unit,2))}</b><small>${finite(marine[key])?esc(source)+'<br>'+esc(time(marine.fieldTimes?.[key]||marine.observedAt))+(finite(meta.distanceKm)?' · '+esc(num(meta.distanceKm,'km fra punktet')):''):'Ingen gyldig verdi'}</small></div>`;
-          }).join('')+'</div>';
+            const kind={observation:'måling','estimated-observation':'beregnet fra måling','tidal-prediction':'beregnet',prediction:'beregnet',forecast:'prognose'}[meta.kind]||'modell';
+            const level=key==='seaLevel'||key==='tidePrediction';
+            const value=finite(marine[key])?key==='currentVelocity'?marine[key]/3.6:level?marine[key]*100:marine[key]:null;
+            const datum=level?(meta.ref||marine.seaLevelReference||'ukjent referanse'):'';
+            return `<div data-marine-field="${key}"><span>${esc(label)} · ${kind}</span><b>${esc(num(value,unit,level?0:2))}${datum?' '+esc(datum):''}</b><small>${finite(value)?link(meta.sourceUrl||marine.sourceUrl,source)+'<br>'+esc(time(marine.fieldTimes?.[key]||marine.observedAt))+(finite(meta.distanceKm)?' · '+esc(num(meta.distanceKm,'km fra kildepunktet')):''):'Ingen gyldig verdi'}</small></div>`;
+          }).join('')+'</div><p class="source-details">CD = sjøkartnull. Vannstand inkluderer værpåvirkning; astronomisk tidevann viser tidevannsbidraget alene.</p>';
         } else html+='<p class="source-details">Marine modelldata er ikke tilgjengelige ved punktet.</p>';
         const points=(data.waves?.features||[]).filter(f=>f.geometry?.type==='Point').sort((x,y)=>distance(data.point,x.geometry.coordinates)-distance(data.point,y.geometry.coordinates));
         const nearest=points[0];
         html+='<div class="coastal-section"><h3>Bølgepunkter fra BarentsWatch</h3>';
+        const pointStatus=marine?.sourceStatus?.barentsWatchPoint;
+        if(pointStatus==='credentials-required')html+='<p class="source-details">Det lokale BarentsWatch-punktvarselet er ikke tilkoblet. Bølgeverdien over viser den navngitte reservekilden. BarentsWatch kan vise et annet resultat fra sin lokale bølgemodell.</p>';
+        else if(pointStatus&&pointStatus!=='ok')html+='<p class="source-details">BarentsWatch-punktvarselet kunne ikke bekreftes ved dette punktet. Eventuell reservekilde er oppgitt over.</p>';
         if(nearest) {
           const p=nearest.properties;
           html+=`<p>Nærmeste punkt: <b>${esc(num(p.waveHeight,'m'))}</b> signifikant bølgehøyde · ${esc(num(distance(data.point,nearest.geometry.coordinates),'km unna'))}.<br>Prognose for <b>${esc(time(p.forecastAt))}</b> · periode ${esc(num(p.wavePeriod,'s'))}.</p><p class="source-details">${points.length}${data.waves.truncated?'+':''} prognosepunkter i utsnittet. Modellkjøring ${esc(time(p.modelIssuedAt))}. Ikke målt bølgehøyde.</p>`;
-        } else html+=`<p>${data.waves?.available?'Ingen ferske bølgepunkter i dette kartutsnittet.':'Bølgeprognosen kunne ikke hentes.'}</p>`;
-        html+='</div>';
+        } else html+=`<p>${data.waves?.available?'Ingen ferske, forhåndsdefinerte bølgepunkter i dette utsnittet. Punktprognosen vises over når den er tilgjengelig.':'Kartlaget med forhåndsdefinerte bølgepunkter kunne ikke hentes.'}</p>`;
+        html+='<p class="source-details">'+link('https://www.barentswatch.no/bolgevarsel/point/'+data.point.lon+'_'+data.point.lat,'Åpne samme punkt i BarentsWatch')+' · '+link('https://havvarsel.no/bade/'+data.point.lat+'/'+data.point.lon+'/14','Åpne samme punkt i Havvarsel')+'</p></div>';
         const current=data.activity?.current,history=data.activity?.history;
         const discarded=section=>Object.values(section?.discarded||{}).reduce((n,v)=>n+(finite(v)?v:0),0);
         html+=`<div class="coastal-section"><h3>Registrert redskap</h3><p>${esc(gearSummary(current,'current'))}</p>${current?.sourceUpdatedAt?'<small>Siste melding i utvalget: '+esc(time(current.sourceUpdatedAt))+'</small>':''}<h3>Historikk siste 30 dager</h3><p>${esc(gearSummary(history,'history'))}</p>${history?.period?'<small>'+esc(time(history.period.from))+'–'+esc(time(history.period.to))+'</small>':''}${discarded(current)+discarded(history)>0?'<p class="source-details">'+(discarded(current)+discarded(history))+' ugyldige eller irrelevante registreringer er utelatt.</p>':''}<p class="source-details">Oransje: registrert redskap. Lilla: historikk. Historikken viser utsettinger, og sier ikke hvor mye fisk som finnes eller om fisken biter.</p></div>`;
