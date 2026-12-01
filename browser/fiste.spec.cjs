@@ -45,6 +45,9 @@ test('starts, displays the fishing map and opens a recommended lure photo', asyn
           available: true, source: 'Testkilde', image: 'data:image/png;base64,' + tileBody.toString('base64'),
         } });
       }
+      if (url.pathname === '/api/coastal-context') {
+        return route.fulfill({ json: { point: {lat,lon}, checkedAt:new Date().toISOString(), detailed:true, freshwater:false, alerts:{available:true,alerts:[]}, activity:{available:false}, waves:{available:false} } });
+      }
       if (url.pathname === '/api/national-seatrout') {
         return route.fulfill({ json: { features: [] } });
       }

@@ -1,4 +1,13 @@
-# Fiste guiden – REV 65
+# Fiste guiden – REV 66
+
+## Nytt i REV66
+
+- Kystpanelet følger kartutsnittet og viser gjeldende MET-farevarsler, BarentsWatch-bølgeprognoser, registrert redskap og tydelig merket utsettingshistorikk.
+- Sjøtemperatur og strøm hentes primært fra MET Oceanforecast. Tids- og avstandskontroller styrer om BarentsWatch-bølger kan brukes i analysen. Hvert felt har egen kilde, tid og modellposisjon.
+- Kontrollert solstråling fra NIBIO kan justere lysgrunnlaget. Måleintervall, nullverdier og kildeavstand bevares.
+- Feil fra én kilde stopper ikke de andre. Manglende data blir ikke omgjort til null eller en bekreftet tom kartvisning.
+- Se [kilder, datavalg og begrensninger](docs/BARENTSWATCH-REV66.md).
+
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 

@@ -1,8 +1,8 @@
 {
   "name": "sjoorret-live-kart-v11",
   "version": "21.0.0",
-  "appRevision": 65,
-  "description": "Fiste guiden REV65 – geografisk vær- og målestasjonsanalyse",
+  "appRevision": 66,
+  "description": "Fiste guiden REV66 – BarentsWatch, lokale sjøforhold og farevarsler",
   "main": "server.js",
   "scripts": {
     "start": "node scripts/verify-layout.js && node server.js",
@@ -12,7 +12,7 @@
     "test:browser": "playwright test"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "dependencies": {
     "pngjs": "^7.0.0"

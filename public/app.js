@@ -14,6 +14,7 @@ let seaChartTileErrors=0,depthTileErrors=0;
 
 const $ = id => document.getElementById(id);
 const warningMessages=new Map();
+let coastalPanel=null;
 function renderWarnings(){const el=$('warnings');if(!el)return;const values=[...warningMessages.values()].filter(Boolean);el.textContent=[...new Set(values)].join(' ');}
 function setWarning(key,message){if(!message){warningMessages.delete(key);}else warningMessages.set(key,String(message).trim());renderWarnings();}
 function clearWarning(key){warningMessages.delete(key);renderWarnings();}
@@ -128,6 +129,7 @@ function updateLiveMapPosition(position){
   const now=Date.now();
   const movedSinceAnalysis=liveLastAnalysisPoint?liveDistanceMeters(liveLastAnalysisPoint,{lat:latitude,lon:longitude}):Infinity;
   if(!liveLastAnalysisAt||now-liveLastAnalysisAt>=20000||movedSinceAnalysis>=60){
+    coastalPanel?.refresh({point:{lat:latitude,lon:longitude}});
     liveLastAnalysisAt=now;
     liveLastAnalysisPoint={lat:latitude,lon:longitude};
     loadZones({immediate:true});
@@ -740,7 +742,7 @@ function syncBathyZones(){if(isBathy3DMode()&&bathyPlotReady&&bathyScene)renderB
 const labels = { vind:'Vind', skydekke:'Skydekke', kyst:'Kyst', vannkant:'Vannkant', eksponering:'Eksponering', temperatur:'Temperatur', lufttemperatur:'Lufttemperatur', tidspunkt:'Tidspunkt', dybde:'Dybde', storfisk:'Stor fisk', lufttrykk:'Lufttrykk', sjoetemperatur:'Sjøtemp', boelger:'Bølger', havstroem:'Havstrøm', tidevann:'Tidevann', maane:'Måne', personlig:'Mine fangster', habitat:'Habitat', forhold:'Nå' };
 const freshwaterFishTypes = new Set(['orret','abbor','gjedde']);
 const catchStorageKey='fiste-guiden-catch-log-v1';
-const analysisCacheKey='fiste-guiden-last-analysis-v65';
+const analysisCacheKey='fiste-guiden-last-analysis-v66';
 const fishLabels={all:'Alle sjøarter',sjoorret:'Sjøørret',makrell:'Makrell',sei:'Sei',orret:'Ørret (ferskvann)',abbor:'Abbor',gjedde:'Gjedde'};
 const speciesColors={sjoorret:'#ef4444',makrell:'#3b82f6',sei:'#22c55e'};
 let latestWeather=null;
@@ -805,6 +807,7 @@ function clearBasePoint(){
   sync3DReferenceAndLive();
   saveUiState();
   setState('ready','Base fjernet · avstandsfilter er slått av.');
+  const center=map.getCenter();coastalPanel?.refresh({point:{lat:center.lat,lon:center.lng}});
   loadZones({immediate:true});
   scheduleNative3DRefresh(350);
 }
@@ -820,6 +823,7 @@ function setBasePoint(latlng,{label='Base',focus=true}={}){
   sync3DReferenceAndLive();
   if(focus) focusBaseRadius();
   syncAerialCompare(latlng);
+  coastalPanel?.refresh({point:basePoint});
   loadZones({immediate:true});
   scheduleNative3DRefresh(350);
 }
@@ -878,7 +882,7 @@ function formatValue(value, suffix='') { return Number.isFinite(value) ? `${valu
 function formatSourceTime(value) {
   if (!value) return 'ukjent tidspunkt';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'ukjent tidspunkt' : date.toLocaleString('no-NO',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  return Number.isNaN(date.getTime()) ? 'ukjent tidspunkt' : date.toLocaleString('no-NO',{timeZone:'Europe/Oslo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 }
 function signed(value,digits=1,suffix='') {
   if(!Number.isFinite(value)) return '–';
@@ -910,7 +914,7 @@ function renderWeather(weather) {
 }
 function formatMarineTime(point) {
   if(!point?.time) return '–';
-  const d=new Date(point.time);return Number.isNaN(d.getTime())?'–':`${d.toLocaleTimeString('no-NO',{hour:'2-digit',minute:'2-digit'})} · ${Number.isFinite(point.level)?point.level.toFixed(2)+' m':''}`;
+  const d=new Date(point.time);return Number.isNaN(d.getTime())?'–':`${d.toLocaleTimeString('no-NO',{timeZone:'Europe/Oslo',hour:'2-digit',minute:'2-digit'})} · ${Number.isFinite(point.level)?point.level.toFixed(2)+' m':''}`;
 }
 function renderMarine(marine,moon) {
   const card=$('marineCard');
@@ -922,15 +926,15 @@ function renderMarine(marine,moon) {
   $('marineGrid').innerHTML=[
     ['Sjøtemperatur',Number.isFinite(marine.seaTemp)?`${marine.seaTemp.toFixed(1)} °C`:'–'],
     ['Bølger',Number.isFinite(marine.waveHeight)?`${marine.waveHeight.toFixed(2)} m · ${Number.isFinite(marine.wavePeriod)?marine.wavePeriod.toFixed(1)+' s':'–'}`:'–'],
-    ['Bølgeretning',compass(marine.waveDirection)],
+    ['Bølger fra',compass(marine.waveDirection)],
     ['Havstrøm',Number.isFinite(marine.currentVelocity)?`${marine.currentVelocity.toFixed(2)} km/t`:'–'],
-    ['Strømretning',compass(marine.currentDirection)],
+    ['Strøm mot',compass(marine.currentDirection)],
     ['Tidevann',tide],
     ['Neste høyvann',formatMarineTime(marine.nextHigh)],
     ['Neste lavvann',formatMarineTime(marine.nextLow)],
     ['Måne',moon?`${moon.label} · ${moon.illuminationPct}%`:'–']
   ].map(([label,value])=>`<div class="weather-item"><span>${label}</span><strong>${escapeHtml(value)}</strong></div>`).join('');
-  $('marineCaveat').innerHTML=`<b>Kilde:</b> ${escapeHtml(marine.source||'Open-Meteo Marine')} · ${formatSourceTime(marine.observedAt)}<br>${escapeHtml(marine.caveat||'Marine data er modellverdier og skal ikke brukes til navigasjon.')} Månefase har bare svak vekt i fiskescore.`;
+  $('marineCaveat').innerHTML=`<b>Kilde:</b> ${escapeHtml(marine.source||'Marine modeller')} · prognose ${formatSourceTime(marine.observedAt)}<br>${escapeHtml(marine.caveat||'Marine data er modellverdier og skal ikke brukes til navigasjon.')} Månefase har bare svak vekt i fiskescore.`;
 }
 function waterReadingIsStale(reading) {
   return reading?.stale||Number.isFinite(reading?.validUntil)&&Date.now()>reading.validUntil;
@@ -1298,7 +1302,7 @@ function renderCatchEntries(entries=readCatchEntries()) {
   }
   $('catchEntries').innerHTML=entries.map(entry=>{
     const date=new Date(entry.time);
-    const when=Number.isNaN(date.getTime())?'Ukjent tid':date.toLocaleString('no-NO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const when=Number.isNaN(date.getTime())?'Ukjent tid':date.toLocaleString('no-NO',{timeZone:'Europe/Oslo',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
     const metrics=[entry.length?`${escapeHtml(entry.length)} cm`:null,entry.weight?`${escapeHtml(entry.weight)} kg`:null].filter(Boolean).join(' · ');
     const weather=catchWeatherText(entry.weather);
     return `<article class="catch-entry" data-catch-id="${escapeHtml(entry.id)}"><div class="catch-entry-head"><div><span class="catch-result ${entry.result==='fangst'?'caught':'blank'}">${entry.result==='fangst'?'Fangst':'Ingen fangst'}</span><b>${escapeHtml(fishLabels[entry.fish]||entry.fish||'Ukjent art')}</b></div><button type="button" class="delete-catch secondary" data-delete-catch="${escapeHtml(entry.id)}" aria-label="Slett loggpost">Slett</button></div><time datetime="${escapeHtml(entry.time)}">${escapeHtml(when)}</time><p><b>${escapeHtml(entry.place||'Ukjent sted')}</b>${metrics?` · ${metrics}`:''}</p>${entry.lure?`<p>Sluk/agn: ${escapeHtml(entry.lure)}</p>`:''}${weather?`<small>Registrert vær: ${escapeHtml(weather)}</small>`:''}${entry.note?`<blockquote>${escapeHtml(entry.note)}</blockquote>`:''}</article>`;
@@ -1354,11 +1358,11 @@ function renderSources(weather,stats={},observations={}) {
   const modelTime=formatSourceTime(weather?.observedAt);
   const analysisTime=formatSourceTime(stats.generatedAt);
   const freshwater=stats.waterType === 'freshwater';
-  $('analysisSources').innerHTML=`<b>Værmodell:</b> ${escapeHtml(weather?.source || 'MET Norway')} · ${modelTime}<br><b>Analyse:</b> ${analysisTime} · ${freshwater ? `${escapeHtml(stats.freshwaterLookup||'NVE/OSM vanngeometri')} · NVE dybdekart brukes automatisk der oppmålt data finnes` : `${stats.marineWholeArea?`Kartverket · ${Number.isFinite(stats.marineSamples)?stats.marineSamples:'–'} dybde-/landprøver · ca. ${Number.isFinite(stats.marineSamplingM)?stats.marineSamplingM:'–'} m prøveavstand (ikke kildeoppløsning)`:'OSM-kystgeometri · EMODnet-dybde/struktur'} · Open-Meteo Marine · habitatdekning ${Number.isFinite(stats.habitatCoveragePercent)?stats.habitatCoveragePercent+' %':'–'}`}`;
+  $('analysisSources').innerHTML=`<b>Værmodell:</b> ${escapeHtml(weather?.source || 'MET Norway')} · ${modelTime}<br><b>Analyse:</b> ${analysisTime} · ${freshwater ? `${escapeHtml(stats.freshwaterLookup||'NVE/OSM vanngeometri')} · NVE dybdekart brukes automatisk der oppmålt data finnes` : `${stats.marineWholeArea?`Kartverket · ${Number.isFinite(stats.marineSamples)?stats.marineSamples:'–'} dybde-/landprøver · ca. ${Number.isFinite(stats.marineSamplingM)?stats.marineSamplingM:'–'} m prøveavstand (ikke kildeoppløsning)`:'OSM-kystgeometri · EMODnet-dybde/struktur'} · ${escapeHtml(stats.marineSource||'Marin kilde ikke tilgjengelig')} · habitatdekning ${Number.isFinite(stats.habitatCoveragePercent)?stats.habitatCoveragePercent+' %':'–'}`}`;
   const rows=[['Vindmåling','wind',' m/s'],['Lufttemperatur','airTemp',' °C'],['Solstråling','solar',' W/m²'],...(!freshwater?[['Bølgemåling','wave',' m'],['Sjøtemperatur ved stasjon','waterTemp',' °C'],['Observert vannstand','waterLevel',' m (middelvann)']]:[])];
   const point=observations?.point;
   const pointText=point&&Number.isFinite(point.lat)&&Number.isFinite(point.lon)?'<br><b>Analysert område:</b> '+point.lat.toFixed(4)+', '+point.lon.toFixed(4):'';
-  $('analysisSources').innerHTML+=`<br><b>Fiskemåte:</b> ${stats.fishingMode==='shore'?'Land · maks 60 m fra kartlagt strandlinje':'Båt · valgt søkeradius'}${stats.shoreSource?`<br><b>Landfiskekilde:</b> ${escapeHtml(stats.shoreSource)}${Number.isFinite(stats.shoreSamples)?' · '+stats.shoreSamples+' land-/dybdeprøver':''}`:''}<br><b>Lokale vindmodellpunkter:</b> ${Number.isFinite(stats.windModelSamples)?stats.windModelSamples:'–'}<br><b>Målestasjoner (regional referanse):</b><br>${rows.map(([label,key,unit])=>{const o=observations?.[key];return escapeHtml(o&&Number.isFinite(o.value)?`${label}: ${o.value}${unit} · ${o.name} (${o.source}) · ${o.distanceKm} km · ${formatSourceTime(o.time)}`:`${label}: ${observations?.status?.[key]||'ingen fersk måling tilgjengelig'}`);}).join('<br>')+'<br>Frost: '+escapeHtml(observations?.status?.frost||'status ukjent')+pointText}<br>Observasjoner fra fyr og bøyer er ikke målinger ved fiskepunktet. Havstrøm er modellert.`;
+  $('analysisSources').innerHTML+=`<br><b>Fiskemåte:</b> ${stats.fishingMode==='shore'?'Land · maks 60 m fra kartlagt strandlinje':'Båt · valgt søkeradius'}${stats.shoreSource?`<br><b>Landfiskekilde:</b> ${escapeHtml(stats.shoreSource)}${Number.isFinite(stats.shoreSamples)?' · '+stats.shoreSamples+' land-/dybdeprøver':''}`:''}<br><b>Lokale vindmodellpunkter:</b> ${Number.isFinite(stats.windModelSamples)?stats.windModelSamples:'–'}<br><b>Målestasjoner (regional referanse):</b><br>${rows.map(([label,key,unit])=>{const o=observations?.[key];return escapeHtml(o&&Number.isFinite(o.value)?`${label}: ${o.value}${unit} · ${o.name} (${o.source}) · ${o.distanceKm} km · ${o.aggregation==='hourly_mean'?'timesmiddel til ':''}${formatSourceTime(o.time)}`:`${label}: ${observations?.status?.[key]||'ingen fersk måling tilgjengelig'}`);}).join('<br>')+'<br>Frost: '+escapeHtml(observations?.status?.frost||'status ukjent')+pointText}<br>Stasjonsmålinger gjelder målestedet. Solstråling er overflatestråling, ikke målt lys under vann. Havstrøm er modellert.`;
 }
 
 function freshwaterDepthFocus(){
@@ -1896,6 +1900,7 @@ function selectZone(zoneId,{scroll=false,syncPhoto=true}={}) {
   const selected=latestZones.find(zone=>zone.id===zoneId);
   renderSelectedZone(selected||null);
   drawNavigation(latestZones);
+  if(selected?.marker)coastalPanel?.refresh({point:liveActive&&livePosition?livePosition:selected.marker});
   if(syncPhoto&&selected?.marker)syncAerialCompare(selected.marker,Math.max(15,map.getZoom()-1));
   if(selected&&!$('catchPlace').value) $('catchPlace').value=selected?.waterName||selected?.name||'';
   if(selected&&!$('catchLure').value) $('catchLure').value=lureText(selected);
@@ -2026,7 +2031,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=65.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=66.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
@@ -2053,3 +2058,5 @@ updateWaterModeUI();
 
 loadReferenceLayers();
 loadZones({immediate:true});
+
+coastalPanel=window.FisteCoastal.mount({map,isFollowingLive:()=>liveActive,getPoint:()=>liveActive&&livePosition?livePosition:(latestZones.find(z=>z.id===selectedZoneId)?.marker||currentAnalysisBase()),getFreshwater:()=>freshwaterFishTypes.has($('fishType').value)});
