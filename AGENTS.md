@@ -74,3 +74,13 @@ Kartfliser og liveanalyse bruker eksterne tjenester, blant annet Kartverket/Geon
 - Dokumenter hva som ble kjørt og observert, med versjon og tidspunkt når relevant.
 - Ikke presenter README-påstander, simulerte testdata eller gamle resultater som en ny driftskontroll.
 - Oppgi nøyaktig hva som er blokkert, hvorfor og hva som fortsatt kan gjøres. Ikke påstå bakgrunnsarbeid uten en faktisk kjørende oppgave.
+
+## REV67: lokale sjødata og sporbar rangering
+
+- `npm ci`, `npm run verify`, `npm test`, `CHROMIUM_EXECUTABLE=<Chromium> npm run test:browser` og fotoaudit er fortsatt de obligatoriske lokale kontrollene. Kontroller også `node --check public/coastal.js`.
+- Levende kilder kontrolleres separat: `node scripts/check-live-conditions.js --zones`. Skriptet starter/stenger sin egen lokale server, kontrollerer de tre dokumenterte Østfold-punktene og både båt- og landfiske. Det bruker ekte eksterne API-er og skal ikke erstatte deterministiske CI-tester. `--base=https://fiste.onrender.com` kontrollerer eksisterende produksjon; `--output=<fil.json>` bevarer metadata og resultat.
+- Havvarsels temperatur, salt og strøm hentes i eksakt forespørselspunkt. Ikke slå sammen nærliggende punktnøkler: en NorKyst-rutegrense går mellom de to brukerlenkene ved Strømtangen. Soner raffineres med maks tre samtidige punktoppslag.
+- Kartverket `seaLevel` er total vannstand, `tidePrediction` er astronomisk tidevann. Feltmetadata beskriver CD/MSL, tid, kildestasjon, måling/lokal beregning/prognose. Ikke bruk kartets 200-års stormflo som nåverdi. Stasjonslisten bruker faktisk `<location>`; ikke legg tilbake `file=xml` i datakall.
+- BarentsWatch punktbølger krever valgfri serverkonfigurasjon `BARENTSWATCH_CLIENT_ID` og `BARENTSWATCH_CLIENT_SECRET`. Bruk den eksisterende Render-tjenestens hemmelige miljøvariabler. Ikke legg verdier i kode, PR, skjermbilder eller samtale. Manglende tilgang skal vises som utilkoblet kilde; MET og åpne WFS-punkter er ulike bølgeprodukter.
+- Slukens `scoreBreakdown`, `rawMatchScore` og `uncertaintyPenalty` skal følge riktig kandidat også når fangstloggen påvirker rekkefølgen. Sonevisningens `conditions` skal være de samme verdiene som `idealProfile.inputSummary`.
+- Se `docs/REV67-STRATEGY.md`, `docs/REV67-MARINE.md`, `docs/REV67-WATERLEVEL.md` og `docs/REV67-ACCEPTANCE.md` for bekreftede feil, kildekontrakter, scenarioer og hva som faktisk er verifisert.

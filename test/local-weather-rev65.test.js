@@ -42,7 +42,7 @@ test('REV65 actual model solar is propagated without mislabeling zero as a measu
  assert.equal(obs.modelSolarAdjustment({elevation:-8},{solarRadiation:0,solarTime:new Date(day).toISOString()},day),null);
 });
 test('REV65 water level stationdata accepts self-closing station metadata and preserves zero',()=>{
- const xml='<tide><location code="OSL" name="Oslo" latitude="59.2" longitude="10.9"/><data type="observation" unit="cm"><waterlevel flag="obs" value="0" time="2026-12-01T12:00:00Z"/></data></tide>';
+ const xml='<tide><location code="OSL" name="Oslo" latitude="59.2" longitude="10.9"/><data type="observation" unit="cm" reflevelcode="MSL"><waterlevel flag="obs" value="0" time="2026-12-01T12:00:00Z"/></data></tide>';
  const reading=obs.tideRows(xml,point,now,{id:'OSL',name:'Oslo',...point});assert.equal(reading.value,0);assert.equal(reading.source,'Kartverket');
  assert.equal(obs.tideRows(xml.replace('flag="obs"','flag="pre"'),point,now,{id:'OSL',name:'Oslo',...point}),null);
 });
