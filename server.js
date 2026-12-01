@@ -8,7 +8,6 @@ const http = require('http');
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
 let PNG = null;
 function pngParser(){ if(!PNG) ({PNG}=require('pngjs')); return PNG; }
 const PACKAGE = require('./package.json');
@@ -2782,6 +2781,11 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
 function createServer() {
   return http.createServer((req,res)=>{ let url;try{url=new URL(req.url,'http://localhost');}catch{return send(res,400,{error:'Ugyldig forespørsel'});} if(!['GET','HEAD'].includes(req.method))return send(res,405,{error:'Metoden er ikke tillatt'},'application/json; charset=utf-8',{Allow:'GET, HEAD'}); if(url.pathname.startsWith('/api/')) return handleApi(req,res,url); const relative=url.pathname==='/'?'index.html':url.pathname.replace(/^\/+/, ''); const full=path.resolve(PUBLIC_DIR,relative); if(!full.startsWith(PUBLIC_DIR+path.sep)&&full!==path.join(PUBLIC_DIR,'index.html')) return send(res,403,'Forbudt','text/plain; charset=utf-8'); fs.readFile(full,(error,data)=>{ if(error) return send(res,404,'Ikke funnet','text/plain; charset=utf-8'); const noStore = ['index.html','sw.js','manifest.webmanifest'].includes(relative) || /^(app|style|fishing-insights)\.(js|css)$/.test(relative); return send(res,200,data,mime[path.extname(full)]||'application/octet-stream',noStore?{'Cache-Control':'no-store, max-age=0'}:{}); }); });
 }
-function startServer(port=PORT) { const server=createServer(); return server.listen(port,()=>{ let ip='localhost'; for(const list of Object.values(os.networkInterfaces())) for(const item of list||[]) if(item.family==='IPv4'&&!item.internal) ip=item.address; console.log(`Fiste guiden kjører på http://${ip}:${port}`); }); }
+function startServer(port=PORT, host=process.env.HOST || undefined) {
+  const server = createServer();
+  return server.listen(port, host, () => {
+    console.log(`Fiste guiden kjører på http://${host || 'localhost'}:${server.address().port}`);
+  });
+}
 if(require.main===module) startServer();
 module.exports={chooseDiverseSeaTrout,seaTroutPhotoTraits,seaTroutColourGroup,eligiblePhotographedLures,rankPhotographedLures,terrainShoreCandidates,shorePointConfirmed,marineForZones,marineSearchCells,verifiedCastSuggestion,generateZones,destinationPoint,solarLightProfile,resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
