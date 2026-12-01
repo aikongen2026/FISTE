@@ -19,6 +19,7 @@ jobs:
       - run: npm ci
       - run: npm run verify
       - run: node --check public/app.js
+      - run: node --check public/coastal.js
       - run: npm test
   browser:
     runs-on: ubuntu-24.04
