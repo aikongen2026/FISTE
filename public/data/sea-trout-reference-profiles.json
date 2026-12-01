@@ -1,0 +1,2910 @@
+{
+  "version": "REV63",
+  "count": 84,
+  "method": "Anbefalingsprofiler, ikke 84 verifiserte butikk-SKU-er. Vektintervall er veiledende. Form- og fargekombinasjoner bygger på dokumenterte agnfamilier og erfaringsguider; skårkoeffisienter er heuristiske, ikke fangstdata. Egne tegninger. Modeller er typeeksempler, ikke påstand om at fargevariant finnes i handel.",
+  "sources": {
+    "hooked": {
+      "label": "Hooked – Ti sjøørretsluker",
+      "url": "https://www.hooked.no/pluss/a/ti-sjoorretsluker-du-trenger",
+      "kind": "Erfaringsguide, agntyper og bruksområde"
+    },
+    "njff": {
+      "label": "NJFF – Sjøørret",
+      "url": "https://www.njff.no/fiske/fiske-i-saltvann/sjoorret",
+      "kind": "Erfaringsguide, også mindre innlandssluker"
+    },
+    "spring": {
+      "label": "NJFF – Sjøørret om våren",
+      "url": "https://www.njff.no/fiske/slik-fisker-du-sjoorret-om-varen",
+      "kind": "Erfaringsguide, grunt vann og små agn"
+    },
+    "summer": {
+      "label": "NJFF – Sjøørret om sommeren",
+      "url": "https://www.njff.no/fiske/sjoorretriket/tips-og-gode-rad--sjoorret-om-sommeren",
+      "kind": "Erfaringsguide, naturtro og tempo"
+    },
+    "cold": {
+      "label": "Jakt & Fiske – Sjøørret i kulda",
+      "url": "https://jaktogfiske.njff.no/fiskertips-sjoorret/kunsten-a-fiske-sjoorret-i-kulda/120443",
+      "kind": "Erfaringsguide, kontrast og kaldt vann"
+    },
+    "inline": {
+      "label": "Jakt & Fiske – Gjennomgående ørretsuksess",
+      "url": "https://jaktogfiske.njff.no/fiskertips-fiskeutstyr/gjennomgaende-orretsuksess/278352",
+      "kind": "Gjennomløpsagn, form og presentasjon"
+    },
+    "review": {
+      "label": "Jakt & Fiske – Stripp ned i strandsonen",
+      "url": "https://jaktogfiske.njff.no/fisk-fiskeutstyr-guide/stripp-ned-i-strandsonen/235908",
+      "kind": "Kystsluker, Atomsilda og tobisprofiler"
+    },
+    "jaktia": {
+      "label": "Jaktia – 30 gode sjøørretsluker",
+      "url": "https://www.jaktia.no/30-gode-sjoorretsluker",
+      "kind": "Butikkens produktutvalg, ikke uavhengig fangsttest"
+    },
+    "remen": {
+      "label": "Fjellsport – Remen Sjøørretboksen",
+      "url": "https://www.fjellsport.no/merker/remen/remen-sjoorretboksen-sjoorret-498342",
+      "kind": "Butikkdata, sett 12–16 g"
+    }
+  },
+  "profiles": [
+    {
+      "id": "small-spoon-blue-silver",
+      "family": "small-spoon",
+      "type": "spoon",
+      "title": "Liten klassisk ørretskje",
+      "shape": "spoon",
+      "range": [
+        4,
+        10
+      ],
+      "sink": 0.19,
+      "pause": 0.78,
+      "vibration": 0.32,
+      "castability": 0.35,
+      "size": 0.3,
+      "example": "Spesial / Møreungen-type",
+      "source": "njff",
+      "colorSource": "summer",
+      "method": "Sveiv rolig, løft over tang; korte stopp.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "small-spoon-olive-silver",
+      "family": "small-spoon",
+      "type": "spoon",
+      "title": "Liten klassisk ørretskje",
+      "shape": "spoon",
+      "range": [
+        4,
+        10
+      ],
+      "sink": 0.19,
+      "pause": 0.78,
+      "vibration": 0.32,
+      "castability": 0.35,
+      "size": 0.3,
+      "example": "Spesial / Møreungen-type",
+      "source": "njff",
+      "colorSource": "summer",
+      "method": "Sveiv rolig, løft over tang; korte stopp.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "small-spoon-copper-red",
+      "family": "small-spoon",
+      "type": "spoon",
+      "title": "Liten klassisk ørretskje",
+      "shape": "spoon",
+      "range": [
+        4,
+        10
+      ],
+      "sink": 0.19,
+      "pause": 0.78,
+      "vibration": 0.32,
+      "castability": 0.35,
+      "size": 0.3,
+      "example": "Spesial / Møreungen-type",
+      "source": "njff",
+      "colorSource": "njff",
+      "method": "Sveiv rolig, løft over tang; korte stopp.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "small-spoon-black",
+      "family": "small-spoon",
+      "type": "spoon",
+      "title": "Liten klassisk ørretskje",
+      "shape": "spoon",
+      "range": [
+        4,
+        10
+      ],
+      "sink": 0.19,
+      "pause": 0.78,
+      "vibration": 0.32,
+      "castability": 0.35,
+      "size": 0.3,
+      "example": "Spesial / Møreungen-type",
+      "source": "njff",
+      "colorSource": "cold",
+      "method": "Sveiv rolig, løft over tang; korte stopp.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "small-spoon-white-pink",
+      "family": "small-spoon",
+      "type": "spoon",
+      "title": "Liten klassisk ørretskje",
+      "shape": "spoon",
+      "range": [
+        4,
+        10
+      ],
+      "sink": 0.19,
+      "pause": 0.78,
+      "vibration": 0.32,
+      "castability": 0.35,
+      "size": 0.3,
+      "example": "Spesial / Møreungen-type",
+      "source": "njff",
+      "colorSource": "cold",
+      "method": "Sveiv rolig, løft over tang; korte stopp.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "small-spoon-yellow-orange",
+      "family": "small-spoon",
+      "type": "spoon",
+      "title": "Liten klassisk ørretskje",
+      "shape": "spoon",
+      "range": [
+        4,
+        10
+      ],
+      "sink": 0.19,
+      "pause": 0.78,
+      "vibration": 0.32,
+      "castability": 0.35,
+      "size": 0.3,
+      "example": "Spesial / Møreungen-type",
+      "source": "njff",
+      "colorSource": "cold",
+      "method": "Sveiv rolig, løft over tang; korte stopp.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "wide-spoon-blue-silver",
+      "family": "wide-spoon",
+      "type": "spoon",
+      "title": "Bred saktegående skjesluk",
+      "shape": "wide",
+      "range": [
+        7,
+        16
+      ],
+      "sink": 0.17,
+      "pause": 0.88,
+      "vibration": 0.3,
+      "castability": 0.48,
+      "size": 0.42,
+      "example": "Kleppesluken / lett skjesluk",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Hold lav fart og la sluken gynge uten bunnkontakt.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "wide-spoon-olive-silver",
+      "family": "wide-spoon",
+      "type": "spoon",
+      "title": "Bred saktegående skjesluk",
+      "shape": "wide",
+      "range": [
+        7,
+        16
+      ],
+      "sink": 0.17,
+      "pause": 0.88,
+      "vibration": 0.3,
+      "castability": 0.48,
+      "size": 0.42,
+      "example": "Kleppesluken / lett skjesluk",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Hold lav fart og la sluken gynge uten bunnkontakt.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "wide-spoon-copper-red",
+      "family": "wide-spoon",
+      "type": "spoon",
+      "title": "Bred saktegående skjesluk",
+      "shape": "wide",
+      "range": [
+        7,
+        16
+      ],
+      "sink": 0.17,
+      "pause": 0.88,
+      "vibration": 0.3,
+      "castability": 0.48,
+      "size": 0.42,
+      "example": "Kleppesluken / lett skjesluk",
+      "source": "hooked",
+      "colorSource": "njff",
+      "method": "Hold lav fart og la sluken gynge uten bunnkontakt.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "wide-spoon-black",
+      "family": "wide-spoon",
+      "type": "spoon",
+      "title": "Bred saktegående skjesluk",
+      "shape": "wide",
+      "range": [
+        7,
+        16
+      ],
+      "sink": 0.17,
+      "pause": 0.88,
+      "vibration": 0.3,
+      "castability": 0.48,
+      "size": 0.42,
+      "example": "Kleppesluken / lett skjesluk",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Hold lav fart og la sluken gynge uten bunnkontakt.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "wide-spoon-white-pink",
+      "family": "wide-spoon",
+      "type": "spoon",
+      "title": "Bred saktegående skjesluk",
+      "shape": "wide",
+      "range": [
+        7,
+        16
+      ],
+      "sink": 0.17,
+      "pause": 0.88,
+      "vibration": 0.3,
+      "castability": 0.48,
+      "size": 0.42,
+      "example": "Kleppesluken / lett skjesluk",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Hold lav fart og la sluken gynge uten bunnkontakt.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "wide-spoon-yellow-orange",
+      "family": "wide-spoon",
+      "type": "spoon",
+      "title": "Bred saktegående skjesluk",
+      "shape": "wide",
+      "range": [
+        7,
+        16
+      ],
+      "sink": 0.17,
+      "pause": 0.88,
+      "vibration": 0.3,
+      "castability": 0.48,
+      "size": 0.42,
+      "example": "Kleppesluken / lett skjesluk",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Hold lav fart og la sluken gynge uten bunnkontakt.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "sildesluk-blue-silver",
+      "family": "sildesluk",
+      "type": "casting-metal",
+      "title": "Slank allround sildesluk",
+      "shape": "herring",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.44,
+      "pause": 0.67,
+      "vibration": 0.36,
+      "castability": 0.83,
+      "size": 0.52,
+      "example": "Møresilda / Atomsilda-type",
+      "source": "review",
+      "colorSource": "summer",
+      "method": "Varier innsveiving og kontroller synket i pauser.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "sildesluk-olive-silver",
+      "family": "sildesluk",
+      "type": "casting-metal",
+      "title": "Slank allround sildesluk",
+      "shape": "herring",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.44,
+      "pause": 0.67,
+      "vibration": 0.36,
+      "castability": 0.83,
+      "size": 0.52,
+      "example": "Møresilda / Atomsilda-type",
+      "source": "review",
+      "colorSource": "summer",
+      "method": "Varier innsveiving og kontroller synket i pauser.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "sildesluk-copper-red",
+      "family": "sildesluk",
+      "type": "casting-metal",
+      "title": "Slank allround sildesluk",
+      "shape": "herring",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.44,
+      "pause": 0.67,
+      "vibration": 0.36,
+      "castability": 0.83,
+      "size": 0.52,
+      "example": "Møresilda / Atomsilda-type",
+      "source": "review",
+      "colorSource": "njff",
+      "method": "Varier innsveiving og kontroller synket i pauser.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "sildesluk-black",
+      "family": "sildesluk",
+      "type": "casting-metal",
+      "title": "Slank allround sildesluk",
+      "shape": "herring",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.44,
+      "pause": 0.67,
+      "vibration": 0.36,
+      "castability": 0.83,
+      "size": 0.52,
+      "example": "Møresilda / Atomsilda-type",
+      "source": "review",
+      "colorSource": "cold",
+      "method": "Varier innsveiving og kontroller synket i pauser.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "sildesluk-white-pink",
+      "family": "sildesluk",
+      "type": "casting-metal",
+      "title": "Slank allround sildesluk",
+      "shape": "herring",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.44,
+      "pause": 0.67,
+      "vibration": 0.36,
+      "castability": 0.83,
+      "size": 0.52,
+      "example": "Møresilda / Atomsilda-type",
+      "source": "review",
+      "colorSource": "cold",
+      "method": "Varier innsveiving og kontroller synket i pauser.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "sildesluk-yellow-orange",
+      "family": "sildesluk",
+      "type": "casting-metal",
+      "title": "Slank allround sildesluk",
+      "shape": "herring",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.44,
+      "pause": 0.67,
+      "vibration": 0.36,
+      "castability": 0.83,
+      "size": 0.52,
+      "example": "Møresilda / Atomsilda-type",
+      "source": "review",
+      "colorSource": "cold",
+      "method": "Varier innsveiving og kontroller synket i pauser.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "tobis-blue-silver",
+      "family": "tobis",
+      "type": "casting-metal",
+      "title": "Lang, slank tobissluk",
+      "shape": "tobis",
+      "range": [
+        12,
+        22
+      ],
+      "sink": 0.43,
+      "pause": 0.58,
+      "vibration": 0.25,
+      "castability": 0.87,
+      "size": 0.58,
+      "example": "Sølvpilen-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Fisk med jevn gange og korte rykk, kontroller synk.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "tobis-olive-silver",
+      "family": "tobis",
+      "type": "casting-metal",
+      "title": "Lang, slank tobissluk",
+      "shape": "tobis",
+      "range": [
+        12,
+        22
+      ],
+      "sink": 0.43,
+      "pause": 0.58,
+      "vibration": 0.25,
+      "castability": 0.87,
+      "size": 0.58,
+      "example": "Sølvpilen-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Fisk med jevn gange og korte rykk, kontroller synk.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "tobis-copper-red",
+      "family": "tobis",
+      "type": "casting-metal",
+      "title": "Lang, slank tobissluk",
+      "shape": "tobis",
+      "range": [
+        12,
+        22
+      ],
+      "sink": 0.43,
+      "pause": 0.58,
+      "vibration": 0.25,
+      "castability": 0.87,
+      "size": 0.58,
+      "example": "Sølvpilen-type",
+      "source": "hooked",
+      "colorSource": "njff",
+      "method": "Fisk med jevn gange og korte rykk, kontroller synk.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "tobis-black",
+      "family": "tobis",
+      "type": "casting-metal",
+      "title": "Lang, slank tobissluk",
+      "shape": "tobis",
+      "range": [
+        12,
+        22
+      ],
+      "sink": 0.43,
+      "pause": 0.58,
+      "vibration": 0.25,
+      "castability": 0.87,
+      "size": 0.58,
+      "example": "Sølvpilen-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Fisk med jevn gange og korte rykk, kontroller synk.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "tobis-white-pink",
+      "family": "tobis",
+      "type": "casting-metal",
+      "title": "Lang, slank tobissluk",
+      "shape": "tobis",
+      "range": [
+        12,
+        22
+      ],
+      "sink": 0.43,
+      "pause": 0.58,
+      "vibration": 0.25,
+      "castability": 0.87,
+      "size": 0.58,
+      "example": "Sølvpilen-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Fisk med jevn gange og korte rykk, kontroller synk.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "tobis-yellow-orange",
+      "family": "tobis",
+      "type": "casting-metal",
+      "title": "Lang, slank tobissluk",
+      "shape": "tobis",
+      "range": [
+        12,
+        22
+      ],
+      "sink": 0.43,
+      "pause": 0.58,
+      "vibration": 0.25,
+      "castability": 0.87,
+      "size": 0.58,
+      "example": "Sølvpilen-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Fisk med jevn gange og korte rykk, kontroller synk.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "cast-metal-blue-silver",
+      "family": "cast-metal",
+      "type": "casting-metal",
+      "title": "Kompakt langtkastende metallsluk",
+      "shape": "metal",
+      "range": [
+        15,
+        28
+      ],
+      "sink": 0.77,
+      "pause": 0.4,
+      "vibration": 0.45,
+      "castability": 0.98,
+      "size": 0.63,
+      "example": "Stingsilda / Fast Cast-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Hold stram line i vind; tell ned gradvis uten bunnkontakt.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "cast-metal-olive-silver",
+      "family": "cast-metal",
+      "type": "casting-metal",
+      "title": "Kompakt langtkastende metallsluk",
+      "shape": "metal",
+      "range": [
+        15,
+        28
+      ],
+      "sink": 0.77,
+      "pause": 0.4,
+      "vibration": 0.45,
+      "castability": 0.98,
+      "size": 0.63,
+      "example": "Stingsilda / Fast Cast-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Hold stram line i vind; tell ned gradvis uten bunnkontakt.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "cast-metal-copper-red",
+      "family": "cast-metal",
+      "type": "casting-metal",
+      "title": "Kompakt langtkastende metallsluk",
+      "shape": "metal",
+      "range": [
+        15,
+        28
+      ],
+      "sink": 0.77,
+      "pause": 0.4,
+      "vibration": 0.45,
+      "castability": 0.98,
+      "size": 0.63,
+      "example": "Stingsilda / Fast Cast-type",
+      "source": "hooked",
+      "colorSource": "njff",
+      "method": "Hold stram line i vind; tell ned gradvis uten bunnkontakt.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "cast-metal-black",
+      "family": "cast-metal",
+      "type": "casting-metal",
+      "title": "Kompakt langtkastende metallsluk",
+      "shape": "metal",
+      "range": [
+        15,
+        28
+      ],
+      "sink": 0.77,
+      "pause": 0.4,
+      "vibration": 0.45,
+      "castability": 0.98,
+      "size": 0.63,
+      "example": "Stingsilda / Fast Cast-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Hold stram line i vind; tell ned gradvis uten bunnkontakt.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "cast-metal-white-pink",
+      "family": "cast-metal",
+      "type": "casting-metal",
+      "title": "Kompakt langtkastende metallsluk",
+      "shape": "metal",
+      "range": [
+        15,
+        28
+      ],
+      "sink": 0.77,
+      "pause": 0.4,
+      "vibration": 0.45,
+      "castability": 0.98,
+      "size": 0.63,
+      "example": "Stingsilda / Fast Cast-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Hold stram line i vind; tell ned gradvis uten bunnkontakt.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "cast-metal-yellow-orange",
+      "family": "cast-metal",
+      "type": "casting-metal",
+      "title": "Kompakt langtkastende metallsluk",
+      "shape": "metal",
+      "range": [
+        15,
+        28
+      ],
+      "sink": 0.77,
+      "pause": 0.4,
+      "vibration": 0.45,
+      "castability": 0.98,
+      "size": 0.63,
+      "example": "Stingsilda / Fast Cast-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Hold stram line i vind; tell ned gradvis uten bunnkontakt.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "mid-spoon-blue-silver",
+      "family": "mid-spoon",
+      "type": "spoon",
+      "title": "Avlang middels synkende skjesluk",
+      "shape": "longspoon",
+      "range": [
+        10,
+        20
+      ],
+      "sink": 0.43,
+      "pause": 0.7,
+      "vibration": 0.4,
+      "castability": 0.72,
+      "size": 0.48,
+      "example": "Toby-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Søk over kanten med kontrollert spinnstopp.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "mid-spoon-olive-silver",
+      "family": "mid-spoon",
+      "type": "spoon",
+      "title": "Avlang middels synkende skjesluk",
+      "shape": "longspoon",
+      "range": [
+        10,
+        20
+      ],
+      "sink": 0.43,
+      "pause": 0.7,
+      "vibration": 0.4,
+      "castability": 0.72,
+      "size": 0.48,
+      "example": "Toby-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Søk over kanten med kontrollert spinnstopp.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "mid-spoon-copper-red",
+      "family": "mid-spoon",
+      "type": "spoon",
+      "title": "Avlang middels synkende skjesluk",
+      "shape": "longspoon",
+      "range": [
+        10,
+        20
+      ],
+      "sink": 0.43,
+      "pause": 0.7,
+      "vibration": 0.4,
+      "castability": 0.72,
+      "size": 0.48,
+      "example": "Toby-type",
+      "source": "hooked",
+      "colorSource": "njff",
+      "method": "Søk over kanten med kontrollert spinnstopp.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "mid-spoon-black",
+      "family": "mid-spoon",
+      "type": "spoon",
+      "title": "Avlang middels synkende skjesluk",
+      "shape": "longspoon",
+      "range": [
+        10,
+        20
+      ],
+      "sink": 0.43,
+      "pause": 0.7,
+      "vibration": 0.4,
+      "castability": 0.72,
+      "size": 0.48,
+      "example": "Toby-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Søk over kanten med kontrollert spinnstopp.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "mid-spoon-white-pink",
+      "family": "mid-spoon",
+      "type": "spoon",
+      "title": "Avlang middels synkende skjesluk",
+      "shape": "longspoon",
+      "range": [
+        10,
+        20
+      ],
+      "sink": 0.43,
+      "pause": 0.7,
+      "vibration": 0.4,
+      "castability": 0.72,
+      "size": 0.48,
+      "example": "Toby-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Søk over kanten med kontrollert spinnstopp.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "mid-spoon-yellow-orange",
+      "family": "mid-spoon",
+      "type": "spoon",
+      "title": "Avlang middels synkende skjesluk",
+      "shape": "longspoon",
+      "range": [
+        10,
+        20
+      ],
+      "sink": 0.43,
+      "pause": 0.7,
+      "vibration": 0.4,
+      "castability": 0.72,
+      "size": 0.48,
+      "example": "Toby-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Søk over kanten med kontrollert spinnstopp.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "inline-light-blue-silver",
+      "family": "inline-light",
+      "type": "casting-metal",
+      "title": "Lett gjennomløpssluk",
+      "shape": "inline",
+      "range": [
+        7,
+        15
+      ],
+      "sink": 0.24,
+      "pause": 0.85,
+      "vibration": 0.34,
+      "castability": 0.65,
+      "size": 0.39,
+      "example": "Mo Inline / Kriller-type",
+      "source": "inline",
+      "colorSource": "summer",
+      "method": "Lav fart; la agnet rotere i korte stopp.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "inline-light-olive-silver",
+      "family": "inline-light",
+      "type": "casting-metal",
+      "title": "Lett gjennomløpssluk",
+      "shape": "inline",
+      "range": [
+        7,
+        15
+      ],
+      "sink": 0.24,
+      "pause": 0.85,
+      "vibration": 0.34,
+      "castability": 0.65,
+      "size": 0.39,
+      "example": "Mo Inline / Kriller-type",
+      "source": "inline",
+      "colorSource": "summer",
+      "method": "Lav fart; la agnet rotere i korte stopp.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "inline-light-copper-red",
+      "family": "inline-light",
+      "type": "casting-metal",
+      "title": "Lett gjennomløpssluk",
+      "shape": "inline",
+      "range": [
+        7,
+        15
+      ],
+      "sink": 0.24,
+      "pause": 0.85,
+      "vibration": 0.34,
+      "castability": 0.65,
+      "size": 0.39,
+      "example": "Mo Inline / Kriller-type",
+      "source": "inline",
+      "colorSource": "njff",
+      "method": "Lav fart; la agnet rotere i korte stopp.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "inline-light-black",
+      "family": "inline-light",
+      "type": "casting-metal",
+      "title": "Lett gjennomløpssluk",
+      "shape": "inline",
+      "range": [
+        7,
+        15
+      ],
+      "sink": 0.24,
+      "pause": 0.85,
+      "vibration": 0.34,
+      "castability": 0.65,
+      "size": 0.39,
+      "example": "Mo Inline / Kriller-type",
+      "source": "inline",
+      "colorSource": "cold",
+      "method": "Lav fart; la agnet rotere i korte stopp.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "inline-light-white-pink",
+      "family": "inline-light",
+      "type": "casting-metal",
+      "title": "Lett gjennomløpssluk",
+      "shape": "inline",
+      "range": [
+        7,
+        15
+      ],
+      "sink": 0.24,
+      "pause": 0.85,
+      "vibration": 0.34,
+      "castability": 0.65,
+      "size": 0.39,
+      "example": "Mo Inline / Kriller-type",
+      "source": "inline",
+      "colorSource": "cold",
+      "method": "Lav fart; la agnet rotere i korte stopp.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "inline-light-yellow-orange",
+      "family": "inline-light",
+      "type": "casting-metal",
+      "title": "Lett gjennomløpssluk",
+      "shape": "inline",
+      "range": [
+        7,
+        15
+      ],
+      "sink": 0.24,
+      "pause": 0.85,
+      "vibration": 0.34,
+      "castability": 0.65,
+      "size": 0.39,
+      "example": "Mo Inline / Kriller-type",
+      "source": "inline",
+      "colorSource": "cold",
+      "method": "Lav fart; la agnet rotere i korte stopp.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "inline-sandeel-blue-silver",
+      "family": "inline-sandeel",
+      "type": "casting-metal",
+      "title": "Slank gjennomløps-tobis",
+      "shape": "inline-long",
+      "range": [
+        12,
+        24
+      ],
+      "sink": 0.48,
+      "pause": 0.77,
+      "vibration": 0.29,
+      "castability": 0.9,
+      "size": 0.62,
+      "example": "Gjennomløps-tobis, Sandeel-type",
+      "source": "review",
+      "colorSource": "summer",
+      "method": "Varier hastighet og spinnstopp over kanten.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "inline-sandeel-olive-silver",
+      "family": "inline-sandeel",
+      "type": "casting-metal",
+      "title": "Slank gjennomløps-tobis",
+      "shape": "inline-long",
+      "range": [
+        12,
+        24
+      ],
+      "sink": 0.48,
+      "pause": 0.77,
+      "vibration": 0.29,
+      "castability": 0.9,
+      "size": 0.62,
+      "example": "Gjennomløps-tobis, Sandeel-type",
+      "source": "review",
+      "colorSource": "summer",
+      "method": "Varier hastighet og spinnstopp over kanten.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "inline-sandeel-copper-red",
+      "family": "inline-sandeel",
+      "type": "casting-metal",
+      "title": "Slank gjennomløps-tobis",
+      "shape": "inline-long",
+      "range": [
+        12,
+        24
+      ],
+      "sink": 0.48,
+      "pause": 0.77,
+      "vibration": 0.29,
+      "castability": 0.9,
+      "size": 0.62,
+      "example": "Gjennomløps-tobis, Sandeel-type",
+      "source": "review",
+      "colorSource": "njff",
+      "method": "Varier hastighet og spinnstopp over kanten.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "inline-sandeel-black",
+      "family": "inline-sandeel",
+      "type": "casting-metal",
+      "title": "Slank gjennomløps-tobis",
+      "shape": "inline-long",
+      "range": [
+        12,
+        24
+      ],
+      "sink": 0.48,
+      "pause": 0.77,
+      "vibration": 0.29,
+      "castability": 0.9,
+      "size": 0.62,
+      "example": "Gjennomløps-tobis, Sandeel-type",
+      "source": "review",
+      "colorSource": "cold",
+      "method": "Varier hastighet og spinnstopp over kanten.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "inline-sandeel-white-pink",
+      "family": "inline-sandeel",
+      "type": "casting-metal",
+      "title": "Slank gjennomløps-tobis",
+      "shape": "inline-long",
+      "range": [
+        12,
+        24
+      ],
+      "sink": 0.48,
+      "pause": 0.77,
+      "vibration": 0.29,
+      "castability": 0.9,
+      "size": 0.62,
+      "example": "Gjennomløps-tobis, Sandeel-type",
+      "source": "review",
+      "colorSource": "cold",
+      "method": "Varier hastighet og spinnstopp over kanten.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "inline-sandeel-yellow-orange",
+      "family": "inline-sandeel",
+      "type": "casting-metal",
+      "title": "Slank gjennomløps-tobis",
+      "shape": "inline-long",
+      "range": [
+        12,
+        24
+      ],
+      "sink": 0.48,
+      "pause": 0.77,
+      "vibration": 0.29,
+      "castability": 0.9,
+      "size": 0.62,
+      "example": "Gjennomløps-tobis, Sandeel-type",
+      "source": "review",
+      "colorSource": "cold",
+      "method": "Varier hastighet og spinnstopp over kanten.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "coast-minnow-blue-silver",
+      "family": "coast-minnow",
+      "type": "minnow",
+      "title": "Gruntgående kystwobbler",
+      "shape": "minnow",
+      "range": [
+        7,
+        18
+      ],
+      "sink": 0.16,
+      "pause": 0.83,
+      "vibration": 0.27,
+      "castability": 0.52,
+      "size": 0.48,
+      "example": "X-Rap / Gnome-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Små rykk og kontrollerte stopp; velg gruntgående utgave.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "coast-minnow-olive-silver",
+      "family": "coast-minnow",
+      "type": "minnow",
+      "title": "Gruntgående kystwobbler",
+      "shape": "minnow",
+      "range": [
+        7,
+        18
+      ],
+      "sink": 0.16,
+      "pause": 0.83,
+      "vibration": 0.27,
+      "castability": 0.52,
+      "size": 0.48,
+      "example": "X-Rap / Gnome-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Små rykk og kontrollerte stopp; velg gruntgående utgave.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "coast-minnow-copper-red",
+      "family": "coast-minnow",
+      "type": "minnow",
+      "title": "Gruntgående kystwobbler",
+      "shape": "minnow",
+      "range": [
+        7,
+        18
+      ],
+      "sink": 0.16,
+      "pause": 0.83,
+      "vibration": 0.27,
+      "castability": 0.52,
+      "size": 0.48,
+      "example": "X-Rap / Gnome-type",
+      "source": "hooked",
+      "colorSource": "njff",
+      "method": "Små rykk og kontrollerte stopp; velg gruntgående utgave.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "coast-minnow-black",
+      "family": "coast-minnow",
+      "type": "minnow",
+      "title": "Gruntgående kystwobbler",
+      "shape": "minnow",
+      "range": [
+        7,
+        18
+      ],
+      "sink": 0.16,
+      "pause": 0.83,
+      "vibration": 0.27,
+      "castability": 0.52,
+      "size": 0.48,
+      "example": "X-Rap / Gnome-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Små rykk og kontrollerte stopp; velg gruntgående utgave.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "coast-minnow-white-pink",
+      "family": "coast-minnow",
+      "type": "minnow",
+      "title": "Gruntgående kystwobbler",
+      "shape": "minnow",
+      "range": [
+        7,
+        18
+      ],
+      "sink": 0.16,
+      "pause": 0.83,
+      "vibration": 0.27,
+      "castability": 0.52,
+      "size": 0.48,
+      "example": "X-Rap / Gnome-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Små rykk og kontrollerte stopp; velg gruntgående utgave.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "coast-minnow-yellow-orange",
+      "family": "coast-minnow",
+      "type": "minnow",
+      "title": "Gruntgående kystwobbler",
+      "shape": "minnow",
+      "range": [
+        7,
+        18
+      ],
+      "sink": 0.16,
+      "pause": 0.83,
+      "vibration": 0.27,
+      "castability": 0.52,
+      "size": 0.48,
+      "example": "X-Rap / Gnome-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Små rykk og kontrollerte stopp; velg gruntgående utgave.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "pencil-blue-silver",
+      "family": "pencil",
+      "type": "minnow",
+      "title": "Leppefri kystwobbler / pencil",
+      "shape": "pencil",
+      "range": [
+        8,
+        20
+      ],
+      "sink": 0.28,
+      "pause": 0.79,
+      "vibration": 0.34,
+      "castability": 0.77,
+      "size": 0.52,
+      "example": "Vicke / pencil-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Animer med stangtuppen; ikke anta flyteevne uten å sjekke.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "pencil-olive-silver",
+      "family": "pencil",
+      "type": "minnow",
+      "title": "Leppefri kystwobbler / pencil",
+      "shape": "pencil",
+      "range": [
+        8,
+        20
+      ],
+      "sink": 0.28,
+      "pause": 0.79,
+      "vibration": 0.34,
+      "castability": 0.77,
+      "size": 0.52,
+      "example": "Vicke / pencil-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Animer med stangtuppen; ikke anta flyteevne uten å sjekke.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "pencil-copper-red",
+      "family": "pencil",
+      "type": "minnow",
+      "title": "Leppefri kystwobbler / pencil",
+      "shape": "pencil",
+      "range": [
+        8,
+        20
+      ],
+      "sink": 0.28,
+      "pause": 0.79,
+      "vibration": 0.34,
+      "castability": 0.77,
+      "size": 0.52,
+      "example": "Vicke / pencil-type",
+      "source": "hooked",
+      "colorSource": "njff",
+      "method": "Animer med stangtuppen; ikke anta flyteevne uten å sjekke.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "pencil-black",
+      "family": "pencil",
+      "type": "minnow",
+      "title": "Leppefri kystwobbler / pencil",
+      "shape": "pencil",
+      "range": [
+        8,
+        20
+      ],
+      "sink": 0.28,
+      "pause": 0.79,
+      "vibration": 0.34,
+      "castability": 0.77,
+      "size": 0.52,
+      "example": "Vicke / pencil-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Animer med stangtuppen; ikke anta flyteevne uten å sjekke.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "pencil-white-pink",
+      "family": "pencil",
+      "type": "minnow",
+      "title": "Leppefri kystwobbler / pencil",
+      "shape": "pencil",
+      "range": [
+        8,
+        20
+      ],
+      "sink": 0.28,
+      "pause": 0.79,
+      "vibration": 0.34,
+      "castability": 0.77,
+      "size": 0.52,
+      "example": "Vicke / pencil-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Animer med stangtuppen; ikke anta flyteevne uten å sjekke.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "pencil-yellow-orange",
+      "family": "pencil",
+      "type": "minnow",
+      "title": "Leppefri kystwobbler / pencil",
+      "shape": "pencil",
+      "range": [
+        8,
+        20
+      ],
+      "sink": 0.28,
+      "pause": 0.79,
+      "vibration": 0.34,
+      "castability": 0.77,
+      "size": 0.52,
+      "example": "Vicke / pencil-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Animer med stangtuppen; ikke anta flyteevne uten å sjekke.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "sinking-minnow-blue-silver",
+      "family": "sinking-minnow",
+      "type": "minnow",
+      "title": "Synkende minnow / kystwobbler",
+      "shape": "sinking",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.6,
+      "pause": 0.72,
+      "vibration": 0.39,
+      "castability": 0.72,
+      "size": 0.62,
+      "example": "Synkende minnow, typeeksempel",
+      "source": "jaktia",
+      "colorSource": "summer",
+      "method": "Kontrollert nedtelling, varier med korte rykk.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "sinking-minnow-olive-silver",
+      "family": "sinking-minnow",
+      "type": "minnow",
+      "title": "Synkende minnow / kystwobbler",
+      "shape": "sinking",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.6,
+      "pause": 0.72,
+      "vibration": 0.39,
+      "castability": 0.72,
+      "size": 0.62,
+      "example": "Synkende minnow, typeeksempel",
+      "source": "jaktia",
+      "colorSource": "summer",
+      "method": "Kontrollert nedtelling, varier med korte rykk.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "sinking-minnow-copper-red",
+      "family": "sinking-minnow",
+      "type": "minnow",
+      "title": "Synkende minnow / kystwobbler",
+      "shape": "sinking",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.6,
+      "pause": 0.72,
+      "vibration": 0.39,
+      "castability": 0.72,
+      "size": 0.62,
+      "example": "Synkende minnow, typeeksempel",
+      "source": "jaktia",
+      "colorSource": "njff",
+      "method": "Kontrollert nedtelling, varier med korte rykk.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "sinking-minnow-black",
+      "family": "sinking-minnow",
+      "type": "minnow",
+      "title": "Synkende minnow / kystwobbler",
+      "shape": "sinking",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.6,
+      "pause": 0.72,
+      "vibration": 0.39,
+      "castability": 0.72,
+      "size": 0.62,
+      "example": "Synkende minnow, typeeksempel",
+      "source": "jaktia",
+      "colorSource": "cold",
+      "method": "Kontrollert nedtelling, varier med korte rykk.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "sinking-minnow-white-pink",
+      "family": "sinking-minnow",
+      "type": "minnow",
+      "title": "Synkende minnow / kystwobbler",
+      "shape": "sinking",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.6,
+      "pause": 0.72,
+      "vibration": 0.39,
+      "castability": 0.72,
+      "size": 0.62,
+      "example": "Synkende minnow, typeeksempel",
+      "source": "jaktia",
+      "colorSource": "cold",
+      "method": "Kontrollert nedtelling, varier med korte rykk.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "sinking-minnow-yellow-orange",
+      "family": "sinking-minnow",
+      "type": "minnow",
+      "title": "Synkende minnow / kystwobbler",
+      "shape": "sinking",
+      "range": [
+        10,
+        22
+      ],
+      "sink": 0.6,
+      "pause": 0.72,
+      "vibration": 0.39,
+      "castability": 0.72,
+      "size": 0.62,
+      "example": "Synkende minnow, typeeksempel",
+      "source": "jaktia",
+      "colorSource": "cold",
+      "method": "Kontrollert nedtelling, varier med korte rykk.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "spinner-light-blue-silver",
+      "family": "spinner-light",
+      "type": "spinner",
+      "title": "Lett inline-spinner",
+      "shape": "spinner",
+      "range": [
+        4,
+        12
+      ],
+      "sink": 0.25,
+      "pause": 0.32,
+      "vibration": 0.82,
+      "castability": 0.43,
+      "size": 0.3,
+      "example": "Lett spinner, typeeksempel",
+      "source": "spring",
+      "colorSource": "summer",
+      "method": "Sveiv akkurat fort nok til at bladet roterer; over grunna.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "spinner-light-olive-silver",
+      "family": "spinner-light",
+      "type": "spinner",
+      "title": "Lett inline-spinner",
+      "shape": "spinner",
+      "range": [
+        4,
+        12
+      ],
+      "sink": 0.25,
+      "pause": 0.32,
+      "vibration": 0.82,
+      "castability": 0.43,
+      "size": 0.3,
+      "example": "Lett spinner, typeeksempel",
+      "source": "spring",
+      "colorSource": "summer",
+      "method": "Sveiv akkurat fort nok til at bladet roterer; over grunna.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "spinner-light-copper-red",
+      "family": "spinner-light",
+      "type": "spinner",
+      "title": "Lett inline-spinner",
+      "shape": "spinner",
+      "range": [
+        4,
+        12
+      ],
+      "sink": 0.25,
+      "pause": 0.32,
+      "vibration": 0.82,
+      "castability": 0.43,
+      "size": 0.3,
+      "example": "Lett spinner, typeeksempel",
+      "source": "spring",
+      "colorSource": "njff",
+      "method": "Sveiv akkurat fort nok til at bladet roterer; over grunna.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "spinner-light-black",
+      "family": "spinner-light",
+      "type": "spinner",
+      "title": "Lett inline-spinner",
+      "shape": "spinner",
+      "range": [
+        4,
+        12
+      ],
+      "sink": 0.25,
+      "pause": 0.32,
+      "vibration": 0.82,
+      "castability": 0.43,
+      "size": 0.3,
+      "example": "Lett spinner, typeeksempel",
+      "source": "spring",
+      "colorSource": "cold",
+      "method": "Sveiv akkurat fort nok til at bladet roterer; over grunna.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "spinner-light-white-pink",
+      "family": "spinner-light",
+      "type": "spinner",
+      "title": "Lett inline-spinner",
+      "shape": "spinner",
+      "range": [
+        4,
+        12
+      ],
+      "sink": 0.25,
+      "pause": 0.32,
+      "vibration": 0.82,
+      "castability": 0.43,
+      "size": 0.3,
+      "example": "Lett spinner, typeeksempel",
+      "source": "spring",
+      "colorSource": "cold",
+      "method": "Sveiv akkurat fort nok til at bladet roterer; over grunna.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "spinner-light-yellow-orange",
+      "family": "spinner-light",
+      "type": "spinner",
+      "title": "Lett inline-spinner",
+      "shape": "spinner",
+      "range": [
+        4,
+        12
+      ],
+      "sink": 0.25,
+      "pause": 0.32,
+      "vibration": 0.82,
+      "castability": 0.43,
+      "size": 0.3,
+      "example": "Lett spinner, typeeksempel",
+      "source": "spring",
+      "colorSource": "cold",
+      "method": "Sveiv akkurat fort nok til at bladet roterer; over grunna.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "spinner-coast-blue-silver",
+      "family": "spinner-coast",
+      "type": "spinner",
+      "title": "Kystspinner med kastvekt",
+      "shape": "spinner-heavy",
+      "range": [
+        10,
+        18
+      ],
+      "sink": 0.47,
+      "pause": 0.34,
+      "vibration": 0.86,
+      "castability": 0.75,
+      "size": 0.51,
+      "example": "Lawson-spinner-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Søk aktivt med vibrasjon, hold kontakt i strøm.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "spinner-coast-olive-silver",
+      "family": "spinner-coast",
+      "type": "spinner",
+      "title": "Kystspinner med kastvekt",
+      "shape": "spinner-heavy",
+      "range": [
+        10,
+        18
+      ],
+      "sink": 0.47,
+      "pause": 0.34,
+      "vibration": 0.86,
+      "castability": 0.75,
+      "size": 0.51,
+      "example": "Lawson-spinner-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Søk aktivt med vibrasjon, hold kontakt i strøm.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "spinner-coast-copper-red",
+      "family": "spinner-coast",
+      "type": "spinner",
+      "title": "Kystspinner med kastvekt",
+      "shape": "spinner-heavy",
+      "range": [
+        10,
+        18
+      ],
+      "sink": 0.47,
+      "pause": 0.34,
+      "vibration": 0.86,
+      "castability": 0.75,
+      "size": 0.51,
+      "example": "Lawson-spinner-type",
+      "source": "hooked",
+      "colorSource": "njff",
+      "method": "Søk aktivt med vibrasjon, hold kontakt i strøm.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "spinner-coast-black",
+      "family": "spinner-coast",
+      "type": "spinner",
+      "title": "Kystspinner med kastvekt",
+      "shape": "spinner-heavy",
+      "range": [
+        10,
+        18
+      ],
+      "sink": 0.47,
+      "pause": 0.34,
+      "vibration": 0.86,
+      "castability": 0.75,
+      "size": 0.51,
+      "example": "Lawson-spinner-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Søk aktivt med vibrasjon, hold kontakt i strøm.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "spinner-coast-white-pink",
+      "family": "spinner-coast",
+      "type": "spinner",
+      "title": "Kystspinner med kastvekt",
+      "shape": "spinner-heavy",
+      "range": [
+        10,
+        18
+      ],
+      "sink": 0.47,
+      "pause": 0.34,
+      "vibration": 0.86,
+      "castability": 0.75,
+      "size": 0.51,
+      "example": "Lawson-spinner-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Søk aktivt med vibrasjon, hold kontakt i strøm.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "spinner-coast-yellow-orange",
+      "family": "spinner-coast",
+      "type": "spinner",
+      "title": "Kystspinner med kastvekt",
+      "shape": "spinner-heavy",
+      "range": [
+        10,
+        18
+      ],
+      "sink": 0.47,
+      "pause": 0.34,
+      "vibration": 0.86,
+      "castability": 0.75,
+      "size": 0.51,
+      "example": "Lawson-spinner-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Søk aktivt med vibrasjon, hold kontakt i strøm.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    },
+    {
+      "id": "flutter-blue-silver",
+      "family": "flutter",
+      "type": "spoon",
+      "title": "Lett flagrende skje",
+      "shape": "flutter",
+      "range": [
+        6,
+        15
+      ],
+      "sink": 0.21,
+      "pause": 0.92,
+      "vibration": 0.29,
+      "castability": 0.47,
+      "size": 0.4,
+      "example": "Stripper / tynn skjesluk-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Sveiv rolig, løft og korte stopp; test synk før fiske.",
+      "colorId": "blue-silver",
+      "color": "Sølv / blå rygg, naturtro sild eller brisling",
+      "traits": {
+        "natural": 0.9,
+        "contrast": 0.35,
+        "flash": 0.76,
+        "warm": 0.08,
+        "dark": 0.22
+      },
+      "palette": [
+        "#cbdde8",
+        "#225b80",
+        "#f7f8fa"
+      ]
+    },
+    {
+      "id": "flutter-olive-silver",
+      "family": "flutter",
+      "type": "spoon",
+      "title": "Lett flagrende skje",
+      "shape": "flutter",
+      "range": [
+        6,
+        15
+      ],
+      "sink": 0.21,
+      "pause": 0.92,
+      "vibration": 0.29,
+      "castability": 0.47,
+      "size": 0.4,
+      "example": "Stripper / tynn skjesluk-type",
+      "source": "hooked",
+      "colorSource": "summer",
+      "method": "Sveiv rolig, løft og korte stopp; test synk før fiske.",
+      "colorId": "olive-silver",
+      "color": "Sølv / grønn eller oliven rygg, naturtro tobis",
+      "traits": {
+        "natural": 0.91,
+        "contrast": 0.33,
+        "flash": 0.6,
+        "warm": 0.2,
+        "dark": 0.29
+      },
+      "palette": [
+        "#bdc9b8",
+        "#486c47",
+        "#e6e9d3"
+      ]
+    },
+    {
+      "id": "flutter-copper-red",
+      "family": "flutter",
+      "type": "spoon",
+      "title": "Lett flagrende skje",
+      "shape": "flutter",
+      "range": [
+        6,
+        15
+      ],
+      "sink": 0.21,
+      "pause": 0.92,
+      "vibration": 0.29,
+      "castability": 0.47,
+      "size": 0.4,
+      "example": "Stripper / tynn skjesluk-type",
+      "source": "hooked",
+      "colorSource": "njff",
+      "method": "Sveiv rolig, løft og korte stopp; test synk før fiske.",
+      "colorId": "copper-red",
+      "color": "Kobber / rød, varm kontrast",
+      "traits": {
+        "natural": 0.3,
+        "contrast": 0.86,
+        "flash": 0.43,
+        "warm": 0.91,
+        "dark": 0.37
+      },
+      "palette": [
+        "#b67942",
+        "#a32228",
+        "#e6b77e"
+      ]
+    },
+    {
+      "id": "flutter-black",
+      "family": "flutter",
+      "type": "spoon",
+      "title": "Lett flagrende skje",
+      "shape": "flutter",
+      "range": [
+        6,
+        15
+      ],
+      "sink": 0.21,
+      "pause": 0.92,
+      "vibration": 0.29,
+      "castability": 0.47,
+      "size": 0.4,
+      "example": "Stripper / tynn skjesluk-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Sveiv rolig, løft og korte stopp; test synk før fiske.",
+      "colorId": "black",
+      "color": "Sort / mørk, dempet refleks",
+      "traits": {
+        "natural": 0.26,
+        "contrast": 0.76,
+        "flash": 0.1,
+        "warm": 0.1,
+        "dark": 0.94
+      },
+      "palette": [
+        "#242629",
+        "#080b11",
+        "#50545a"
+      ]
+    },
+    {
+      "id": "flutter-white-pink",
+      "family": "flutter",
+      "type": "spoon",
+      "title": "Lett flagrende skje",
+      "shape": "flutter",
+      "range": [
+        6,
+        15
+      ],
+      "sink": 0.21,
+      "pause": 0.92,
+      "vibration": 0.29,
+      "castability": 0.47,
+      "size": 0.4,
+      "example": "Stripper / tynn skjesluk-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Sveiv rolig, løft og korte stopp; test synk før fiske.",
+      "colorId": "white-pink",
+      "color": "Hvit / rosa, lys kontrast",
+      "traits": {
+        "natural": 0.32,
+        "contrast": 0.88,
+        "flash": 0.43,
+        "warm": 0.24,
+        "dark": 0.09
+      },
+      "palette": [
+        "#ecedf0",
+        "#e27b9d",
+        "#f9e1e9"
+      ]
+    },
+    {
+      "id": "flutter-yellow-orange",
+      "family": "flutter",
+      "type": "spoon",
+      "title": "Lett flagrende skje",
+      "shape": "flutter",
+      "range": [
+        6,
+        15
+      ],
+      "sink": 0.21,
+      "pause": 0.92,
+      "vibration": 0.29,
+      "castability": 0.47,
+      "size": 0.4,
+      "example": "Stripper / tynn skjesluk-type",
+      "source": "hooked",
+      "colorSource": "cold",
+      "method": "Sveiv rolig, løft og korte stopp; test synk før fiske.",
+      "colorId": "yellow-orange",
+      "color": "Gul / oransje med mørke detaljer",
+      "traits": {
+        "natural": 0.2,
+        "contrast": 0.92,
+        "flash": 0.32,
+        "warm": 0.78,
+        "dark": 0.24
+      },
+      "palette": [
+        "#ebcf49",
+        "#df6c24",
+        "#3a3633"
+      ]
+    }
+  ]
+}

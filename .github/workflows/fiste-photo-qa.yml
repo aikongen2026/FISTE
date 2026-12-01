@@ -3,6 +3,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'public/data/user-lures.json'
       - 'scripts/lure-photo-audit.py'
       - 'scripts/browser-qa.cjs'
       - '.github/workflows/fiste-photo-qa.yml'

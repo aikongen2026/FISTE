@@ -327,7 +327,7 @@
     },
     {
       "id": "L066",
-      "name": "L066 · Skjesluk – fersk og sjø · gull/sort/rød lang",
+      "name": "L066 · Skjesluk – fersk og sjø · blank gull med rød langsgående stripe og smal mørk kant",
       "type": "Skjesluk – fersk og sjø"
     },
     {
@@ -604,6 +604,46 @@
       "id": "L121",
       "name": "L121 · Inline-spinner med dressing · grønn/oransje tiger",
       "type": "Inline-spinner med dressing"
+    },
+    {
+      "id": "L122",
+      "name": "L122 · Skjesluk · Sølv/sort, skjelldekor, avlang",
+      "type": "Skjesluk"
+    },
+    {
+      "id": "L123",
+      "name": "L123 · Skjesluk · Sølv holografisk med rød dressing",
+      "type": "Skjesluk"
+    },
+    {
+      "id": "L124",
+      "name": "L124 · Slank kystsluk · Sølv/grønn holografisk fiskesluk",
+      "type": "Slank kystsluk"
+    },
+    {
+      "id": "L125",
+      "name": "L125 · Skjesluk · Blå/sølv holografisk fiskesluk",
+      "type": "Skjesluk"
+    },
+    {
+      "id": "L126",
+      "name": "L126 · Skjesluk · Sort skje med lyse tverrstriper",
+      "type": "Skjesluk"
+    },
+    {
+      "id": "L127",
+      "name": "L127 · Skjesluk · Gull/rød avlang skjesluk med skjellmønster",
+      "type": "Skjesluk"
+    },
+    {
+      "id": "L128",
+      "name": "L128 · Skjesluk · Rød/gull liten oval skjesluk med øye",
+      "type": "Skjesluk"
+    },
+    {
+      "id": "L129",
+      "name": "L129 · Skjesluk · Gull/rød liten oval skjesluk",
+      "type": "Skjesluk"
     }
   ]
 }
