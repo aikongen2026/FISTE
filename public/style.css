@@ -202,3 +202,6 @@
 .bite-reference-card .lure-colour-line,.lean-lure .lure-colour-line,.lean-alt-grid .lure-colour-line{display:block;margin:.2rem 0;color:#f2e7c3;line-height:1.4;overflow-wrap:anywhere;white-space:normal}.lure-colour-line strong{color:#f2c94c;font-weight:800}.lure-size-line{display:block;line-height:1.35}
 
 #threeDCurrentLegend{color:#ccebdc;font-size:.7rem;align-self:center}#threeDCurrentLegend[hidden]{display:none!important}.three-d-hud select{max-width:min(330px,70vw);background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:.4rem;padding:.3rem}.three-d-hud small{overflow-wrap:anywhere}
+
+/* REV63: larger and more readable own-lure alternatives. */
+.lean-alt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lean-alt-grid article{grid-template-columns:64px minmax(0,1fr);align-items:center;min-width:0}.lean-alt-grid img{width:64px;height:78px;object-fit:contain}.lean-alt-grid article>div{min-width:0;overflow-wrap:anywhere}.lean-alt-grid article b{line-height:1.35}.bite-reference-card{overflow-wrap:anywhere}@media(max-width:560px){.lean-alt-grid{grid-template-columns:1fr}.lean-alt-grid article{grid-template-columns:80px minmax(0,1fr)}.lean-alt-grid img{width:80px;height:92px}}

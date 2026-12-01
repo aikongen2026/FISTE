@@ -1,4 +1,4 @@
-# Fiste guiden – REV 62
+# Fiste guiden – REV 63
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
@@ -51,3 +51,5 @@ REV60: 121 bildeoppføringer gjennomgått; 116 kandidater til sjøørret. Kvalit
 REV61: egen tydelig fargelinje på alle BiteGuide-referanseagn, eget førstevalg og egne alternativer. Vekt/størrelse vises separat; ingen endring av illustrasjoner eller beregningsmotor.
 
 REV62: faste dybdefarger (0, 1, 3, 5, 10, 20, 50, 100, 180 m), lokalt grått skyggerelieff, separat historisk strømlag med dokumentert Norfjords160-ID, tydelig grå visning uten strømdata ved manglende dekning. Strandlinjen interpoleres mellom kjente land- og vannprøver uten å endre rådybder. Oppgitt prøveavstand er ikke kildens oppløsning.
+
+REV63: 129 bildeoppføringer (ikke bekreftet antall unike fysiske agn), 119 sjøørretkandidater, 5 brukermerkede røde kryss i nyere katalog ekskludert. 84 uavhengige referanseprofiler med 14 agnformer og 6 fargeprofiler, kildehenvisninger, 6 synlige alternativer, veiledende vekter. Eldre foto kan vise samme fysiske agn; sannsynlige fotoaliaser kobles til eksisterende ID-er. Ingen bilder slettes. Absolutt score uendret av diversitetsrangering; alternativene velges etter nytte og avstand til beste match, ingen tilfeldig rotasjon.

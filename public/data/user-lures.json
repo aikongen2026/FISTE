@@ -1,8 +1,8 @@
 {
-  "name": "Christian sin analyserte slukboks – REV60",
-  "version": "rev60-owned-v5",
-  "count": 121,
-  "method": "121 fotograferte agnoppføringer; bildebasert REV60-gjennomgang av fargetone og form. Tidligere ferskvannsmerking er ikke alene en sperre for sjøørret. Artspoeng er heuristiske egnethetspriorer, ikke fangstsannsynlighet. Fluebokser og løse jighoder behandles separat. Ukjente mål og krokbestandighet er fortsatt ukjent.",
+  "name": "Fiste guiden REV63 – egen slukboks",
+  "version": "rev63-owned-v6",
+  "count": 129,
+  "method": "Bildeoppføringer, ikke bekreftet antall unike fysiske agn. Nyere foto og eldre foto kobles ved sannsynlig samme design; åtte eldre profiler beholdes med usikker duplikatstatus. Røde kryss utelukker sjøørret, ikke andre arter. Fluebokser og løse hoder rangeres ikke som enkeltagn.",
   "lures": [
     {
       "id": "L001",
@@ -1565,6 +1565,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "mixed",
         "bodyShape": "slender-metal"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -1633,6 +1637,11 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "mixed",
         "bodyShape": "broad-or-compact-spoon"
+      },
+      "userExcludedSeaTrout": true,
+      "seaTroutReview": {
+        "status": "excluded",
+        "basis": "Rødt kryss på brukerens bilde 1. desember 2026. Beholdt i katalog for andre arter."
       }
     },
     {
@@ -1692,7 +1701,7 @@
       "bestConditions": "klart vann, dagslys, naturlig småfisk/flash, overskyet/lav sol, svakt farget vann, skumring/lavt lys, kontrast, attraktor, farget vann eller aktiv fisk",
       "notes": "Slank skjesluk; ørret/sjøørret allround.",
       "evidenceGroup": "generic",
-      "weightG": null,
+      "weightG": 14,
       "lengthCm": null,
       "saltwaterHardware": "ukjent",
       "groupId": "L023",
@@ -1704,7 +1713,12 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "dark",
         "bodyShape": "slender-spoon"
-      }
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      },
+      "measurementEvidence": "14 g preget i eget originalfoto, L023."
     },
     {
       "id": "L024",
@@ -1768,6 +1782,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-spoon"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -1833,6 +1851,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "mixed",
         "bodyShape": "slender-spoon"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own07-01.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -1898,6 +1927,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "broad-or-compact-spoon"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own07-05.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -1964,6 +2004,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-spoon"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own05-09.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2028,6 +2079,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-spoon"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own05-10.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2093,6 +2155,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "dark",
         "bodyShape": "slender-spoon"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2156,6 +2222,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-spoon"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own05-04.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2221,6 +2298,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-metal"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2291,6 +2372,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "dark",
         "bodyShape": "slender-metal"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own07-06.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2360,6 +2452,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-metal"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own05-02.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2428,6 +2531,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-metal"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own05-05.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2493,6 +2607,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-metal"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2559,6 +2677,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "dark",
         "bodyShape": "slender-metal"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own05-06.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2627,6 +2756,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-metal"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own11-06.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2697,6 +2837,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "mixed",
         "bodyShape": "slender-metal"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own11-05.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -2774,7 +2925,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L040",
@@ -2849,7 +3004,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L041",
@@ -2925,7 +3084,19 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "visualGroup": "L041",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own13-04.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L042",
@@ -3001,7 +3172,19 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "visualGroup": "L041",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own13-05.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L043",
@@ -3074,7 +3257,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L044",
@@ -3142,6 +3329,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "mixed",
         "bodyShape": "slender-spoon"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own13-03.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -3217,7 +3415,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own13-01.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L046",
@@ -3292,7 +3501,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L047",
@@ -3365,7 +3578,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L048",
@@ -3440,7 +3657,12 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "visualGroup": "L048",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L049",
@@ -3511,7 +3733,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L050",
@@ -3583,7 +3809,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own13-07.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L051",
@@ -3657,7 +3894,12 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "visualGroup": "L048",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L052",
@@ -3731,7 +3973,12 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "visualGroup": "L048",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L053",
@@ -3799,6 +4046,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-spoon"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own11-04.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -3876,7 +4134,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own07-02.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L055",
@@ -3953,7 +4222,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L056",
@@ -4027,7 +4300,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L057",
@@ -4099,7 +4376,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L058",
@@ -4176,7 +4457,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L059",
@@ -4242,6 +4527,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-spoon"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -4307,6 +4596,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-spoon"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -4383,7 +4676,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own14-04.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L062",
@@ -4458,7 +4762,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own14-01.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L063",
@@ -4532,7 +4847,19 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "visualGroup": "L063",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own14-02.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L064",
@@ -4606,7 +4933,19 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "visualGroup": "L063",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own14-03.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L065",
@@ -4683,7 +5022,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own07-03.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L066",
@@ -4753,7 +5103,11 @@
         "bodyTone": "mixed",
         "bodyShape": "slender-spoon"
       },
-      "previousColor": "gull/sort/rød lang"
+      "previousColor": "gull/sort/rød lang",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L067",
@@ -4817,6 +5171,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "slender-spoon"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -4888,7 +5246,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.57
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L069",
@@ -4932,7 +5294,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.93,
-        "sjoorret": 0.67,
+        "sjoorret": 0.82,
         "abbor": 0.91,
         "gjedde": 0.5,
         "laks": 0.3,
@@ -4963,7 +5325,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.38
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L070",
@@ -5007,7 +5373,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.93,
-        "sjoorret": 0.67,
+        "sjoorret": 0.82,
         "abbor": 0.91,
         "gjedde": 0.5,
         "laks": 0.3,
@@ -5038,7 +5404,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.38
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L071",
@@ -5083,7 +5453,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.93,
-        "sjoorret": 0.67,
+        "sjoorret": 0.82,
         "abbor": 0.91,
         "gjedde": 0.5,
         "laks": 0.3,
@@ -5114,7 +5484,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.38
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L072",
@@ -5161,7 +5535,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.93,
-        "sjoorret": 0.67,
+        "sjoorret": 0.82,
         "abbor": 0.91,
         "gjedde": 0.5,
         "laks": 0.3,
@@ -5192,7 +5566,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.38
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L073",
@@ -5235,7 +5613,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.93,
-        "sjoorret": 0.67,
+        "sjoorret": 0.82,
         "abbor": 0.91,
         "gjedde": 0.5,
         "laks": 0.3,
@@ -5266,7 +5644,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.38
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L074",
@@ -5332,6 +5714,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "spinner"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -5400,6 +5786,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "spinner"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -5467,6 +5857,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "mixed",
         "bodyShape": "spinner"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -5534,6 +5928,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "dark",
         "bodyShape": "spinner"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -5601,6 +5999,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "spinner"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -5665,6 +6067,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "spinner"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -5742,7 +6148,12 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.42
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "userExcludedSeaTrout": true,
+      "seaTroutReview": {
+        "status": "excluded",
+        "basis": "Rødt kryss på brukerens bilde 1. desember 2026. Beholdt i katalog for andre arter."
+      }
     },
     {
       "id": "L081",
@@ -5818,7 +6229,12 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.42
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "userExcludedSeaTrout": true,
+      "seaTroutReview": {
+        "status": "excluded",
+        "basis": "Rødt kryss på brukerens bilde 1. desember 2026. Beholdt i katalog for andre arter."
+      }
     },
     {
       "id": "L082",
@@ -5896,7 +6312,12 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.42
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "userExcludedSeaTrout": true,
+      "seaTroutReview": {
+        "status": "excluded",
+        "basis": "Rødt kryss på brukerens bilde 1. desember 2026. Beholdt i katalog for andre arter."
+      }
     },
     {
       "id": "L083",
@@ -5974,7 +6395,12 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.55
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "userExcludedSeaTrout": true,
+      "seaTroutReview": {
+        "status": "excluded",
+        "basis": "Rødt kryss på brukerens bilde 1. desember 2026. Beholdt i katalog for andre arter."
+      }
     },
     {
       "id": "L084",
@@ -6016,7 +6442,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.8,
-        "sjoorret": 0.55,
+        "sjoorret": 0.82,
         "abbor": 0.66,
         "gjedde": 0.82,
         "laks": 0.52,
@@ -6038,6 +6464,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "fish-shaped"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6085,7 +6515,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.75,
-        "sjoorret": 0.44,
+        "sjoorret": 0.72,
         "abbor": 0.58,
         "gjedde": 0.88,
         "laks": 0.4,
@@ -6116,7 +6546,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.38
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own01-03.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L086",
@@ -6160,7 +6601,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.8,
-        "sjoorret": 0.55,
+        "sjoorret": 0.82,
         "abbor": 0.66,
         "gjedde": 0.82,
         "laks": 0.52,
@@ -6182,6 +6623,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "dark",
         "bodyShape": "fish-shaped"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6225,7 +6670,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.75,
-        "sjoorret": 0.44,
+        "sjoorret": 0.72,
         "abbor": 0.58,
         "gjedde": 0.88,
         "laks": 0.4,
@@ -6256,7 +6701,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.38
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own01-04.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L088",
@@ -6301,7 +6757,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.75,
-        "sjoorret": 0.44,
+        "sjoorret": 0.72,
         "abbor": 0.58,
         "gjedde": 0.88,
         "laks": 0.4,
@@ -6332,7 +6788,18 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.38
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own01-02.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L089",
@@ -6396,6 +6863,17 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "broad-or-compact-spoon"
+      },
+      "photoAliases": [
+        {
+          "path": "/lures/individual/own01-01.jpg",
+          "status": "likely-same-design",
+          "basis": "Visuell sammenligning av form, mønster og kroker; fysisk identitet ikke verifisert."
+        }
+      ],
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6438,7 +6916,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.2,
-        "sjoorret": 0.52,
+        "sjoorret": 0.82,
         "abbor": 0.18,
         "gjedde": 0.25,
         "laks": 0.2,
@@ -6460,6 +6938,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "fish-shaped"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6501,7 +6983,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.2,
-        "sjoorret": 0.52,
+        "sjoorret": 0.82,
         "abbor": 0.18,
         "gjedde": 0.25,
         "laks": 0.2,
@@ -6523,6 +7005,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "dark",
         "bodyShape": "fish-shaped"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6588,6 +7074,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "mixed",
         "bodyShape": "spinner"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6653,6 +7143,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "light-reflective",
         "bodyShape": "fish-shaped"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6720,6 +7214,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "dark",
         "bodyShape": "fish-shaped"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6789,6 +7287,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "mixed",
         "bodyShape": "fish-shaped"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6833,7 +7335,7 @@
       "allowSaltwaterAuto": true,
       "speciesPrior": {
         "orret": 0.91,
-        "sjoorret": 0.78,
+        "sjoorret": 0.82,
         "abbor": 0.82,
         "gjedde": 0.74,
         "laks": 0.42,
@@ -6864,7 +7366,11 @@
         "allowSaltwaterAuto": false,
         "seaTroutPrior": 0.48
       },
-      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+      "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk.",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
+      }
     },
     {
       "id": "L097",
@@ -6927,6 +7433,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "not-applicable",
         "bodyShape": "fly-assortment"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -6986,6 +7496,10 @@
         "basis": "Visuell gjennomgang av nummererte katalogfotografier; form og fargetone er omtrentlige, ikke målte egenskaper.",
         "bodyTone": "not-applicable",
         "bodyShape": "fly-assortment"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Brukerens ukryssede foto 1. desember 2026; form og farge er synlige, eksakte mål og arbeidsdybde ikke målt."
       }
     },
     {
@@ -8539,6 +9053,545 @@
         "seaTroutPrior": 0.02
       },
       "crossWaterAssessment": "Fotoform og presentasjon tilsier at agnet kan vurderes til sjøørret; artspoeng er en heuristisk egnethetsprior, ikke fangstdata. Tidligere kategori beholdes. Kontroller krok og splittring, skyll etter saltbruk."
+    },
+    {
+      "id": "L122",
+      "slug": "sluk-l122",
+      "name": "L122 · Skjesluk · Sølv/sort, skjelldekor, avlang",
+      "family": "Skjesluk",
+      "color": "Sølv/sort, skjelldekor, avlang",
+      "species": [
+        "sjoorret"
+      ],
+      "waterTypes": [
+        "saltwater"
+      ],
+      "tags": [
+        "casting",
+        "spoon",
+        "slim",
+        "pause"
+      ],
+      "count": "1 eldre bildeoppføring; kan være samme agn som nyere foto",
+      "image": "/lures/individual/own05-01.jpg",
+      "inventoryNote": "Ditt eldre foto · own05-01 · fysisk duplikatstatus ikke avklart",
+      "sourceFile": "own05-01.jpg",
+      "modelIdentification": "Eksakt merke/modell ikke verifisert",
+      "identificationConfidence": 0.65,
+      "lureType": "spoon_cross",
+      "primaryCategory": "Sjøørret – eldre foto",
+      "waterUse": "salt",
+      "allowFreshwaterAuto": false,
+      "allowSaltwaterAuto": true,
+      "speciesPrior": {
+        "sjoorret": 0.88,
+        "orret": 0,
+        "abbor": 0,
+        "gjedde": 0,
+        "makrell": 0,
+        "sei": 0
+      },
+      "bestConditions": "klart vann, dagslys, naturlig småfisk/flash, skumring/lavt lys, kontrast",
+      "notes": "Allround metal; fiskes dypere enn bred skje.",
+      "evidenceGroup": "generic",
+      "weightG": null,
+      "lengthCm": null,
+      "saltwaterHardware": "ukjent",
+      "groupId": "L122",
+      "groupName": "Eldre foto",
+      "variantIndex": 1,
+      "variantCount": 1,
+      "photoReview": {
+        "revision": 63,
+        "basis": "Visuell vurdering av det eldre originalbildet",
+        "bodyShape": "slender-spoon",
+        "bodyTone": "mixed"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Ukrysset eldre foto. Kan være samme fysiske agn som nyere foto."
+      },
+      "visualGroup": "L029",
+      "legacyPhoto": true
+    },
+    {
+      "id": "L123",
+      "slug": "sluk-l123",
+      "name": "L123 · Skjesluk · Sølv holografisk med rød dressing",
+      "family": "Skjesluk",
+      "color": "Sølv holografisk med rød dressing",
+      "species": [
+        "sjoorret"
+      ],
+      "waterTypes": [
+        "saltwater"
+      ],
+      "tags": [
+        "casting",
+        "spoon",
+        "slim",
+        "pause"
+      ],
+      "count": "1 eldre bildeoppføring; kan være samme agn som nyere foto",
+      "image": "/lures/individual/own05-03.jpg",
+      "inventoryNote": "Ditt eldre foto · own05-03 · fysisk duplikatstatus ikke avklart",
+      "sourceFile": "own05-03.jpg",
+      "modelIdentification": "Eksakt merke/modell ikke verifisert",
+      "identificationConfidence": 0.65,
+      "lureType": "spoon_cross",
+      "primaryCategory": "Sjøørret – eldre foto",
+      "waterUse": "salt",
+      "allowFreshwaterAuto": false,
+      "allowSaltwaterAuto": true,
+      "speciesPrior": {
+        "sjoorret": 0.88,
+        "orret": 0,
+        "abbor": 0,
+        "gjedde": 0,
+        "makrell": 0,
+        "sei": 0
+      },
+      "bestConditions": "klart vann, dagslys, naturlig småfisk/flash",
+      "notes": "Naturlig småfisk; god ørret/sjøørret og mulig makrell.",
+      "evidenceGroup": "generic",
+      "weightG": null,
+      "lengthCm": null,
+      "saltwaterHardware": "ukjent",
+      "groupId": "L123",
+      "groupName": "Eldre foto",
+      "variantIndex": 1,
+      "variantCount": 1,
+      "photoReview": {
+        "revision": 63,
+        "basis": "Visuell vurdering av det eldre originalbildet",
+        "bodyShape": "slender-spoon",
+        "bodyTone": "light-reflective"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Ukrysset eldre foto. Kan være samme fysiske agn som nyere foto."
+      },
+      "visualGroup": "L123",
+      "legacyPhoto": true
+    },
+    {
+      "id": "L124",
+      "slug": "sluk-l124",
+      "name": "L124 · Slank kystsluk · Sølv/grønn holografisk fiskesluk",
+      "family": "Slank kystsluk",
+      "color": "Sølv/grønn holografisk fiskesluk",
+      "species": [
+        "sjoorret"
+      ],
+      "waterTypes": [
+        "saltwater"
+      ],
+      "tags": [
+        "casting",
+        "spoon",
+        "sea-metal",
+        "slim"
+      ],
+      "count": "1 eldre bildeoppføring; kan være samme agn som nyere foto",
+      "image": "/lures/individual/own05-07.jpg",
+      "inventoryNote": "Ditt eldre foto · own05-07 · fysisk duplikatstatus ikke avklart",
+      "sourceFile": "own05-07.jpg",
+      "modelIdentification": "Eksakt merke/modell ikke verifisert",
+      "identificationConfidence": 0.65,
+      "lureType": "coast_metal",
+      "primaryCategory": "Sjøørret – eldre foto",
+      "waterUse": "salt",
+      "allowFreshwaterAuto": false,
+      "allowSaltwaterAuto": true,
+      "speciesPrior": {
+        "sjoorret": 0.88,
+        "orret": 0,
+        "abbor": 0,
+        "gjedde": 0,
+        "makrell": 0,
+        "sei": 0
+      },
+      "bestConditions": "klart vann, dagslys, naturlig småfisk/flash",
+      "notes": "Kyst-/sildesluk; langkastende og naturlig.",
+      "evidenceGroup": "generic",
+      "weightG": null,
+      "lengthCm": null,
+      "saltwaterHardware": "ukjent",
+      "groupId": "L124",
+      "groupName": "Eldre foto",
+      "variantIndex": 1,
+      "variantCount": 1,
+      "photoReview": {
+        "revision": 63,
+        "basis": "Visuell vurdering av det eldre originalbildet",
+        "bodyShape": "slender-metal",
+        "bodyTone": "light-reflective"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Ukrysset eldre foto. Kan være samme fysiske agn som nyere foto."
+      },
+      "visualGroup": "L124",
+      "legacyPhoto": true
+    },
+    {
+      "id": "L125",
+      "slug": "sluk-l125",
+      "name": "L125 · Skjesluk · Blå/sølv holografisk fiskesluk",
+      "family": "Skjesluk",
+      "color": "Blå/sølv holografisk fiskesluk",
+      "species": [
+        "sjoorret"
+      ],
+      "waterTypes": [
+        "saltwater"
+      ],
+      "tags": [
+        "casting",
+        "spoon",
+        "slim",
+        "pause"
+      ],
+      "count": "1 eldre bildeoppføring; kan være samme agn som nyere foto",
+      "image": "/lures/individual/own05-08.jpg",
+      "inventoryNote": "Ditt eldre foto · own05-08 · fysisk duplikatstatus ikke avklart",
+      "sourceFile": "own05-08.jpg",
+      "modelIdentification": "Eksakt merke/modell ikke verifisert",
+      "identificationConfidence": 0.65,
+      "lureType": "spoon_cross",
+      "primaryCategory": "Sjøørret – eldre foto",
+      "waterUse": "salt",
+      "allowFreshwaterAuto": false,
+      "allowSaltwaterAuto": true,
+      "speciesPrior": {
+        "sjoorret": 0.88,
+        "orret": 0,
+        "abbor": 0,
+        "gjedde": 0,
+        "makrell": 0,
+        "sei": 0
+      },
+      "bestConditions": "klart vann, dagslys, naturlig småfisk/flash",
+      "notes": "Naturlig småfisk; god ørret/sjøørret og mulig makrell.",
+      "evidenceGroup": "generic",
+      "weightG": null,
+      "lengthCm": null,
+      "saltwaterHardware": "ukjent",
+      "groupId": "L125",
+      "groupName": "Eldre foto",
+      "variantIndex": 1,
+      "variantCount": 1,
+      "photoReview": {
+        "revision": 63,
+        "basis": "Visuell vurdering av det eldre originalbildet",
+        "bodyShape": "slender-spoon",
+        "bodyTone": "light-reflective"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Ukrysset eldre foto. Kan være samme fysiske agn som nyere foto."
+      },
+      "visualGroup": "L024",
+      "legacyPhoto": true
+    },
+    {
+      "id": "L126",
+      "slug": "sluk-l126",
+      "name": "L126 · Skjesluk · Sort skje med lyse tverrstriper",
+      "family": "Skjesluk",
+      "color": "Sort skje med lyse tverrstriper",
+      "species": [
+        "sjoorret"
+      ],
+      "waterTypes": [
+        "saltwater"
+      ],
+      "tags": [
+        "casting",
+        "spoon",
+        "pause"
+      ],
+      "count": "1 eldre bildeoppføring; kan være samme agn som nyere foto",
+      "image": "/lures/individual/own11-03.jpg",
+      "inventoryNote": "Ditt eldre foto · own11-03 · fysisk duplikatstatus ikke avklart",
+      "sourceFile": "own11-03.jpg",
+      "modelIdentification": "Eksakt merke/modell ikke verifisert",
+      "identificationConfidence": 0.65,
+      "lureType": "spoon_cross",
+      "primaryCategory": "Sjøørret – eldre foto",
+      "waterUse": "salt",
+      "allowFreshwaterAuto": false,
+      "allowSaltwaterAuto": true,
+      "speciesPrior": {
+        "sjoorret": 0.88,
+        "orret": 0,
+        "abbor": 0,
+        "gjedde": 0,
+        "makrell": 0,
+        "sei": 0
+      },
+      "bestConditions": "skumring/lavt lys, kontrast, attraktor, farget vann eller aktiv fisk",
+      "notes": "Sterk kontrast; overskyet/skumring/farget vann.",
+      "evidenceGroup": "generic",
+      "weightG": null,
+      "lengthCm": null,
+      "saltwaterHardware": "ukjent",
+      "groupId": "L126",
+      "groupName": "Eldre foto",
+      "variantIndex": 1,
+      "variantCount": 1,
+      "photoReview": {
+        "revision": 63,
+        "basis": "Visuell vurdering av det eldre originalbildet",
+        "bodyShape": "broad-or-compact-spoon",
+        "bodyTone": "dark"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Ukrysset eldre foto. Kan være samme fysiske agn som nyere foto."
+      },
+      "visualGroup": "L126",
+      "legacyPhoto": true
+    },
+    {
+      "id": "L127",
+      "slug": "sluk-l127",
+      "name": "L127 · Skjesluk · Gull/rød avlang skjesluk med skjellmønster",
+      "family": "Skjesluk",
+      "color": "Gull/rød avlang skjesluk med skjellmønster",
+      "species": [
+        "sjoorret"
+      ],
+      "waterTypes": [
+        "saltwater"
+      ],
+      "tags": [
+        "casting",
+        "spoon",
+        "slim",
+        "pause"
+      ],
+      "count": "1 eldre bildeoppføring; kan være samme agn som nyere foto",
+      "image": "/lures/individual/own13-02.jpg",
+      "inventoryNote": "Ditt eldre foto · own13-02 · fysisk duplikatstatus ikke avklart",
+      "sourceFile": "own13-02.jpg",
+      "modelIdentification": "Eksakt merke/modell ikke verifisert",
+      "identificationConfidence": 0.65,
+      "lureType": "spoon_cross",
+      "primaryCategory": "Sjøørret – eldre foto",
+      "waterUse": "salt",
+      "allowFreshwaterAuto": false,
+      "allowSaltwaterAuto": true,
+      "speciesPrior": {
+        "sjoorret": 0.88,
+        "orret": 0,
+        "abbor": 0,
+        "gjedde": 0,
+        "makrell": 0,
+        "sei": 0
+      },
+      "bestConditions": "overskyet/lav sol, svakt farget vann, attraktor, farget vann eller aktiv fisk",
+      "notes": "Lang sluk nær sildesluk/kystprofil; stor ørret og sjøørret.",
+      "evidenceGroup": "generic",
+      "weightG": null,
+      "lengthCm": null,
+      "saltwaterHardware": "ukjent",
+      "groupId": "L127",
+      "groupName": "Eldre foto",
+      "variantIndex": 1,
+      "variantCount": 1,
+      "photoReview": {
+        "revision": 63,
+        "basis": "Visuell vurdering av det eldre originalbildet",
+        "bodyShape": "slender-spoon",
+        "bodyTone": "mixed"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Ukrysset eldre foto. Kan være samme fysiske agn som nyere foto."
+      },
+      "visualGroup": "L044",
+      "legacyPhoto": true
+    },
+    {
+      "id": "L128",
+      "slug": "sluk-l128",
+      "name": "L128 · Skjesluk · Rød/gull liten oval skjesluk med øye",
+      "family": "Skjesluk",
+      "color": "Rød/gull liten oval skjesluk med øye",
+      "species": [
+        "sjoorret"
+      ],
+      "waterTypes": [
+        "saltwater"
+      ],
+      "tags": [
+        "casting",
+        "spoon",
+        "pause"
+      ],
+      "count": "1 eldre bildeoppføring; kan være samme agn som nyere foto",
+      "image": "/lures/individual/own13-06.jpg",
+      "inventoryNote": "Ditt eldre foto · own13-06 · fysisk duplikatstatus ikke avklart",
+      "sourceFile": "own13-06.jpg",
+      "modelIdentification": "Eksakt merke/modell ikke verifisert",
+      "identificationConfidence": 0.65,
+      "lureType": "spoon_cross",
+      "primaryCategory": "Sjøørret – eldre foto",
+      "waterUse": "salt",
+      "allowFreshwaterAuto": false,
+      "allowSaltwaterAuto": true,
+      "speciesPrior": {
+        "sjoorret": 0.88,
+        "orret": 0,
+        "abbor": 0,
+        "gjedde": 0,
+        "makrell": 0,
+        "sei": 0
+      },
+      "bestConditions": "overskyet/lav sol, svakt farget vann, attraktor, farget vann eller aktiv fisk",
+      "notes": "Kompakt ørretskje med rosa trigger.",
+      "evidenceGroup": "generic",
+      "weightG": null,
+      "lengthCm": null,
+      "saltwaterHardware": "ukjent",
+      "groupId": "L128",
+      "groupName": "Eldre foto",
+      "variantIndex": 1,
+      "variantCount": 1,
+      "photoReview": {
+        "revision": 63,
+        "basis": "Visuell vurdering av det eldre originalbildet",
+        "bodyShape": "broad-or-compact-spoon",
+        "bodyTone": "mixed"
+      },
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Ukrysset eldre foto. Kan være samme fysiske agn som nyere foto."
+      },
+      "visualGroup": "L128",
+      "legacyPhoto": true
+    },
+    {
+      "id": "L129",
+      "slug": "sluk-l129",
+      "name": "L129 · Skjesluk · Gull/rød liten oval skjesluk",
+      "family": "Skjesluk",
+      "color": "Gull/rød liten oval skjesluk",
+      "species": [
+        "sjoorret"
+      ],
+      "waterTypes": [
+        "saltwater"
+      ],
+      "tags": [
+        "casting",
+        "spoon",
+        "pause"
+      ],
+      "count": "1 eldre bildeoppføring; kan være samme agn som nyere foto",
+      "image": "/lures/individual/own13-08.jpg",
+      "inventoryNote": "Ditt eldre foto · own13-08 · fysisk duplikatstatus ikke avklart",
+      "sourceFile": "own13-08.jpg",
+      "modelIdentification": "Eksakt merke/modell ikke verifisert",
+      "identificationConfidence": 0.65,
+      "lureType": "spoon_cross",
+      "primaryCategory": "Sjøørret – eldre foto",
+      "waterUse": "salt",
+      "allowFreshwaterAuto": false,
+      "allowSaltwaterAuto": true,
+      "speciesPrior": {
+        "sjoorret": 0.88,
+        "orret": 0,
+        "abbor": 0,
+        "gjedde": 0,
+        "makrell": 0,
+        "sei": 0
+      },
+      "bestConditions": "overskyet/lav sol, svakt farget vann, attraktor, farget vann eller aktiv fisk",
+      "notes": "Sølvkroken-markering og 18 g er synlig. Spesial Classic finnes i 18 g og er dokumentert ørretfavoritt.",
+      "evidenceGroup": "solvkroken_special",
+      "weightG": 12,
+      "lengthCm": null,
+      "saltwaterHardware": "ukjent",
+      "groupId": "L129",
+      "groupName": "Eldre foto",
+      "variantIndex": 1,
+      "variantCount": 1,
+      "photoReview": {
+        "revision": 63,
+        "basis": "Visuell vurdering av det eldre originalbildet",
+        "bodyShape": "broad-or-compact-spoon",
+        "bodyTone": "mixed"
+      },
+      "visualGroup": "L129",
+      "seaTroutReview": {
+        "status": "user-confirmed",
+        "basis": "Ukrysset eldre foto. Kan være samme fysiske agn som nyere foto."
+      },
+      "legacyPhoto": true,
+      "measurementEvidence": "12 preget på baksiden i originalfoto own13-08."
     }
-  ]
+  ],
+  "photoReconciliation": {
+    "date": "2026-12-01",
+    "excludedCurrentIds": [
+      "L022",
+      "L080",
+      "L081",
+      "L082",
+      "L083"
+    ],
+    "excludedLegacyFiles": [
+      "own01-05",
+      "own02-01",
+      "own07-04",
+      "own11-01",
+      "own11-02"
+    ],
+    "aliases": {
+      "own01-01": "L089",
+      "own01-02": "L088",
+      "own01-03": "L085",
+      "own01-04": "L087",
+      "own05-02": "L033",
+      "own05-04": "L030",
+      "own05-05": "L034",
+      "own05-06": "L036",
+      "own05-09": "L027",
+      "own05-10": "L028",
+      "own07-01": "L025",
+      "own07-02": "L054",
+      "own07-03": "L065",
+      "own07-05": "L026",
+      "own07-06": "L032",
+      "own11-04": "L053",
+      "own11-05": "L038",
+      "own11-06": "L037",
+      "own13-01": "L045",
+      "own13-03": "L044",
+      "own13-04": "L041",
+      "own13-05": "L042",
+      "own13-07": "L050",
+      "own14-01": "L062",
+      "own14-02": "L063",
+      "own14-03": "L064",
+      "own14-04": "L061"
+    },
+    "flyAssortments": [
+      "own06-01",
+      "own06-02",
+      "own06-03"
+    ],
+    "legacyNewIds": [
+      "L122",
+      "L123",
+      "L124",
+      "L125",
+      "L126",
+      "L127",
+      "L128",
+      "L129"
+    ]
+  }
 }
