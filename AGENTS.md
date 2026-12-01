@@ -28,7 +28,7 @@ python -m pip install Pillow==11.3.0
 python scripts/lure-photo-audit.py
 ```
 
-Playwright starter og stopper appen på port 3210 og verifiserer Chromium på PC og med mobilprofil. `CHROMIUM_EXECUTABLE` kan peke på en installert Chromium. Nettleserjobben i GitHub bruker Ubuntu 24.04. Testen bruker ekte frontend, Leaflet og repositoryets slukfoto, med lokalt simulerte kartfliser og fiskesonedata. Den måler ikke leverandørdekning eller tilgjengelighet. Fotojobben dekoder alle katalogbilder og lagrer kontaktark i `qa-evidence/`.
+Playwright starter og stopper appen på port 3210 og verifiserer Chromium på PC og med mobilprofil. `CHROMIUM_EXECUTABLE` kan peke på en installert Chromium. Nettleserjobben bruker Chrome som følger med Ubuntu 24.04 hos GitHub. Testen bruker ekte frontend, Leaflet og repositoryets slukfoto, med lokalt simulerte kartfliser og fiskesonedata. Den måler ikke leverandørdekning eller tilgjengelighet. Fotojobben dekoder alle katalogbilder og lagrer kontaktark i `qa-evidence/`.
 
 Kartfliser og liveanalyse bruker eksterne tjenester, blant annet Kartverket/Geonorge, MET Norway, Open-Meteo, NVE, ArcGIS og OpenStreetMap. Bruk `MET_USER_AGENT` med kontaktinfo for live MET-kall. Enkelte målinger krever `NVE_API_KEY` eller `FROST_CLIENT_ID`. Lokal oppstart, helsesjekk og automatiserte kontroller krever ingen av nøklene. Bruk miljøvariabler eller hemmelighetslager for verdiene.
 

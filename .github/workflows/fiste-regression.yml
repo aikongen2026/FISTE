@@ -30,8 +30,11 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:browser
+      - name: Run browser tests with the runner's Chrome
+        run: |
+          chrome="$(command -v google-chrome)"
+          "$chrome" --version
+          CHROMIUM_EXECUTABLE="$chrome" npm run test:browser
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
