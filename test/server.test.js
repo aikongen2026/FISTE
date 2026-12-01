@@ -8,7 +8,7 @@ const root=path.join(__dirname,'..','public');
 
 test('REV43 exports core scoring and environment helpers',()=>{
   for(const name of ['computeScore','environmentalScoreAdjustments','moonInfo','deriveMarineSummary','validateZoneRequest','createServer','weather','marine','hydrology','boatRamps']) assert.equal(typeof app[name],'function',name);
-  assert.equal(pkg.appRevision,63);
+  assert.equal(pkg.appRevision,64);
 });
 
 test('score is bounded and reacts to marine conditions',()=>{
