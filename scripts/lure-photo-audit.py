@@ -1,5 +1,5 @@
 """Review-sheet evidence for owned lure photos; originals never modified."""
-import base64, io, json, pathlib, hashlib
+import io, json, pathlib, hashlib
 from PIL import Image, ImageOps, ImageDraw
 root=pathlib.Path(__file__).resolve().parents[1]/"public"
 lures=json.loads((root/"data/user-lures.json").read_text())["lures"]
@@ -25,6 +25,5 @@ for i in range(0,len(lures),20):
         except Exception as e:
             bad.append((item["id"],str(e)))
     p=out/f"lures-{i//20+1}.jpg"; sheet.save(p,quality=75,optimize=True)
-    print("FISTE_PHOTOS "+str(i//20+1)+" "+base64.b64encode(p.read_bytes()).decode())
 print("FISTE_PHOTO_AUDIT "+json.dumps({"count":len(lures),"unique_bytes":len(seen),"issues":bad},ensure_ascii=False))
 assert len(seen)==len(lures) and not bad

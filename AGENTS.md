@@ -7,15 +7,30 @@
 - Beskytt andres pågående arbeid. Ikke overskriv endringer, force-push eller endre grenbeskyttelse uten uttrykkelig bestilling.
 - Koden er fasiten for implementasjonen; en bestått test alene beviser ikke riktig oppførsel i drift.
 
-## Bekreftet oppsett
-- Node.js >=20 er deklarert i package.json; eksisterende regresjonsjobb bruker Node.js 22.
-- Installer avhengigheter med `npm ci`.
-- Kjør layout-/ressurskontroll med `npm run verify`.
-- Kjør eksisterende automatiserte tester med `npm test`.
-- Kontroller syntaksen i frontend med `node --check public/app.js` når den berøres.
-- Start appen med `npm start`; startkommandoen kjører layoutkontrollen før server.js.
-- Les aktuell serverkonfigurasjon før du velger lokal adresse, port eller nettverkstilgang.
-- Ikke start lokale oppdaterings-/deployskript for å teste appen; slike skript kan pushe eller endre drift.
+## Lokalt utviklingsmiljø og CI
+
+Bruk Node.js 22 til utvikling og CI. Arbeid fra repoets rot.
+
+```sh
+npm ci
+npx playwright install --with-deps --only-shell chromium
+HOST=127.0.0.1 npm start
+```
+
+Åpne http://127.0.0.1:3000. Bruk `PORT` for å endre porten. Appens versjon og helsestatus finnes på `/api/health`. `npm start` validerer at pakken, HTML og service worker peker på samme revisjon. Stopp den lokale serveren med Ctrl+C. Bruk en lokal eller privat utviklingsport.
+
+```sh
+npm run verify
+node --check public/app.js
+npm test
+npm run test:browser
+python -m pip install Pillow==11.3.0
+python scripts/lure-photo-audit.py
+```
+
+Playwright starter og stopper appen på port 3210 og verifiserer Chromium på PC og med mobilprofil. `CHROMIUM_EXECUTABLE` kan peke på en installert Chromium. Nettleserjobben i GitHub bruker Ubuntu 24.04. Testen bruker ekte frontend, Leaflet og repositoryets slukfoto, med lokalt simulerte kartfliser og fiskesonedata. Den måler ikke leverandørdekning eller tilgjengelighet. Fotojobben dekoder alle katalogbilder og lagrer kontaktark i `qa-evidence/`.
+
+Kartfliser og liveanalyse bruker eksterne tjenester, blant annet Kartverket/Geonorge, MET Norway, Open-Meteo, NVE, ArcGIS og OpenStreetMap. Bruk `MET_USER_AGENT` med kontaktinfo for live MET-kall. Enkelte målinger krever `NVE_API_KEY` eller `FROST_CLIENT_ID`. Lokal oppstart, helsesjekk og automatiserte kontroller krever ingen av nøklene. Bruk miljøvariabler eller hemmelighetslager for verdiene.
 
 ## Data og fiskeanbefalinger
 - Spor relevante inngangsdata fra kilde gjennom normalisering, cache, beregning og rangering til skjermbildet.
@@ -45,13 +60,11 @@
 - Test eksterne kildefeil, gamle cachedata og endret sted/tid når oppgaven berører dette.
 - Mål relevante ytelsesproblemer før og etter. Begrens loggvekst, store datafiler og unødvendige eksterne kall.
 - Kontroller berørt brukerflyt på mobil og PC, inkludert kart, bilder, nedtrekksmenyer, rulling, synlighet og trykkbare kontroller.
-- Eksisterende fotojobb heter «Fiste photo and browser QA», men navnet er ikke bevis på at nettlesertester faktisk er kjørt. Les trinnene og rapporter konkret testdekning.
 
 ## GitHub, Render og hemmeligheter
-- Eksisterende regresjonsjobb ligger i .github/workflows/fiste-regression.yml og kjører på pull requests mot main.
-- Fotojobben ligger i .github/workflows/fiste-photo-qa.yml; undersøk dens path-filtre før du antar at den kjører for en endring.
-- main er knyttet til eksisterende Render-oppsett. Kontroller mulig automatisk publisering før push/merge.
-- Fullfør relevante lokale/CI-/previewkontroller før autorisert produksjonspublisering. Publiser bare som del av brukerens mandat.
+- `.github/workflows/fiste-regression.yml` og `.github/workflows/fiste-photo-qa.yml` kjører på PR-er mot `main` og på push til `main`.
+- Render-tjenesten **FISTE** følger `main`. Velg **After CI Checks Pass** under **Settings → Auto-Deploy** på den eksisterende tjenesten før klargjørings-PR-en flettes. Kontroller innstillingen i Render. `render.yaml` har et annet tjenestenavn og skal ikke synkroniseres for å endre denne tjenesten.
+- Kontroller bygg, regresjon, foto og nettleser i GitHub før godkjent publisering. En manuell Render-publisering omgår automatikkens testkrav. Kontroller samme commit i GitHub før eventuell manuell publisering.
 - Ved publisering: bekreft kjørende commit/revisjon, oppstartslogger og faktisk brukerflyt på publisert adresse. Undersøk service worker/nettlesercache ved gammel klient.
 - Ikke opprett nye tjenester, abonnement eller betalingskrevende API-er uten autorisasjon.
 - Ikke legg nøkler, tokens, passord eller private konfigurasjonsverdier i repository, logger eller rapporter.

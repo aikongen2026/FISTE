@@ -1,19 +1,24 @@
 {
   "name": "sjoorret-live-kart-v11",
   "version": "21.0.0",
-  "appRevision": 62,
-  "description": "Fiste guiden REV62 – tydelig 3D-dybdekart, skyggerelieff og historisk strøm",
+  "appRevision": 63,
+  "description": "Fiste guiden REV63 – større sjøørretbibliotek og variert slukvalg",
   "main": "server.js",
   "scripts": {
     "start": "node scripts/verify-layout.js && node server.js",
     "test": "node --test test/*.test.js",
     "revision:next": "node scripts/bump-revision.js",
-    "verify": "node scripts/verify-layout.js"
+    "verify": "node scripts/verify-layout.js",
+    "test:browser": "playwright test"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
     "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "leaflet": "1.9.4"
   }
 }

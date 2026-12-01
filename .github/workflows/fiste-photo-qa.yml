@@ -1,11 +1,9 @@
-name: Fiste photo and browser QA
+name: Fiste photo QA
 on:
   pull_request:
     branches: [main]
-    paths:
-      - 'scripts/lure-photo-audit.py'
-      - 'scripts/browser-qa.cjs'
-      - '.github/workflows/fiste-photo-qa.yml'
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
