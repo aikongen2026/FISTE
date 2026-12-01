@@ -1,8 +1,8 @@
 {
   "name": "sjoorret-live-kart-v11",
   "version": "21.0.0",
-  "appRevision": 64,
-  "description": "Fiste guiden REV64 – ti rangerte sluk fra egen slukboks",
+  "appRevision": 65,
+  "description": "Fiste guiden REV65 – geografisk vær- og målestasjonsanalyse",
   "main": "server.js",
   "scripts": {
     "start": "node scripts/verify-layout.js && node server.js",
