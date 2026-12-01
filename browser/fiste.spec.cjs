@@ -89,6 +89,19 @@ test('starts, displays the fishing map and opens a recommended lure photo', asyn
   await expect(page.locator('#threeDCurrentLegend')).toBeVisible();
 
   await page.locator('#selectedZone .lure-detail summary').click();
+  const ranked = page.locator('#selectedZone .lure-detail [data-owned-rank]');
+  await expect(ranked).toHaveCount(10);
+  expect(await ranked.evaluateAll(rows=>rows.map(row=>Number(row.dataset.ownedRank)))).toEqual([1,2,3,4,5,6,7,8,9,10]);
+  const ids=await ranked.evaluateAll(rows=>rows.map(row=>row.dataset.ownedId));
+  expect(new Set(ids).size).toBe(10);
+  const scores=await ranked.evaluateAll(rows=>rows.map(row=>Number(row.dataset.ownedScore)));
+  expect(scores).toEqual([...scores].sort((a,b)=>b-a));
+  for(let i=0;i<10;i++){
+    const image=ranked.nth(i).locator('img');
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toBeVisible();
+    await expect.poll(()=>image.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+  }
   const photo = page.locator('#selectedZone .lean-lure img');
   await expect(photo).toBeVisible();
   await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);

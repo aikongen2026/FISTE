@@ -205,3 +205,16 @@
 
 /* REV63: larger and more readable own-lure alternatives. */
 .lean-alt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lean-alt-grid article{grid-template-columns:64px minmax(0,1fr);align-items:center;min-width:0}.lean-alt-grid img{width:64px;height:78px;object-fit:contain}.lean-alt-grid article>div{min-width:0;overflow-wrap:anywhere}.lean-alt-grid article b{line-height:1.35}.bite-reference-card{overflow-wrap:anywhere}@media(max-width:560px){.lean-alt-grid{grid-template-columns:1fr}.lean-alt-grid article{grid-template-columns:80px minmax(0,1fr)}.lean-alt-grid img{width:80px;height:92px}}
+
+/* REV64: one legible, numbered owned-lure row per rank on desktop and mobile. */
+.lean-alt-grid.owned-ranked-grid{grid-template-columns:minmax(0,1fr);gap:.48rem}
+.owned-ranked-grid article{grid-template-columns:2rem 76px minmax(0,1fr);gap:.5rem;align-items:start;padding:.5rem}
+.owned-ranked-grid .owned-rank-number{display:grid;place-items:center;width:1.85rem;min-height:1.85rem;border:1px solid #68ad88;border-radius:.5rem;color:#a3e9bf;font-size:.9rem;font-weight:800}
+.owned-ranked-grid img{width:76px;height:66px;object-fit:contain}
+.owned-ranked-grid b{font-size:.76rem;overflow-wrap:anywhere}
+.owned-ranked-grid small{font-size:.68rem;overflow-wrap:anywhere}
+.owned-ranked-grid .owned-rank-score{color:#8fdcb8;font-weight:700;margin-top:.18rem}
+.owned-ranked-grid .owned-reserve{color:#f2c94c}
+.owned-ranked-grid .owned-rank-reasons{margin-top:.24rem;line-height:1.35}
+.owned-ranking-note{overflow-wrap:anywhere}
+@media(max-width:380px){.owned-ranked-grid article{grid-template-columns:1.7rem 60px minmax(0,1fr);gap:.35rem}.owned-ranked-grid img{width:60px;height:60px}.owned-ranked-grid .owned-rank-number{width:1.6rem}}

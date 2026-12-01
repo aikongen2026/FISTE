@@ -840,6 +840,17 @@ function chooseDiverseSeaTrout(ranked,strategy){
     const merit=r=>r.score+(!picked.some(q=>family(q)===family(r))?11:0)+(!picked.some(q=>shape(q)===shape(r))?8:0)+(!picked.some(q=>color(q)===color(r))?8:0)-picked.filter(q=>family(q)===family(r)).length*4-picked.filter(q=>color(q)===color(r)).length*3;
     possible.sort((a,b)=>merit(b)-merit(a)||b.score-a.score||a.item.id.localeCompare(b.item.id));const row=possible[0];picked.push(row);used.add(row.item.id);
   }
+  // Keep the meaningful diversity pass, then fill vacant places with the
+  // strongest remaining distinct, eligible photos. Prefer the working-depth
+  // constraint before showing a clearly flagged, less suitable reserve.
+  for(const depthCompatible of [true,false]){
+    for(const row of ranked){
+      if(picked.length>=10)break;
+      if(used.has(row.item.id)||picked.some(q=>group(q)===group(row)))continue;
+      if(depthCompatible&&mode.nearSurface&&row.traits.sink>limit&&row.traits.typeClass!=='shad')continue;
+      picked.push({...row,reserve:true});used.add(row.item.id);
+    }
+  }
   return picked;
 }
 function eligiblePhotographedLures(fishType){
@@ -871,9 +882,25 @@ function selectPhotographedLures({ fishType='sjoorret', goal='numbers', hour, cl
   // 2) Fill with strongest remaining absolute matches. Never rotate randomly.
   for(const row of ranked){if(used.has(row.item.id)||row.score<Math.max(58,best.score-28))continue;picked.push(row);used.add(row.item.id);if(picked.length>=10)break;}
   }
+  // Apply the same distinct-photo rule to the other species, keeping their
+  // existing tactical choices. Do not manufacture candidates if fewer exist.
+  if(fishType!=='sjoorret'||!strategy.seaPlan){
+    const unique=[],groups=new Set();
+    for(const row of [...picked,...ranked]){
+      const group=row.item.visualGroup||row.item.id;
+      if(groups.has(group))continue;
+      groups.add(group);unique.push(picked.some(q=>q.item.id===row.item.id)?row:{...row,reserve:true});
+      if(unique.length>=10)break;
+    }
+    picked=unique;
+  }
+  // Display selected diverse choices in absolute condition-score order. Stable
+  // tie-breaking keeps the best-scoring primary exactly as originally ranked.
+  const position=new Map(ranked.map((row,index)=>[row.item.id,index]));
+  picked.sort((a,b)=>position.get(a.item.id)-position.get(b.item.id));
   const bestProfile=best.traits;
   const choices=picked.map((row,index)=>({
-    ...row.item,matchScore:clamp(row.score,0,100),conditionScore:row.score,matchReasons:row.reasons,componentScores:row.components,strategy:index===0?'Beste totalmatch':fishType==='sjoorret'&&row.traits.typeClass!==bestProfile.typeClass?'Annen agntype':fishType==='sjoorret'&&seaTroutColourGroup(row.item,row.traits)!==seaTroutColourGroup(best.item,bestProfile)?'Annen fargeprofil':alternativeTacticLabel(row.traits,strategy,bestProfile),strategyKey:row.strategyKey,matchQuality:row.score>=86?'Svært god':row.score>=74?'God':row.score>=62?'Brukbar':'Svak',engineConfidence:strategy.confidence,physicalProfile:{typeClass:row.traits.typeClass,size:Number(row.traits.size.toFixed(2)),sink:Number(row.traits.sink.toFixed(2)),castability:Number(row.traits.castability.toFixed(2)),natural:Number(row.traits.natural.toFixed(2)),contrast:Number(row.traits.contrast.toFixed(2)),flash:Number(row.traits.flash.toFixed(2))}
+    ...row.item,rank:index+1,reserve:Boolean(row.reserve),matchScore:clamp(row.score,0,100),conditionScore:row.score,matchReasons:row.reasons,componentScores:row.components,strategy:index===0?'Beste totalmatch':fishType==='sjoorret'&&row.traits.typeClass!==bestProfile.typeClass?'Annen agntype':fishType==='sjoorret'&&seaTroutColourGroup(row.item,row.traits)!==seaTroutColourGroup(best.item,bestProfile)?'Annen fargeprofil':alternativeTacticLabel(row.traits,strategy,bestProfile),strategyKey:row.strategyKey,matchQuality:row.score>=86?'Svært god':row.score>=74?'God':row.score>=62?'Brukbar':'Svak',engineConfidence:strategy.confidence,physicalProfile:{typeClass:row.traits.typeClass,size:Number(row.traits.size.toFixed(2)),sink:Number(row.traits.sink.toFixed(2)),castability:Number(row.traits.castability.toFixed(2)),natural:Number(row.traits.natural.toFixed(2)),contrast:Number(row.traits.contrast.toFixed(2)),flash:Number(row.traits.flash.toFixed(2))}
   }));
   choices.rankingAudit={inventory:lureCatalog.length,evaluated:ranked.length,notEligible:lureCatalog.length-ranked.length,shown:choices.length,photoReviewed:ranked.filter(row=>row.item.photoReview?.revision>=60).length};
   return choices;
@@ -1155,8 +1182,8 @@ function recommendLure(input = {}) {
     basis:'Eget bilde er klassifisert etter synlig agntype, form og farge. Ukjent modell, vekt og krokfinish behandles ikke som produsentdokumentasjon.',
     caveat:freshwater?'Kontroller lokale regler, fiskekort og tillatt krokoppsett.':'Saltvannsegnet krok og rustbeskyttelse kan ikke bekreftes fra bildet; skyll agnet i ferskvann og kontroller krok og splittring etter bruk.'
   };
-  const alternatives=choices.slice(1,7).map(choice=>({id:choice.id,name:choice.name,type:choice.family,color:choice.color,image:choice.image,inventoryNote:choice.inventoryNote,ownedPhoto:true,matchScore:choice.matchScore,conditionScore:choice.conditionScore,matchReasons:choice.matchReasons,matchQuality:choice.matchQuality,strategy:choice.strategy,componentScores:choice.componentScores,engineConfidence:choice.engineConfidence,physicalProfile:choice.physicalProfile,identificationConfidence:choice.identificationConfidence,modelIdentification:choice.modelIdentification,weight:choice.weightG?`${choice.weightG} g`:'Vekt ukjent'}));
-  const candidates=choices.slice(0,10).map(choice=>({id:choice.id,name:choice.name,type:choice.family,color:choice.color,image:choice.image,inventoryNote:choice.inventoryNote,ownedPhoto:true,matchScore:choice.matchScore,conditionScore:choice.conditionScore,matchReasons:choice.matchReasons,matchQuality:choice.matchQuality,strategy:choice.strategy,componentScores:choice.componentScores,engineConfidence:choice.engineConfidence,physicalProfile:choice.physicalProfile,identificationConfidence:choice.identificationConfidence,modelIdentification:choice.modelIdentification,weight:choice.weightG?`${choice.weightG} g`:'Vekt ukjent'}));
+  const candidates=choices.slice(0,10).map(choice=>({id:choice.id,rank:choice.rank,reserve:choice.reserve,name:choice.name,type:choice.family,color:choice.color,image:choice.image,inventoryNote:choice.inventoryNote,ownedPhoto:true,matchScore:choice.matchScore,conditionScore:choice.conditionScore,matchReasons:choice.matchReasons,matchQuality:choice.matchQuality,strategy:choice.strategy,componentScores:choice.componentScores,engineConfidence:choice.engineConfidence,physicalProfile:choice.physicalProfile,identificationConfidence:choice.identificationConfidence,modelIdentification:choice.modelIdentification,weight:choice.weightG?`${choice.weightG} g`:'Vekt ukjent'}));
+  const alternatives=candidates.slice(1);
   const genericCombinations=[];
   const researchedChoice=referenceChoice;
   const presentation={...lurePresentationAdvice({fishType,depthMeters,lowLight,wind,exposed}),band:idealProfile.targetDepthText||lurePresentationAdvice({fishType,depthMeters,lowLight,wind,exposed}).band,method:lureTypeClass(primary)==='shad'?`Monter softbaiten på et passende jighode eller egnet rigg; faktisk vekt er ukjent. ${idealProfile.presentation}`:idealProfile.presentation||lurePresentationAdvice({fishType,depthMeters,lowLight,wind,exposed}).method,basis:`REV43 strategi · ${idealProfile.confidence}% datatillit`};
@@ -1164,7 +1191,7 @@ function recommendLure(input = {}) {
   const speciesReason = fishType === 'makrell' ? 'Makrell: søk i frie vannmasser og rundt strøm, odder eller stimer av småfisk' : fishType === 'sei' ? 'Sei: prioriter strøm, bratte kanter og vann med litt dybde' : fishType === 'orret' ? 'Ferskvannsørret: fisk langs vannkanter, odder, innløp og vindpåvirkede bredder' : fishType === 'abbor' ? 'Abbor: søk langs struktur, sivkanter, odder og lune bukter' : fishType === 'gjedde' ? 'Gjedde: prioriter grunne bukter, vegetasjon og kanter mot dypere vann' : null;
   const trophyNote=goal==='big'&&fishType==='gjedde'?' Stor-fisk-modus: fisk større agn sakte med tydelige pauser langs vegetasjon, odder og overgangen mot dypere vann.':'';
   const ownWeight=primary.weightG!==null&&primary.weightG!==undefined&&Number.isFinite(Number(primary.weightG))?`${Number(primary.weightG).toLocaleString('no-NO',{maximumFractionDigits:1})} g`:'Vekt ukjent';
-  return { id:primary.id, name:primary.name, type, weight:ownWeight, color:primary.color, image:primary.image, inventoryNote:primary.inventoryNote, ownedPhoto:true, matchScore:primary.matchScore, matchQuality:primary.matchQuality, conditionScore:primary.conditionScore, matchReasons:primary.matchReasons, componentScores:primary.componentScores, engineConfidence:primary.engineConfidence, physicalProfile:primary.physicalProfile, strategy:primary.strategy, identificationConfidence:primary.identificationConfidence, modelIdentification:primary.modelIdentification, waterEnvironment, rankingAudit:choices.rankingAudit, reason: `${speciesReason ? `${speciesReason}; ` : ''}${timeReason}; ${tackleReason}.${trophyNote}`, depth, wobbler:null, alternatives, candidates, idealProfile, strategyProfile:idealProfile, genericCombinations, researchedChoice, presentation, dropperFly };
+  return { id:primary.id, rank:1, name:primary.name, type, weight:ownWeight, color:primary.color, image:primary.image, inventoryNote:primary.inventoryNote, ownedPhoto:true, matchScore:primary.matchScore, matchQuality:primary.matchQuality, conditionScore:primary.conditionScore, matchReasons:primary.matchReasons, componentScores:primary.componentScores, engineConfidence:primary.engineConfidence, physicalProfile:primary.physicalProfile, strategy:primary.strategy, identificationConfidence:primary.identificationConfidence, modelIdentification:primary.modelIdentification, waterEnvironment, rankingAudit:choices.rankingAudit, reason: `${speciesReason ? `${speciesReason}; ` : ''}${timeReason}; ${tackleReason}.${trophyNote}`, depth, wobbler:null, alternatives, candidates, idealProfile, strategyProfile:idealProfile, genericCombinations, researchedChoice, presentation, dropperFly };
 }
 
 function formatReason({ breakdown = {}, weather = {}, coastQuality = 0.5, exposure = 0.5, waterType = 'saltwater' } = {}) {

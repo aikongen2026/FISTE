@@ -24,7 +24,7 @@ test('REV63 inventory excludes exactly the marked newer IDs and never recommends
 });
 test('REV63 fixed conditions deterministic; 216 scenarios test actual reference and owned diversification',()=>{
  const eligible=app.eligiblePhotographedLures('sjoorret'),byId=new Map(eligible.map(x=>[x.id,x]));
- const ownedWinners=new Map(),refWinners=new Set(),refShown=new Set(),ownedShown=new Set(),families=new Set(),colours=new Set();let count=0,diverse=0,minAlternatives=6;
+ const ownedWinners=new Map(),refWinners=new Set(),refShown=new Set(),ownedShown=new Set(),families=new Set(),colours=new Set();let count=0,diverse=0,minAlternatives=9;
  for(const now of ['2026-01-20T22:00:00Z','2026-07-01T11:00:00Z','2026-10-01T17:00:00Z'])
  for(const depthMeters of [.8,3.5,9,18])
  for(const seaTemp of [3,9,17])
@@ -39,6 +39,10 @@ test('REV63 fixed conditions deterministic; 216 scenarios test actual reference 
   assert.ok(guide.references.every(x=>x.referenceOnly&&x.image.startsWith('data:image/svg+xml,')&&x.color&&x.size&&x.sourceUrl&&rank.find(y=>y.id===x.profileId).feasible));
   const shown=[rec,...rec.alternatives],groups=shown.map(x=>byId.get(x.id).visualGroup||x.id);
   assert.equal(new Set(groups).size,groups.length);
+  assert.equal(shown.length,10,'REV64 must return ten distinct owned photos');
+  assert.deepEqual(rec.candidates.map(x=>x.rank),[1,2,3,4,5,6,7,8,9,10]);
+  assert.deepEqual(rec.candidates.map(x=>x.id),shown.map(x=>x.id));
+  assert.ok(shown.every((row,i)=>i===0||shown[i-1].matchScore>=row.matchScore),'rank must be descending absolute match');
   for(const row of shown){assert.ok(byId.has(row.id));assert.equal(row.matchScore,own.find(x=>x.item.id===row.id).score);ownedShown.add(row.id);}
   const shapes=new Set(shown.map(x=>byId.get(x.id).photoReview?.bodyShape));
   if(shapes.size>=3)diverse++;
@@ -58,4 +62,24 @@ test('REV63 null weather, depth and temperature preserve uncertainty; references
  const g=app.buildZoneBiteGuide({zone:{lure:rec},fishType:'sjoorret'}),p=rec.idealProfile;
  assert.equal(p.waterTemp,null);assert.equal(p.inputSummary.depthMeters,null);assert.equal(p.inputSummary.wind,null);assert.equal(p.seaPlan.weatherObserved,false);
  assert.ok(g.references.every(x=>ref.profiles.find(y=>y.id===x.profileId).sink<=.49));
+});
+
+
+test('REV64 ten-slot ranking responds deterministically to local condition inputs, not random rotation',()=>{
+ const input={...base,now:'2026-07-01T11:00:00Z',depthMeters:4,seaTemp:11,wind:2,cloud:10,precipitation:0,waveHeight:.1,structureLabel:'Grunne / undervannsrygg'};
+ const baseline=app.recommendLure(input),signature=r=>r.candidates.map(c=>c.id+':'+c.matchScore).join(',');
+ const rain=app.recommendLure({...input,precipitation:5});
+ assert.equal(baseline.idealProfile.clarity.id,'clear');assert.equal(rain.idealProfile.clarity.id,'stained');
+ for(const variant of [
+  rain,
+  app.recommendLure({...input,wind:12}),
+  app.recommendLure({...input,seaTemp:3}),
+  app.recommendLure({...input,now:'2026-07-01T23:00:00Z'}),
+  app.recommendLure({...input,depthMeters:15,structureLabel:'Bratt marbakke / kant',lat:59.1,lon:10.8})
+ ]){
+  assert.equal(variant.candidates.length,10);
+  assert.notEqual(signature(variant),signature(baseline));
+  assert.ok(variant.candidates.every(c=>c.ownedPhoto&&c.matchReasons.length&&c.image));
+ }
+ assert.equal(signature(app.recommendLure(input)),signature(baseline));
 });
