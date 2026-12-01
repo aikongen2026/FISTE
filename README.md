@@ -1,4 +1,4 @@
-# Fiste guiden – REV 64
+# Fiste guiden – REV 65
 
 REV45 bygger anbefalingen i riktig rekkefølge:
 
@@ -55,3 +55,5 @@ REV62: faste dybdefarger (0, 1, 3, 5, 10, 20, 50, 100, 180 m), lokalt grått sky
 REV63: 129 bildeoppføringer (ikke bekreftet antall unike fysiske agn), 119 sjøørretkandidater, 5 brukermerkede røde kryss i nyere katalog ekskludert. 84 uavhengige referanseprofiler med 14 agnformer og 6 fargeprofiler, kildehenvisninger, 6 synlige alternativer, veiledende vekter. Eldre foto kan vise samme fysiske agn; sannsynlige fotoaliaser kobles til eksisterende ID-er. Ingen bilder slettes. Absolutt score uendret av diversitetsrangering; alternativene velges etter nytte og avstand til beste match, ingen tilfeldig rotasjon.
 
 REV64: opptil ti ulike fotograferte agn fra egen slukboks, sortert etter absolutt matchscore etter et deterministisk diversitetsvalg. Ikke fyll med duplikater eller agn utenfor arts-/vannmiljøfilteret. Reservevalg merkes. Sikt er estimert fra tilgjengelige forhold; ingen direkte siktmåling påstås. Eventuell eksisterende fangstlogg kan løfte førstevalget og dette merkes. PC- og mobiltesten kontrollerer rang 1–10 og at alle bildene lastes.
+
+REV65: geografisk oppslag av aktive SMHI-stasjoner, Frost der nøkkel finnes, faste Kartverket-vannstandsstasjoner, målestatus og avstand. Lokale Open-Meteo-vind-/solmodellpunkter med MET-reserve. Kildene er ikke målinger ved hvert fiskepunkt. Bøyer/vannstand er regional referanse, lokale marine modellverdier brukes for slukvalg. Kartdrag flytter manuelt søkepunkt; aktiv Live GPS forblir anker. METs identiske oppslag caches i 30 min.
