@@ -90,3 +90,11 @@ Kartfliser og liveanalyse bruker eksterne tjenester, blant annet Kartverket/Geon
 - Alt fiske er forbudt hele året i Indre Oslofjord, Færder og Hvaler (FOR-2025-12-19-2889 § 7). `lib/oslofjord-no-fishing.js` er hardfilteret. Bruk Fiskeridirektoratets offisielle kartlag. Reserven med § 7-punktene skal aldri rapportere et punkt i områdets utstrekning som klarert.
 - `renderBoundary` i `fishing-restrictions-2024.json` styrer bare tegning, aldri hardfilteret.
 - Etter publisering skal `/api/health` vise `oslofjordNoFishing.official: true`. Se `docs/REV68-CHANGES.md`.
+
+## FISTE
+
+- Gjenbruk eksisterende `AGENTS.md`.
+- Last kun relevante dokumenter for kart, sjødata, slukrangering og fiskeregler.
+- Bruk automatiserte Node.js- og Playwright-tester fremfor gjentatte AI-analyser.
+- Bruk Opus ved kompliserte beregningsfeil og arkitekturproblemer.
+- Behold visuell kontroll på mobil og PC.
