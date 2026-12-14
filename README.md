@@ -1,4 +1,4 @@
-# Fiste guiden – REV 67
+# Fiste guiden – REV 68
 
 REV67 kobler Havvarsel og Kartverket til hvert fiskepunkt og lar sonevisningen bruke samme datagrunnlag som slukrangeringen. Se [verifikasjon og begrensninger](docs/REV67-ACCEPTANCE.md), [marine kilder](docs/REV67-MARINE.md) og [regelgjennomgang](docs/REV67-STRATEGY.md). BarentsWatch sitt lokale punktbølgeprodukt er klart for valgfri klienttilgang via sikre miljøvariabler; åpen MET-reserve merkes med sin faktiske kilde.
 
