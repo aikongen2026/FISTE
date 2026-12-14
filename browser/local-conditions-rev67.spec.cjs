@@ -163,6 +163,9 @@ async function mockLocalConditions(page, baseURL) {
 }
 
 async function openDetails(locator) {
+  // REV69: panelene ligger i faner; vis riktig fane før panelet åpnes.
+  const pane = await locator.evaluate(el => el.closest('[data-pane]')?.dataset.pane?.split(' ')[0] || null);
+  if (pane) await locator.page().locator(`#sheetTabs [data-tab="${pane}"]`).click();
   if (await locator.getAttribute('open') === null) await locator.locator(':scope > summary').click();
 }
 
@@ -175,8 +178,7 @@ function factor(page, container, label) {
 }
 
 async function showConditions(page) {
-  await openDetails(page.locator('.more-panel'));
-  await openDetails(page.locator('.more-panel > details').filter({ has: page.locator('#weatherGrid') }));
+  await openDetails(page.locator('#conditionsPanel'));
 }
 
 async function expectNoOverflow(page) {

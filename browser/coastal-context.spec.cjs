@@ -154,6 +154,8 @@ async function start(page) {
   await expect(page.getByRole('heading', { name: 'Testvik' })).toBeVisible();
   await expect(page.locator('#coastalPanel')).toHaveAttribute('open', '');
   await expect(page.locator('#coastalStatus')).toContainText('Kontrollert');
+  // REV69: kystpanelet ligger under Forhold-fanen.
+  await page.locator('#sheetTabs [data-tab="forhold"]').click();
 }
 
 async function expectNoHorizontalOverflow(page) {
@@ -173,8 +175,9 @@ test('coastal context escapes alert text and displays forecast provenance and re
   await expect(alerts.getByRole('heading')).toHaveText(headline);
   await expect(alerts.locator('img, script, svg')).toHaveCount(0);
   await expect(page.locator('body')).not.toHaveAttribute('data-coastal-injected', '1');
-  const alertBox = await alerts.boundingBox();
-  const selectedBox = await page.locator('#selectedZoneCard').boundingBox();
+  // REV69: bunnarket kan animere høyden; mål begge boksene i samme bilde.
+  const [alertBox, selectedBox] = await page.evaluate(() => ['coastalAlerts', 'selectedZoneCard']
+    .map(id => { const r = document.getElementById(id).getBoundingClientRect(); return { y: r.y, height: r.height }; }));
   // CSS order can differ from DOM order, especially in the mobile flex layout.
   expect(alertBox.y + alertBox.height).toBeLessThanOrEqual(selectedBox.y);
   await expect(content).toContainText('1 registreringer i kartutsnittet');
@@ -212,6 +215,8 @@ test('coastal context escapes alert text and displays forecast provenance and re
   await expect(page.locator('#map .leaflet-popup')).toContainText('Eldre registrering · ikke nylig bekreftet');
   await expect(page.locator('#map .leaflet-popup')).toContainText('posisjonen kan være forsinket');
   await page.locator('#map .leaflet-popup-close-button').click();
+  // Leaflet fjerner en lukket popup først etter 200 ms fade; vent til den er borte.
+  await expect(page.locator('#map .leaflet-popup')).toHaveCount(0);
   await page.locator('#coastalGearToggle').click();
   await expect(page.locator('#coastalGearToggle')).toHaveAttribute('aria-pressed', 'false');
   await expect(current).toHaveCount(0);

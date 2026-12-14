@@ -99,3 +99,19 @@ test('GeoJSON for the map carries regulation, polygons and uncertain extents',()
   assert.ok(lon>11&&lat<59,'GeoJSON order is [lon,lat]');
   assert.match(g.regulation.rule,/Alt fiske/);
 });
+
+test('health reports a load attempt instead of staying silently lazy',async()=>{
+  zones._setStateForTest(null);
+  assert.equal(zones.status().attemptedAt,null);
+  const realFetch=globalThis.fetch;
+  globalThis.fetch=async()=>{throw Error('network blocked in test');};
+  const server=app.createServer();await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  try{
+    await realFetch('http://127.0.0.1:'+server.address().port+'/api/health');
+    for(let i=0;i<50&&!zones.status().error;i++)await new Promise(r=>setTimeout(r,20));
+    const status=zones.status();
+    assert.ok(status.attemptedAt,'health starts the first load');
+    assert.equal(status.official,false);
+    assert.match(status.error,/network blocked/);
+  }finally{globalThis.fetch=realFetch;server.close();zones._setStateForTest(null);}
+});

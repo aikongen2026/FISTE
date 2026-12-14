@@ -232,3 +232,74 @@
 .lure-score-grid>span,.lure-score-grid small,.lure-score-grid b{min-width:0;overflow-wrap:anywhere;white-space:normal}
 .bite-rec-profile .lure-score-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .legal-status.uncertain{border-color:#b7791f;background:#2e2410}
+
+/* REV69 – kart med bunnark. Ett hovedkart; anbefalingen ligger i et panel med faner.
+   Mobil: panelet er et bunnark over kartet (lavt/halvt/fullt). PC: samme panel som høyre kolonne. */
+:root{--peek:min(46%,420px)}
+.app header{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:.6rem;padding:.55rem .9rem;position:relative;top:auto;z-index:1200}
+.app header .brand{flex:0 1 auto;min-width:0}
+.app header .eyebrow{display:none}
+.app header h1{font-size:1.05rem;margin:0}
+.app header #status{max-width:none;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app .filter-panel{position:relative;flex:1 1 auto;min-width:0;width:auto;max-width:640px;border:1px solid var(--line);border-radius:99px;background:#09231c;overflow:visible}
+.app .filter-panel>summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:42px;padding:.45rem .9rem;cursor:pointer;font-size:.74rem;font-weight:850;list-style:none}
+.app .filter-panel>summary small{max-width:none;flex:1;text-align:left;font-size:.7rem;color:#cfe6da}
+.app .filter-panel .actions{display:none}
+.app .filter-panel[open] .actions{position:absolute;top:calc(100% + .45rem);left:0;width:min(560px,calc(100vw - 1.3rem));display:grid;grid-template-columns:1fr 1fr;gap:.5rem;padding:.75rem;background:#071d17;border:1px solid var(--line);border-radius:1rem;box-shadow:0 18px 50px rgba(0,0,0,.55);z-index:1300}
+.header-actions{display:flex;gap:.4rem;flex:0 0 auto;margin-left:auto}
+.header-actions button{min-height:42px;padding:.45rem .8rem;font-size:.76rem;white-space:nowrap}
+.sheet-handle{display:none}
+.sheet-tabs{display:flex;gap:.3rem;position:sticky;top:0;z-index:20;background:var(--bg);padding:.4rem 0 .5rem;margin:-.4rem 0 0}
+.sheet-tabs button{flex:1 1 0;min-width:0;min-height:42px;padding:.4rem .25rem;font-size:.72rem;background:#0f2d24;color:var(--text);border:1px solid var(--line);box-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-tabs [aria-selected=true]{background:var(--accent);color:#052016;border-color:var(--accent)}
+#results>.sheet-handle{order:-6}#results>.sheet-tabs{order:-5}#results>#coastalAlerts{order:-4}#results>.selected-card{order:-3}#results>#warnings{order:-2}
+#results[data-tab=sluk] [data-pane]:not([data-pane~=sluk]),#results[data-tab=biteguide] [data-pane]:not([data-pane~=biteguide]),#results[data-tab=punkter] [data-pane]:not([data-pane~=punkter]),#results[data-tab=forhold] [data-pane]:not([data-pane~=forhold]),#results[data-tab=mer] [data-pane]:not([data-pane~=mer]){display:none!important}
+.sheet-peek{display:grid;gap:.45rem;margin:.55rem 0}
+.peek-lure{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:.6rem;align-items:center;background:#0c2a21;border:1px solid #285143;border-radius:.8rem;padding:.5rem}
+.peek-lure img{width:64px;height:64px;object-fit:contain;background:#e9ece8;border-radius:.55rem}
+.peek-lure small{display:block;color:#8fb5a3;font-size:.62rem;font-weight:800}
+.peek-lure b{display:block;font-size:.84rem;line-height:1.2}
+.peek-lure span{display:block;color:#b9d3c7;font-size:.68rem;line-height:1.3;margin-top:.15rem}
+.peek-lure strong{color:var(--accent);background:#103a2a;border-radius:.5rem;padding:.25rem .5rem;font-size:1rem}
+.peek-alts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:.4rem;align-items:stretch}
+.peek-alts img{width:100%;height:46px;object-fit:contain;background:#e9ece8;border-radius:.45rem}
+.peek-alts button{min-height:46px;padding:.3rem .7rem;font-size:.74rem;white-space:nowrap}
+.peek-blocked{margin:0;padding:.5rem .65rem;border:1px solid #ff5d55;border-radius:.6rem;background:#3a1512;color:#ffd5d2;font-size:.74rem;font-weight:800}
+.sheet-disclaimer{margin:.25rem 0 0;color:var(--muted);font-size:.7rem;text-align:center}
+.app .legend{bottom:1.8rem}
+@media(min-width:1001px){
+  .app{height:100dvh;overflow:hidden}
+  main{min-height:0}
+  #results{overflow:auto}
+  .sheet-disclaimer{display:none}
+}
+@media(max-width:1000px){
+  .app{height:100dvh;min-height:0;overflow:hidden}
+  .app header{padding:.45rem .55rem;gap:.4rem}
+  .app header #status{display:none}
+  .app header h1 span{display:none}
+  .app .filter-panel>summary{padding:.4rem .7rem}
+  .app .filter-panel>summary>span{display:none}
+  .header-actions button{padding:.4rem .6rem}
+  main{display:block!important;position:relative;flex:1 1 auto;min-height:0}
+  .map-column{position:absolute;top:0;left:0;right:0;bottom:calc(var(--peek) - 1rem);display:flex;flex-direction:column}
+  .map-wrap{flex:1 1 auto;height:auto!important;min-height:0!important}
+  .map-notice{display:none}
+  #results{position:absolute;left:0;right:0;bottom:0;height:var(--peek);z-index:1100;display:flex;flex-direction:column;gap:.6rem;border-radius:1.1rem 1.1rem 0 0;border:1px solid var(--line);border-bottom:0;overflow:auto;overscroll-behavior:contain;padding:0 .65rem .9rem;box-shadow:0 -12px 32px rgba(0,0,0,.5);transition:height .22s ease}
+  #results[data-sheet=half]{height:68%}
+  #results[data-sheet=full]{height:calc(100% - .4rem)}
+  .sheet-handle{display:block;position:sticky;top:0;z-index:21;width:100%;min-height:22px;padding:.45rem 0 .3rem;margin:0;background:var(--bg);border:0;border-radius:0;box-shadow:none}
+  .sheet-handle span{display:block;width:42px;height:5px;margin:0 auto;border-radius:99px;background:#3c5a54}
+  .sheet-tabs{top:22px;margin:0}
+  .sheet-tabs button{font-size:.68rem;padding:.35rem .15rem}
+  #results>.selected-card{padding:.75rem}
+  .selected-card .selected-chips span{font-size:.62rem}
+  footer{display:none}
+}
+@media(prefers-reduced-motion:reduce){#results{transition:none}}
+#results[data-tab=sluk]:not([data-sheet=peek]) .sheet-peek{display:none}
+@media(min-width:1001px){#results[data-tab=sluk] .sheet-peek{display:none}}
+@media(max-width:1000px){.app header .brand{flex:0 0 auto}.app header h1{font-size:.95rem}.app .filter-panel>summary small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+#results>*{flex-shrink:0}
+.app .filter-panel[open] .actions{width:min(520px,calc(100vw - 1.3rem))}
+@media(min-width:1001px){.app .filter-panel{max-width:min(640px,calc(100vw - 560px - 13.5rem))}.app .filter-panel[open] .actions{width:max(100%,360px)}}
