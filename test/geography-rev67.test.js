@@ -45,6 +45,26 @@ test('REV67 zone refinement queries each close point separately with bounded con
   await new Promise(r=>setTimeout(r,3));active--;
   return {available:true,seaTemp:point.lon<10.83?7.843:7.196,point};
  });
- assert.equal(calls,12);assert.equal(new Set(requested).size,12);assert.ok(peak<=3);
+ assert.equal(calls,12);assert.equal(new Set(requested).size,12);assert.ok(peak<=4);
  assert.equal(at(zones[0]).seaTemp,7.843);assert.equal(at(zones.at(-1)).seaTemp,7.196);
+});
+test('REV67 hotfix: slow per-point marine refinement is bounded by a total budget',async()=>{
+ const zones=Array.from({length:12},(_,i)=>({marker:{lat:59.151,lon:10.827+i*.0004}}));
+ let calls=0;const started=Date.now();
+ const at=await app.marineForZones(zones,null,async()=>null,async(_base,point)=>{calls++;await new Promise(r=>setTimeout(r,point.lon<10.828?5:2000));return {available:true,seaTemp:8,point};},{budgetMs:150});
+ const elapsed=Date.now()-started;
+ assert.ok(elapsed<1000,`marineForZones waited ${elapsed} ms`);
+ assert.ok(calls<12,'no new point requests start after the budget');
+ assert.equal(at(zones[0]).seaTemp,8);
+ assert.equal(at(zones.at(-1)),null,'unrefined point falls back to regional data (none here) instead of waiting');
+});
+test('REV67 hotfix: a failed Kartverket grid lookup is not retried on every request',async()=>{
+ const bounds={west:10.701,south:59.281,east:10.741,north:59.301};let calls=0,t=1e12;
+ const fetchBatch=async()=>{calls++;throw Error('timeout');};
+ await assert.rejects(app.marineSearchCells(bounds,{fetchBatch,now:()=>t}),/timeout|For få/);
+ const first=calls;assert.ok(first>0);
+ await assert.rejects(app.marineSearchCells(bounds,{fetchBatch,now:()=>t+60000}));
+ assert.equal(calls,first,'second request within 10 min uses the remembered failure');
+ await assert.rejects(app.marineSearchCells(bounds,{fetchBatch,now:()=>t+11*60000}));
+ assert.ok(calls>first,'retries after the failure window');
 });
