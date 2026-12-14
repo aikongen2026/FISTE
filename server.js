@@ -820,6 +820,24 @@ function lureComponentScores(item,strategy,fishType,goal='numbers'){
   if(fishType==='sjoorret'&&strategy.seaPlan)color=seaTroutV51.seaTroutColorFit(item,t,strategy,colorTagsFromText);
   let habitat=58;if(hab==='edge'||hab==='deep')habitat=weightedAverage([{score:scoreNear(t.sink,.75,.45),weight:4},{score:scoreNear(t.castability,.65,.5),weight:2},{score:Math.max(type,45),weight:4}])||58;else if(hab==='vegetation')habitat=weightedAverage([{score:scoreNear(t.weedability,.72,.6),weight:4},{score:scoreNear(t.sink,.28,.45),weight:3},{score:Math.max(type,45),weight:3}])||58;else if(hab==='point'||hab==='shallow')habitat=weightedAverage([{score:scoreNear(t.sink,.28,.45),weight:4},{score:scoreNear(t.castability,.58,.55),weight:2},{score:Math.max(type,45),weight:4}])||58;else if(hab==='bay')habitat=weightedAverage([{score:scoreNear(t.vibration,.52,.55),weight:3},{score:scoreNear(t.sink,.28,.45),weight:3},{score:Math.max(type,45),weight:4}])||58;
   if(adaptive){habitat=weightedAverage([{score:scoreNear(workingSink,strategy.targetDepth,.36),weight:5},{score:hab==='vegetation'?scoreNear(t.weedability,.65,.55):scoreNear(t.pause,strategy.targetPause,.55),weight:3},{score:type,weight:2}])||58;}
+  // Sea trout: the habitat component previously repeated depth/pause/type, so the
+  // structure at a zone (edge, point, bay, vegetation) never changed the lure. Each
+  // structure now asks for its own relative presentation traits. These are explicit
+  // product heuristics from the cited sea-trout guidance (edges: reach and controlled
+  // sink; points: current-swept, long casts and movement; bays/vegetation: slow, high,
+  // snag-safe), not measured effect sizes.
+  if(fishType==='sjoorret'&&strategy.seaPlan){
+    const td=strategy.targetDepth,near=(trait,target,tol,w)=>({score:scoreNear(trait,target,tol),weight:w});
+    const rows={
+      edge:[near(t.castability,.72,.40,3),near(workingSink,clamp(td+.12,0,1),.36,3),near(t.pause,strategy.targetPause,.55,1)],
+      deep:[near(t.castability,.76,.40,3),near(workingSink,clamp(td+.15,0,1),.36,3),near(t.vibration,strategy.targetVibration,.55,1)],
+      point:[near(t.castability,.72,.40,2),near(t.vibration,clamp(strategy.targetVibration+.12,0,1),.45,2),near(workingSink,clamp(td-.05,0,1),.36,2)],
+      bay:[near(t.pause,clamp(strategy.targetPause+.08,0,1),.45,3),near(workingSink,clamp(td-.06,0,1),.36,2),near(t.vibration,clamp(strategy.targetVibration-.06,0,1),.45,1)],
+      vegetation:[near(t.weedability,.65,.55,3),near(workingSink,clamp(td-.08,0,1),.36,3)],
+      shallow:[near(workingSink,clamp(td-.05,0,1),.36,3),near(t.pause,strategy.targetPause,.45,2)]
+    }[hab];
+    if(rows)habitat=weightedAverage(rows)||habitat;
+  }
   const tempSeason=weightedAverage([{score:scoreNear(t.pause,strategy.targetPause,.55),weight:5},{score:scoreNear(t.vibration,strategy.targetVibration,.6),weight:3},{score:type,weight:2}])||60;
   const windWater=fishType==='sjoorret'?scoreNear(t.castability,strategy.targetCast,.40):weightedAverage([{score:scoreNear(t.castability,strategy.targetCast,.40),weight:8},{score:color,weight:2}])||60;
   const timeLight=color;
@@ -828,17 +846,34 @@ function lureComponentScores(item,strategy,fishType,goal='numbers'){
   return {species,type,size,weight,depth,color,habitat,tempSeason,windWater,timeLight,traits:t};
 }
 function absoluteLureMatch(item,strategy,fishType,goal='numbers'){
-  const c=lureComponentScores(item,strategy,fishType,goal),weights=fishType==='sjoorret'?{species:5,habitat:7,depth:19,type:16,size:8,weight:10,color:12,tempSeason:13,windWater:10,timeLight:0}:['abbor','gjedde'].includes(fishType)?{species:8,habitat:12,depth:17,type:20,size:10,color:13,tempSeason:14,windWater:4,timeLight:2}:{species:15,habitat:15,depth:15,type:15,size:10,color:10,tempSeason:8,windWater:7,timeLight:5};
+  const c=lureComponentScores(item,strategy,fishType,goal),weights=fishType==='sjoorret'?{species:3,habitat:9,depth:19,type:16,size:8,weight:10,color:12,tempSeason:13,windWater:10,timeLight:0}:['abbor','gjedde'].includes(fishType)?{species:8,habitat:12,depth:17,type:20,size:10,color:13,tempSeason:14,windWater:4,timeLight:2}:{species:15,habitat:15,depth:15,type:15,size:10,color:10,tempSeason:8,windWater:7,timeLight:5};
   const labels={species:'art/bytteprofil',habitat:'habitat',depth:'arbeidsdybde',type:'agntype',size:'størrelse',weight:'agnvekt',color:'lys/sikt',tempSeason:'temperatur/presentasjon',windWater:'vind/kast',timeLight:'tidspunkt/lys'};
-  const scoreBreakdown=Object.entries(weights).filter(([,weight])=>weight>0).map(([key,weight])=>({key,label:labels[key],score:Math.round(c[key]),weight,contribution:Number((c[key]*weight/100).toFixed(2))}));
+  // REV68: an unknown catalogue mass is missing evidence, not a poor fit. Only 5 of
+  // ~120 sea-trout photos have a stamped/measured weight; scoring the rest as a flat
+  // 65 plus a lure-specific penalty made those few lures universal winners in every
+  // condition. Unknown mass is therefore scored neutrally as the lure's own weighted
+  // mean of the evaluated components (equivalent to excluding the factor and
+  // renormalising). Known mass can still raise or lower the fit relative to that mean.
+  const lureDataGaps=[];
+  if(weights.weight>0&&!Number.isFinite(c.traits.weightG)){
+    const others=Object.entries(weights).filter(([key,w])=>key!=='weight'&&w>0);
+    c.weight=others.reduce((sum,[key,w])=>sum+c[key]*w,0)/others.reduce((sum,[,w])=>sum+w,0);
+    lureDataGaps.push('weight');
+  }
+  const scoreBreakdown=Object.entries(weights).filter(([,weight])=>weight>0).map(([key,weight])=>({key,label:key==='weight'&&lureDataGaps.includes('weight')?'agnvekt ukjent (nøytral)':labels[key],score:Math.round(c[key]),weight,contribution:Number((c[key]*weight/100).toFixed(2))}));
+  const exactRaw=Object.entries(weights).reduce((sum,[key,weight])=>sum+(weight>0?c[key]*weight/100:0),0);
   const rawMatchScore=Math.round(scoreBreakdown.reduce((sum,row)=>sum+row.contribution,0));
+  // Condition-data uncertainty is identical for every candidate and lowers the
+  // displayed score. Missing catalogue data for one lure is reported separately in
+  // lureDataGaps so it cannot reorder the box independent of the conditions.
   let uncertaintyPenalty=0;
-  if(fishType==='sjoorret'&&strategy.seaPlan){const plan=strategy.seaPlan;uncertaintyPenalty=(plan.depthKnown?0:8)+(plan.waterTempKnown?0:6)+(plan.windKnown?0:3)+(plan.cloudKnown?0:2)+(Number.isFinite(c.traits.weightG)?0:3);}
+  if(fishType==='sjoorret'&&strategy.seaPlan){const plan=strategy.seaPlan;uncertaintyPenalty=(plan.depthKnown?0:8)+(plan.waterTempKnown?0:6)+(plan.windKnown?0:3)+(plan.cloudKnown?0:2);}
   const score=clamp(rawMatchScore-uncertaintyPenalty,0,100);
+  const exactScore=Number(clamp(exactRaw-uncertaintyPenalty,0,100).toFixed(4));
   // Explain the contributions that actually drive the weighted score, rather
   // than putting a small 100/100 colour score first regardless of its weight.
   const reasons=[...scoreBreakdown].sort((a,b)=>b.contribution-a.contribution||b.weight-a.weight).slice(0,4).map(x=>`${x.label} ${x.score}/100`);
-  return {score,rawMatchScore,uncertaintyPenalty,scoreBreakdown,components:Object.fromEntries(Object.keys(weights).map(k=>[k,Math.round(c[k])])),traits:c.traits,reasons};
+  return {score,exactScore,rawMatchScore,uncertaintyPenalty,lureDataGaps,scoreBreakdown,components:Object.fromEntries(Object.keys(weights).map(k=>[k,Math.round(c[k])])),traits:c.traits,reasons};
 }
 function alternativeTacticLabel(profile,strategy,bestProfile){
   if(profile.typeClass!==bestProfile.typeClass&&profile.natural>=.65)return 'Mer naturlig / annen agntype';
@@ -890,7 +925,7 @@ function eligiblePhotographedLures(fishType){
   return lureCatalog.filter(item=>lureIsVerifiedForSpecies(item,fishType)&&item.waterTypes.includes(requiredWaterType)&&lureTypeClass(item)!=='terminal'&&!(fishType==='sjoorret'&&lureTypeClass(item)==='fly'));
 }
 function rankPhotographedLures(eligible,strategy,fishType,goal='numbers'){
-  return eligible.map(item=>{const match=absoluteLureMatch(item,strategy,fishType,goal);const strategyKey=lureStrategyKey(item,match.traits.tags);const row={item,...match,strategyKey};row.tacticKey=lureTacticKey(row);return row;}).sort((a,b)=>b.score-a.score||b.components.habitat-a.components.habitat||a.item.id.localeCompare(b.item.id));
+  return eligible.map(item=>{const match=absoluteLureMatch(item,strategy,fishType,goal);const strategyKey=lureStrategyKey(item,match.traits.tags);const row={item,...match,strategyKey};row.tacticKey=lureTacticKey(row);return row;}).sort((a,b)=>b.exactScore-a.exactScore||b.score-a.score||b.components.habitat-a.components.habitat||a.item.id.localeCompare(b.item.id));
 }
 function selectPhotographedLures({ fishType='sjoorret', goal='numbers', hour, cloud, wind, temp, waterTemp, seaTemp, precipitation, tideTrend3h, exposure, coastQuality, depthMeters, conservativeShallow, exposed, sheltered, lowLight: lowLightOverride, lat, lon, structureLabel='', shorelineShape='', waterName='', lakeAreaKm2=null, idealProfile=null }) {
   const freshwater=isFreshwaterFish(fishType),requiredWaterType=freshwater?'freshwater':'saltwater';
