@@ -2018,6 +2018,10 @@ async function loadZones({ immediate=false }={}) {
     const freshwater=freshwaterFishTypes.has($('fishType').value);
     setState('loading',allMode?'Analyserer sjøørret, makrell og sei samtidig …':freshwater ? 'Analyserer vannkant, vind og ferskvannsforhold …' : 'Analyserer kyst, vind og sjøforhold …');
     $('zones').setAttribute('aria-busy','true');
+    // While the server wakes or works, show the last saved analysis for this area at once.
+    if(!latestAnalysis){const saved=readCachedAnalysis();if(saved)applyAnalysisData(saved.data,{cached:true});}
+    const slowNotice=setTimeout(()=>{if(requestId===analysisRequestId&&analysisInFlight)setState('loading',latestAnalysis?'Serveren starter etter pause … viser sist lagrede punkter imens.':'Serveren starter etter pause, det kan ta opptil ett minutt …');},6000);
+    requestController.signal.addEventListener('abort',()=>clearTimeout(slowNotice));
     try {
       const searchParams = new URLSearchParams({ bbox, zoom:String(Math.max(7,Math.min(18,Math.round(map.getZoom())))), limit:'10' });
       searchParams.set('fish', $('fishType').value);
@@ -2041,7 +2045,7 @@ async function loadZones({ immediate=false }={}) {
       const cached=readCachedAnalysis();
       if(cached){applyAnalysisData(cached.data,{cached:true,offline,errorMessage:error.message});setState('ready',offline?`Offline · sist lagret ${formatSourceTime(cached.savedAt)}`:`Midlertidig datafeil · viser sist lagret ${formatSourceTime(cached.savedAt)}`);}
       else{setWarning('analysis-error',offline?'Ingen nettforbindelse.':'Analysen kunne ikke oppdateres akkurat nå.');setState('error',offline ? 'Du er offline og har ingen lagret analyse for dette området.' : `Kunne ikke oppdatere: ${error.message}`);$('zones').innerHTML = `<div class="empty error"><b>${offline ? 'Ingen nettforbindelse' : 'Midlertidig analysefeil'}</b><span>Prøv igjen. Kartet kan fortsatt brukes.</span></div>`;}
-    } finally { if(requestId===analysisRequestId){analysisInFlight=false;$('zones').setAttribute('aria-busy','false');} }
+    } finally { clearTimeout(slowNotice); if(requestId===analysisRequestId){analysisInFlight=false;$('zones').setAttribute('aria-busy','false');} }
   }, immediate ? 0 : 550);
 }
 function updateFilterSummary(){
@@ -2110,6 +2114,12 @@ function refreshConditionsIfDue(){
   loadZones({immediate:true});
 }
 setInterval(refreshConditionsIfDue,60000);
+// Render's free instance sleeps after 15 min without traffic. A light ping while
+// the app is open and visible keeps it awake; a hidden or closed app sends nothing.
+const KEEP_AWAKE_MS=10*60*1000;let lastKeepAwake=0;
+function keepServerAwake(){if(document.visibilityState!=='visible'||Date.now()-lastKeepAwake<KEEP_AWAKE_MS-5000)return;lastKeepAwake=Date.now();fetch('/api/health',{cache:'no-store'}).catch(()=>{});}
+setInterval(keepServerAwake,60000);
+document.addEventListener('visibilitychange',keepServerAwake);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(liveActive)acquireLiveWakeLock();refreshConditionsIfDue();}});
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
