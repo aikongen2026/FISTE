@@ -84,3 +84,9 @@ Kartfliser og liveanalyse bruker eksterne tjenester, blant annet Kartverket/Geon
 - BarentsWatch punktbølger krever valgfri serverkonfigurasjon `BARENTSWATCH_CLIENT_ID` og `BARENTSWATCH_CLIENT_SECRET`. Bruk den eksisterende Render-tjenestens hemmelige miljøvariabler. Ikke legg verdier i kode, PR, skjermbilder eller samtale. Manglende tilgang skal vises som utilkoblet kilde; MET og åpne WFS-punkter er ulike bølgeprodukter.
 - Slukens `scoreBreakdown`, `rawMatchScore` og `uncertaintyPenalty` skal følge riktig kandidat også når fangstloggen påvirker rekkefølgen. Sonevisningens `conditions` skal være de samme verdiene som `idealProfile.inputSummary`.
 - Se `docs/REV67-STRATEGY.md`, `docs/REV67-MARINE.md`, `docs/REV67-WATERLEVEL.md` og `docs/REV67-ACCEPTANCE.md` for bekreftede feil, kildekontrakter, scenarioer og hva som faktisk er verifisert.
+
+## REV68: fiskeforbudsområder i Oslofjorden
+
+- Alt fiske er forbudt hele året i Indre Oslofjord, Færder og Hvaler (FOR-2025-12-19-2889 § 7). `lib/oslofjord-no-fishing.js` er hardfilteret. Bruk Fiskeridirektoratets offisielle kartlag. Reserven med § 7-punktene skal aldri rapportere et punkt i områdets utstrekning som klarert.
+- `renderBoundary` i `fishing-restrictions-2024.json` styrer bare tegning, aldri hardfilteret.
+- Etter publisering skal `/api/health` vise `oslofjordNoFishing.official: true`. Se `docs/REV68-CHANGES.md`.

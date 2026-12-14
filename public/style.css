@@ -231,3 +231,4 @@
 #marineGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lure-score-grid>span,.lure-score-grid small,.lure-score-grid b{min-width:0;overflow-wrap:anywhere;white-space:normal}
 .bite-rec-profile .lure-score-grid{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.legal-status.uncertain{border-color:#b7791f;background:#2e2410}
