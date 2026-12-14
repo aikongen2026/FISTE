@@ -119,3 +119,14 @@ test('REV68 refined fishing point fills BarentsWatch direction from the regional
   assert.equal(out.waveHeight,.27);assert.equal(out.wavePeriod,5.1);assert.equal(out.fieldSources.waveHeight,bw.SOURCE);
   assert.equal(out.waveDirection,216.6);assert.equal(out.fieldSources.waveDirection,coastal.MET_SOURCE);assert.equal(out.waveDirectionCheck,null,'No comparison without a raw BarentsWatch angle');
 });
+test('REV68 BarentsWatch 0 m without a peak period is kept as 0 but qualified; 0 m with a period stays a plain calm value',()=>{
+  const none=bw.parsePointWaves([{...fixture()[0],totalSignificantWaveHeight:0,expectedMaximumWaveHeight:0,totalPeakPeriod:null}],point,{now});
+  assert.equal(none.waveHeight,0);assert.equal(none.wavePeriod,null);assert.equal(none.fieldMetadata.waveHeight.qualifier,'zero-without-period');
+  const zeroPeriod=bw.parsePointWaves([{...fixture()[0],totalSignificantWaveHeight:0,expectedMaximumWaveHeight:0,totalPeakPeriod:0}],point,{now});
+  assert.equal(zeroPeriod.fieldMetadata.waveHeight.qualifier,'zero-without-period');
+  const calm=bw.parsePointWaves([{...fixture()[0],totalSignificantWaveHeight:0,expectedMaximumWaveHeight:0,totalPeakPeriod:2.1}],point,{now});
+  assert.equal(calm.waveHeight,0);assert.equal(calm.fieldMetadata.waveHeight.qualifier,null);
+  const composed=marine.compose(point,{barentsWatchPoint:none},{now});
+  assert.equal(composed.waveHeight,0);assert.equal(composed.fieldMetadata.waveHeight.qualifier,'zero-without-period','The qualifier survives composition');
+  assert.equal(marine.revalidateForPoint(composed,point,{now}).fieldMetadata.waveHeight.qualifier,'zero-without-period');
+});

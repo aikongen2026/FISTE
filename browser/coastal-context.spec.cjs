@@ -357,3 +357,26 @@ test('live GPS updates the coastal point after a pan that keeps the same zoom', 
   await expectNoHorizontalOverflow(page);
   expect(errors).toEqual([]);
 });
+
+test('a zero BarentsWatch point value without period is explained and the fixed wave-layer text points to it', async ({ page, baseURL }) => {
+  const errors = await mockApplication(page, baseURL, (route, url) => {
+    const json = fixture(url);
+    json.waves = { ...json.waves, features: [] };
+    json.marine = {
+      ...json.marine, waveHeight: 0, wavePeriod: null,
+      sourceStatus: { barentsWatchPoint: 'ok' },
+      fieldSources: { ...json.marine.fieldSources, waveHeight: 'BarentsWatch punktbølgevarsel' },
+      fieldMetadata: { ...json.marine.fieldMetadata, waveHeight: { distanceKm: 0, kind: 'forecast', validAt: forecastAt, qualifier: 'zero-without-period' } },
+    };
+    return route.fulfill({ json });
+  });
+  await start(page);
+  const content = page.locator('#coastalContent');
+  const wave = content.locator('.coastal-readings > div').filter({ hasText: 'Bølger ved sjøpunkt' });
+  await expect(wave).toContainText('0 m');
+  await expect(wave).toContainText('Modellen gir 0 m uten bølgeperiode her');
+  await expect(content).toContainText('Faste bølgepunkter i kartet (BarentsWatch)');
+  await expect(content).toContainText('Punktvarselet for valgt punkt står over, under «Bølger ved sjøpunkt».');
+  await expect(content).not.toContainText('Punktprognosen vises over når den er tilgjengelig');
+  expect(errors).toEqual([]);
+});

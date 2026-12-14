@@ -90,19 +90,23 @@ window.FisteCoastal = (() => {
             const level=key==='seaLevel'||key==='tidePrediction';
             const value=finite(marine[key])?key==='currentVelocity'?marine[key]/3.6:level?marine[key]*100:marine[key]:null;
             const datum=level?(meta.ref||marine.seaLevelReference||'ukjent referanse'):'';
-            return `<div data-marine-field="${key}"><span>${esc(label)} · ${kind}</span><b>${esc(num(value,unit,level?0:2))}${datum?' '+esc(datum):''}</b><small>${finite(value)?link(meta.sourceUrl||marine.sourceUrl,source)+'<br>'+esc(time(marine.fieldTimes?.[key]||marine.observedAt))+(finite(meta.distanceKm)?' · '+esc(num(meta.distanceKm,'km fra kildepunktet')):''):'Ingen gyldig verdi'}</small></div>`;
+            // Values below the display precision must not be shown as a flat 0.
+            const shown=key==='waveHeight'&&value>0&&value<.005?'under 0,01 m':num(value,unit,level?0:2);
+            const period=key==='waveHeight'&&finite(value)&&finite(marine.wavePeriod)&&marine.fieldMetadata?.wavePeriod?.validAt===meta.validAt?' · '+num(marine.wavePeriod,'s'):'';
+            const zeroNote=key==='waveHeight'&&meta.qualifier==='zero-without-period'?'<br>Modellen gir 0 m uten bølgeperiode her: skjermet farvann eller et punkt uten beregnede bølger. Ikke en måling.':'';
+            return `<div data-marine-field="${key}"><span>${esc(label)} · ${kind}</span><b>${esc(shown)}${esc(period)}${datum?' '+esc(datum):''}</b><small>${finite(value)?link(meta.sourceUrl||marine.sourceUrl,source)+'<br>'+esc(time(marine.fieldTimes?.[key]||marine.observedAt))+(finite(meta.distanceKm)?' · '+esc(num(meta.distanceKm,'km fra kildepunktet')):'')+zeroNote:'Ingen gyldig verdi'}</small></div>`;
           }).join('')+'</div><p class="source-details">CD = sjøkartnull. Vannstand inkluderer værpåvirkning; astronomisk tidevann viser tidevannsbidraget alene.</p>';
         } else html+='<p class="source-details">Marine modelldata er ikke tilgjengelige ved punktet.</p>';
         const points=(data.waves?.features||[]).filter(f=>f.geometry?.type==='Point').sort((x,y)=>distance(data.point,x.geometry.coordinates)-distance(data.point,y.geometry.coordinates));
         const nearest=points[0];
-        html+='<div class="coastal-section"><h3>Bølgepunkter fra BarentsWatch</h3>';
-        const pointStatus=marine?.sourceStatus?.barentsWatchPoint;
+        html+='<div class="coastal-section"><h3>Faste bølgepunkter i kartet (BarentsWatch)</h3>';
+        const pointStatus=marine?.sourceStatus?.barentsWatchPoint,pointShown=pointStatus==='ok'&&marine?.fieldSources?.waveHeight==='BarentsWatch punktbølgevarsel';
         if(pointStatus==='credentials-required')html+='<p class="source-details">Det lokale BarentsWatch-punktvarselet er ikke tilkoblet. Bølgeverdien over viser den navngitte reservekilden. BarentsWatch kan vise et annet resultat fra sin lokale bølgemodell.</p>';
         else if(pointStatus&&pointStatus!=='ok')html+='<p class="source-details">BarentsWatch-punktvarselet kunne ikke bekreftes ved dette punktet. Eventuell reservekilde er oppgitt over.</p>';
         if(nearest) {
           const p=nearest.properties;
           html+=`<p>Nærmeste punkt: <b>${esc(num(p.waveHeight,'m'))}</b> signifikant bølgehøyde · ${esc(num(distance(data.point,nearest.geometry.coordinates),'km unna'))}.<br>Prognose for <b>${esc(time(p.forecastAt))}</b> · periode ${esc(num(p.wavePeriod,'s'))}.</p><p class="source-details">${points.length}${data.waves.truncated?'+':''} prognosepunkter i utsnittet. Modellkjøring ${esc(time(p.modelIssuedAt))}. Ikke målt bølgehøyde.</p>`;
-        } else html+=`<p>${data.waves?.available?'Ingen ferske, forhåndsdefinerte bølgepunkter i dette utsnittet. Punktprognosen vises over når den er tilgjengelig.':'Kartlaget med forhåndsdefinerte bølgepunkter kunne ikke hentes.'}</p>`;
+        } else html+=`<p>${data.waves?.available?'Ingen ferske, forhåndsdefinerte bølgepunkter i dette utsnittet.':'Kartlaget med forhåndsdefinerte bølgepunkter kunne ikke hentes.'} ${pointShown?'Punktvarselet for valgt punkt står over, under «Bølger ved sjøpunkt».':'Punktprognosen vises over når den er tilgjengelig.'}</p>`;
         html+='<p class="source-details">'+link('https://www.barentswatch.no/bolgevarsel/point/'+data.point.lon+'_'+data.point.lat,'Åpne samme punkt i BarentsWatch')+' · '+link('https://havvarsel.no/bade/'+data.point.lat+'/'+data.point.lon+'/14','Åpne samme punkt i Havvarsel')+'</p></div>';
         const current=data.activity?.current,history=data.activity?.history;
         const discarded=section=>Object.values(section?.discarded||{}).reduce((n,v)=>n+(finite(v)?v:0),0);
