@@ -6,7 +6,8 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);if(u.origin!==self.location.origin)return;
   if(u.pathname.startsWith('/api/')){e.respondWith(fetch(r));return;}
-  const isNavigation=r.mode==='navigate',networkFirst=isNavigation||['style','script'].includes(r.destination);
+  // Regulation and catalogue data must not be served stale while the network works.
+  const isNavigation=r.mode==='navigate',networkFirst=isNavigation||['style','script'].includes(r.destination)||u.pathname.startsWith('/data/');
   const fromNetwork=()=>fetch(r).then(response=>{
     if(response.ok&&response.type==='basic'){const clone=response.clone();caches.open(CACHE).then(c=>c.put(r,clone)).catch(()=>{});}
     return response;
