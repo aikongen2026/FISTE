@@ -69,6 +69,8 @@ Tokenet hentes med HTTPS POST til `https://id.barentswatch.no/connect/token`, fo
 
 Punktadapteren krever en fersk prognose og rapportert modellpunkt innen én kilometer. Den fjerner ikke et avvik ved å sette feil koordinater på resultatet. OpenAPI oppgir ikke om `totalMeanWaveDirection` er FRA eller MOT, og heller ikke modellutstedelsestid. Disse størrelsene blir derfor ikke oppfunnet eller blandet med MET-retningen. Høyde, periode og makshøyde hentes som én sammenhengende familie fra samme prognosetid.
 
+**Bølgeretning (rettet etter REV67):** Fordi BarentsWatch-retningen ikke kan brukes, ble «Bølger fra» vist som ukjent når punktvarselet ga høyden. Nå fylles bare retningen fra en kilde med dokumentert FRA-konvensjon: MET Oceanforecast (`sea_surface_wave_from_direction`, maks 15 km) og deretter Open-Meteo Marine (maks 20 km). Retningen må gjelde innen 90 minutter fra BarentsWatch-høydens prognosetid. Feltet får egen `fieldSources.waveDirection`, `directionFallback: true` og merknad, og kortet viser «annen kilde enn bølgehøyden». 0° er gyldig nord. Den rå `totalMeanWaveDirection` lagres som `waveDirectionRaw` og brukes aldri som kurs. `waveDirectionCheck` sammenligner den med FRA-referansen (`consistent-with-from` ≤ 45°, `consistent-with-to` ≥ 135°, ellers `inconclusive`) slik at konvensjonen kan avgjøres med ekte produksjonsdata.
+
 **Tilgangsbegrensning:** OAuth-flyten og punktresponsen er testet med simulerte HTTP-svar. En vellykket, autentisert produksjonsrespons er ikke verifisert. Bølgehøyden 0,4 m fra brukerens bilde er ikke hardkodet inn i appen. Uten konfigurert klient vises reserveproduktets faktiske verdi og kilde.
 
 ### MET og Kartverket

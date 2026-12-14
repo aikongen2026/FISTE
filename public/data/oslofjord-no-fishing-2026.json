@@ -1,0 +1,234 @@
+{
+ "regulation": {
+  "id": "FOR-2025-12-19-2889",
+  "title": "Forskrift om regulering av fiske i Oslofjorden",
+  "section": "§ 7 Fiskeforbudsområder",
+  "effectiveFrom": "2026-01-01",
+  "rule": "Alt fiske og alle andre former for høsting av fisk og skalldyr, også ved dykking, er forbudt hele året. Unntak (§ 8): barns krabbefiske med snøre og fjerning av stillehavsøsters.",
+  "seaTrout": "Miljødirektoratet: fiske etter laks og sjøørret med stang og håndsnøre er ikke tillatt i nullfiskeområdene fra 1. januar 2026.",
+  "url": "https://lovdata.no/dokument/SF/forskrift/2025-12-19-2889",
+  "currentVersionUrl": "https://www.fiskeridir.no/yrkesfiske/j-meldinger/j-168-2026",
+  "seaTroutUrl": "https://www.miljodirektoratet.no/aktuelt/fagmeldinger/2026/januar-2026/forbud-mot-fiske-etter-laks-og-sjoorret-i-oslofjorden/",
+  "officialLayer": "https://gis.fiskeridir.no/server/rest/services/FiskeridirWFS_vern/MapServer/37",
+  "retrievedAt": "2026-12-14",
+  "fallbackNote": "Reserve når Fiskeridirektoratets kartlag ikke svarer: koordinatpunktene i § 7 med rett linje der forskriften følger kystkonturen eller broer. Flaten mellom linjen og kysten, Løperen og Skjærhaldfjorden er bare entydig i det offisielle kartet; der regnes punktet som usikkert."
+ },
+ "areas": [
+  {
+   "id": "hvaler",
+   "name": "Hvaler",
+   "coastFrom": 29,
+   "coastTo": 1,
+   "coastNote": "Fra punkt 29 til punkt 1 følger grensen kystkonturen; i Skjelssundet og Asmalsund følger den broene. Løperen og Skjærhaldfjorden er bare vist på kartet.",
+   "points": [
+    {
+     "lat": 58.994833,
+     "lon": 11.080883
+    },
+    {
+     "lat": 58.982383,
+     "lon": 11.075383
+    },
+    {
+     "lat": 58.9774,
+     "lon": 11.066417
+    },
+    {
+     "lat": 58.96045,
+     "lon": 10.983183
+    },
+    {
+     "lat": 58.942283,
+     "lon": 10.917917
+    },
+    {
+     "lat": 58.948067,
+     "lon": 10.884583
+    },
+    {
+     "lat": 58.951733,
+     "lon": 10.805433
+    },
+    {
+     "lat": 58.9961,
+     "lon": 10.781833
+    },
+    {
+     "lat": 58.996717,
+     "lon": 10.78055
+    },
+    {
+     "lat": 59.004867,
+     "lon": 10.746033
+    },
+    {
+     "lat": 59.033333,
+     "lon": 10.803333
+    },
+    {
+     "lat": 59.025,
+     "lon": 10.848333
+    },
+    {
+     "lat": 59.028333,
+     "lon": 10.856667
+    },
+    {
+     "lat": 59.053333,
+     "lon": 10.811667
+    },
+    {
+     "lat": 59.076667,
+     "lon": 10.818333
+    },
+    {
+     "lat": 59.078333,
+     "lon": 10.806667
+    },
+    {
+     "lat": 59.055,
+     "lon": 10.783333
+    },
+    {
+     "lat": 59.04,
+     "lon": 10.748333
+    },
+    {
+     "lat": 59.019183,
+     "lon": 10.685117
+    },
+    {
+     "lat": 59.02,
+     "lon": 10.681667
+    },
+    {
+     "lat": 59.12525,
+     "lon": 10.6674
+    },
+    {
+     "lat": 59.130633,
+     "lon": 10.856217
+    },
+    {
+     "lat": 59.124683,
+     "lon": 10.868333
+    },
+    {
+     "lat": 59.1231,
+     "lon": 10.86705
+    },
+    {
+     "lat": 59.12295,
+     "lon": 10.866917
+    },
+    {
+     "lat": 59.122767,
+     "lon": 10.866717
+    },
+    {
+     "lat": 59.122583,
+     "lon": 10.866517
+    },
+    {
+     "lat": 59.122467,
+     "lon": 10.86635
+    },
+    {
+     "lat": 59.1222,
+     "lon": 10.86575
+    }
+   ]
+  },
+  {
+   "id": "faerder",
+   "name": "Færder",
+   "coastFrom": 15,
+   "coastTo": 1,
+   "coastNote": "Fra punkt 15 til punkt 1 følger grensen kystkonturen; i Bjørnebysundet, Ekenessundet og Vrengen følger den broene.",
+   "points": [
+    {
+     "lat": 59.240033,
+     "lon": 10.470183
+    },
+    {
+     "lat": 59.24305,
+     "lon": 10.4835
+    },
+    {
+     "lat": 59.248317,
+     "lon": 10.48325
+    },
+    {
+     "lat": 59.250867,
+     "lon": 10.487767
+    },
+    {
+     "lat": 59.248133,
+     "lon": 10.49395
+    },
+    {
+     "lat": 59.240217,
+     "lon": 10.499917
+    },
+    {
+     "lat": 59.241233,
+     "lon": 10.506583
+    },
+    {
+     "lat": 59.249717,
+     "lon": 10.51915
+    },
+    {
+     "lat": 59.204333,
+     "lon": 10.579017
+    },
+    {
+     "lat": 59.16075,
+     "lon": 10.625983
+    },
+    {
+     "lat": 59.006567,
+     "lon": 10.5131
+    },
+    {
+     "lat": 59.008317,
+     "lon": 10.349833
+    },
+    {
+     "lat": 59.036583,
+     "lon": 10.33475
+    },
+    {
+     "lat": 59.075883,
+     "lon": 10.363667
+    },
+    {
+     "lat": 59.07425,
+     "lon": 10.392367
+    }
+   ]
+  },
+  {
+   "id": "indre-oslofjord",
+   "name": "Indre Oslofjord",
+   "lineOnly": true,
+   "coastNote": "Linjen mellom punkt 1 og 2 i Drøbaksundet er sørgrensen; hele fjorden innenfor (nord for) linjen er fiskeforbudsområde.",
+   "points": [
+    {
+     "lat": 59.415633,
+     "lon": 10.497733
+    },
+    {
+     "lat": 59.418783,
+     "lon": 10.5904
+    }
+   ],
+   "uncertainBox": {
+    "south": 59.4,
+    "north": 59.95,
+    "west": 10.45,
+    "east": 10.9
+   }
+  }
+ ]
+}
