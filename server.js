@@ -131,9 +131,21 @@ function createBoundedCache({ maxEntries = 220, now = Date.now } = {}) {
 }
 
 const cache = createBoundedCache();
+// Long analyses mostly await cache hits, which resolve as microtasks and never
+// let Node serve other sockets. On a 0.1 CPU instance that starved /api/health
+// past Render's 5 s check and the instance was restarted (503). The heartbeat
+// only runs when the event loop turns; if it is stale, hand the loop over once.
+let lastLoopTurn=Date.now();
+setInterval(()=>{lastLoopTurn=Date.now();},25).unref();
+const EVENT_LOOP_SLICE_MS=60;
+function yieldIfBusy(){
+  if(Date.now()-lastLoopTurn<EVENT_LOOP_SLICE_MS)return null;
+  return new Promise(resolve=>setImmediate(()=>{lastLoopTurn=Date.now();resolve();}));
+}
 // Coalesce overlapping calls for the same upstream data instead of fetching it twice.
 const pendingCache = new Map();
 async function cached(key, ttlMs, producer) {
+  const pause = yieldIfBusy(); if (pause) await pause;
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
   if(pendingCache.has(key))return pendingCache.get(key);
@@ -1878,6 +1890,7 @@ async function getOsmPngTile(x, y, z) {
   });
 }
 async function isWater(lat, lon, zoom = 14) {
+  const pause = yieldIfBusy(); if (pause) await pause;
   const z = clamp(Math.round(zoom), 13, 15); const tile = lonLatToTile(lon, lat, z); const png = await getOsmPngTile(tile.xi, tile.yi, z);
   let votes = 0;
   for (const [dx,dy] of [[0,0],[2,0],[-2,0],[0,2],[0,-2]]) {
