@@ -924,7 +924,7 @@ function marineKind(kind) {
 function marineEvidence(marine,key) {
   if(!Number.isFinite(marine?.[key]))return '';
   const meta=marine.fieldMetadata?.[key]||{};
-  return `${marineKind(meta.kind)} · ${marine.fieldSources?.[key]||marine.source||'Ukjent kilde'} · ${formatSourceTime(marine.fieldTimes?.[key]||marine.observedAt)}${Number.isFinite(meta.distanceKm)?' · '+meta.distanceKm.toLocaleString('nb-NO',{maximumFractionDigits:2})+' km fra kildepunkt':''}${meta.directionFallback?' · annen kilde enn bølgehøyden':''}`;
+  return `${marineKind(meta.kind)} · ${marine.fieldSources?.[key]||marine.source||'Ukjent kilde'} · ${formatSourceTime(marine.fieldTimes?.[key]||marine.observedAt)}${Number.isFinite(meta.distanceKm)?' · '+meta.distanceKm.toLocaleString('nb-NO',{maximumFractionDigits:2})+' km fra kildepunkt':''}${meta.directionFallback?' · annen kilde enn bølgehøyden':''}${meta.qualifier==='zero-without-period'?' · 0 m uten bølgeperiode i modellen, ikke en måling':''}`;
 }
 function renderMarine(marine,moon) {
   const card=$('marineCard');
