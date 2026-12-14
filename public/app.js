@@ -928,7 +928,7 @@ function marineKind(kind) {
 function marineEvidence(marine,key) {
   if(!Number.isFinite(marine?.[key]))return '';
   const meta=marine.fieldMetadata?.[key]||{};
-  return `${marineKind(meta.kind)} · ${marine.fieldSources?.[key]||marine.source||'Ukjent kilde'} · ${formatSourceTime(marine.fieldTimes?.[key]||marine.observedAt)}${Number.isFinite(meta.distanceKm)?' · '+meta.distanceKm.toLocaleString('nb-NO',{maximumFractionDigits:2})+' km fra kildepunkt':''}`;
+  return `${marineKind(meta.kind)} · ${marine.fieldSources?.[key]||marine.source||'Ukjent kilde'} · ${formatSourceTime(marine.fieldTimes?.[key]||marine.observedAt)}${Number.isFinite(meta.distanceKm)?' · '+meta.distanceKm.toLocaleString('nb-NO',{maximumFractionDigits:2})+' km fra kildepunkt':''}${meta.directionFallback?' · annen kilde enn bølgehøyden':''}`;
 }
 function renderMarine(marine,moon) {
   const card=$('marineCard');

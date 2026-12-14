@@ -1895,19 +1895,28 @@ function candidateGrid(west,south,east,north,fishType='sjoorret') {
 }
 // Whole-area depth samples: bounded to at most four batches, cached separately
 // from weather and ranking; no shoreline requirement for confirmed sea cells.
-async function marineSearchCells(bounds){
+// A failed Kartverket grid lookup is remembered briefly. Without this every
+// request repeated up to three slow attempts (12+15+18 s) before falling back.
+const marineSearchFailures=new Map(),MARINE_SEARCH_FAILURE_TTL_MS=10*60*1000;
+async function marineSearchCells(bounds,{fetchBatch=points=>kartverketPointBatch(points,{attempts:2,timeoutMs:6000}),now=Date.now}={}){
   const plan=marineStructure.gridPlan(bounds);
   const key='marine-search-v52:'+['west','south','east','north'].map(k=>bounds[k].toFixed(5)).join(',')+':'+plan.rows+'x'+plan.cols;
-  return cached(key,6*60*60*1000,async()=>{
+  const failure=marineSearchFailures.get(key);
+  if(failure&&now()-failure.at<MARINE_SEARCH_FAILURE_TTL_MS)throw new Error(failure.message);
+  marineSearchFailures.delete(key);
+  try{return await cached(key,6*60*60*1000,async()=>{
     const batches=[];for(let i=0;i<plan.points.length;i+=50)batches.push(plan.points.slice(i,i+50));
-    const settled=await Promise.allSettled(batches.map(kartverketPointBatch));
+    const settled=await Promise.allSettled(batches.map(batch=>fetchBatch(batch)));
     const cells=[];settled.forEach((result,i)=>{if(result.status!=='fulfilled')return;result.value.forEach((p,j)=>{
       const v=classifyKartverketHeight(p);cells.push({...batches[i][j],...v,dataSource:String(p?.datakilde||p?.dataKilde||'')});
     });});
     const valid=cells.filter(c=>c.isSea||c.isLand).length;
     if(valid<Math.max(1,Math.ceil(plan.points.length*.65)))throw new Error('For få lokale dybde-/landprøver fra Kartverket');
     return {plan,cells,valid};
-  });
+  });}catch(error){
+    if(marineSearchFailures.size>200)marineSearchFailures.clear();
+    marineSearchFailures.set(key,{at:now(),message:error.message||String(error)});throw error;
+  }
 }
 async function verifiedCastSuggestion(point,primaryBearing,zoom,checkWater=isWater){
   if(!Number.isFinite(primaryBearing))return null;
@@ -1963,7 +1972,11 @@ async function shorePointConfirmed(point,{freshwater=false,area=null,zoom=15,che
 // Regional providers are shared across at most three points. Havvarsel is then
 // queried at each fishing point: an 800 m grid boundary can pass between two
 // points less than 250 m apart. Bounded concurrency avoids a request burst.
-async function marineForZones(zones,fallback,fetchMarine=marine,refineMarine=null){
+// Per-point refinement has a total time budget. Points that are not refined in
+// time keep the validated regional values, so a slow upstream (BarentsWatch,
+// Havvarsel) can delay the zone list by at most budgetMs instead of N×timeout.
+const ZONE_MARINE_BUDGET_MS=Number(process.env.ZONE_MARINE_BUDGET_MS)||7000,ZONE_MARINE_POINT_TIMEOUT_MS=4000;
+async function marineForZones(zones,fallback,fetchMarine=marine,refineMarine=null,{budgetMs=ZONE_MARINE_BUDGET_MS,concurrency=4}={}){
   const cells=new Map(),cellKey=p=>p.lat.toFixed(2)+','+p.lon.toFixed(2),pointKey=p=>p.lat.toFixed(4)+','+p.lon.toFixed(4);
   for(const zone of zones){
     const p=zone.marker,key=cellKey(p);
@@ -1972,18 +1985,22 @@ async function marineForZones(zones,fallback,fetchMarine=marine,refineMarine=nul
   }
   await Promise.all(cells.values());
   const regional=new Map();for(const [key,value] of cells)regional.set(key,await value);
-  const refine=refineMarine||(fetchMarine===marine?(base,point)=>marineConditionsProvider.refineForPoint(base,point,{cached,fetchJson:conditionFetch.fetchJson,userAgent:MET_USER_AGENT,barentsWatchClient}):null);
+  const refine=refineMarine||(fetchMarine===marine?(base,point)=>marineConditionsProvider.refineForPoint(base,point,{cached,fetchJson:conditionFetch.fetchJson,userAgent:MET_USER_AGENT,barentsWatchClient,timeoutMs:ZONE_MARINE_POINT_TIMEOUT_MS}):null);
   const exact=new Map(),queue=[...new Map(zones.slice(0,MAX_ZONE_COUNT).map(z=>[pointKey(z.marker),z.marker])).entries()];
-  let cursor=0;
-  await Promise.all(Array.from({length:Math.min(3,queue.length)},async()=>{
-    while(cursor<queue.length){
+  const regionalAt=point=>{const local=marineConditionsProvider.revalidateForPoint(regional.get(cellKey(point))||fallback,point);return local?.available?local:null;};
+  let cursor=0,expired=false,timer=null;
+  const deadline=new Promise(resolve=>{timer=setTimeout(()=>{expired=true;resolve();},Math.max(0,budgetMs));});
+  const workers=Promise.all(Array.from({length:Math.min(Math.max(1,concurrency),queue.length)},async()=>{
+    while(!expired&&cursor<queue.length){
       const [key,point]=queue[cursor++],base=regional.get(cellKey(point))||fallback;
       let local;
       try{local=refine?await refine(base,point):marineConditionsProvider.revalidateForPoint(base,point);}
       catch{local=marineConditionsProvider.revalidateForPoint(base,point);}
-      exact.set(key,local?.available?local:null);
+      if(!expired)exact.set(key,local?.available?local:null);
     }
   }));
+  try{await Promise.race([workers,deadline]);}finally{clearTimeout(timer);expired=true;}
+  for(const [key,point] of queue)if(!exact.has(key))exact.set(key,regionalAt(point));
   return zone=>exact.get(pointKey(zone.marker))||null;
 }
 async function generateZones({west,south,east,north,zoom}, currentWeather, selectedFishType='sjoorret', options={}) {
