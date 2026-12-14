@@ -1392,16 +1392,26 @@ async function fetchNominatimWater({west,south,east,north}) {
     return parseNominatimWater(await getJsonHttps(`https://nominatim.openstreetmap.org/reverse?${params}`,9000));
   });
 }
+// Overpass mirrors may answer 200 with an XML/HTML error page or a JSON
+// "remark" runtime error. Treat both as a failed source, never as map data.
+const OVERPASS_ENDPOINTS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+function parseOverpassJson(text){
+  const body=String(text??'').trim();
+  if(!body.startsWith('{'))throw new Error('OSM/Overpass svarte med en feilside i stedet for kartdata');
+  let json;try{json=JSON.parse(body);}catch{throw new Error('OSM/Overpass sendte ufullstendige kartdata');}
+  if(typeof json.remark==='string'&&/runtime error|timed out|out of memory|rate/i.test(json.remark))throw new Error('OSM/Overpass fikk tidsavbrudd');
+  return json;
+}
 async function fetchFreshwaterAreas({west,south,east,north}) {
   const key=`freshwater:${west.toFixed(3)},${south.toFixed(3)},${east.toFixed(3)},${north.toFixed(3)}`;
   return cached(key,30*60*1000,async()=>{
     const query=`[out:json][timeout:18];(way["natural"="water"](${south},${west},${north},${east});relation["natural"="water"](${south},${west},${north},${east});way["water"~"lake|reservoir|pond|river|stream|basin"](${south},${west},${north},${east});relation["water"~"lake|reservoir|pond|river|stream|basin"](${south},${west},${north},${east});way["waterway"="riverbank"](${south},${west},${north},${east});relation["waterway"="riverbank"](${south},${west},${north},${east}););out geom;`;
-    const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+    const endpoints=OVERPASS_ENDPOINTS;
     let lastError=null;
     for(const endpoint of endpoints) {
       try {
         const text=await postFormText(endpoint,{data:query},14000);
-        return parseFreshwaterAreas(JSON.parse(text));
+        return parseFreshwaterAreas(parseOverpassJson(text));
       } catch(error) { lastError=error; }
     }
     throw lastError||new Error('OSM ferskvannskontroll svarte ikke');
@@ -1934,6 +1944,31 @@ async function terrainShoreCandidates(bounds,{sample=kartverketPointBatch}={}){
     return {points:shoreAccess.terrainCandidates(edges,refined,bounds),samples:cells.length+points.length};
   });
 }
+// Last-resort shore fallback when both Kartverket and Overpass fail: the OSM
+// map-tile water mask. A water sample counts only when a land pixel lies within
+// 50 m; the cast origin is that land sample, so the 60 m cast limit holds.
+async function maskShoreCandidates(bounds,{checkWater=isWater,zoom=15,maxSamples=144,maxPoints=120}={}){
+  const {west,south,east,north}=bounds;
+  const widthM=distanceMeters(south,west,south,east),heightM=distanceMeters(south,west,north,west);
+  const step=Math.max(40,Math.sqrt(Math.max(1,widthM*heightM)/maxSamples));
+  const rows=Math.max(1,Math.min(40,Math.floor(heightM/step))),cols=Math.max(1,Math.min(40,Math.floor(widthM/step)));
+  const z=Math.max(15,Math.round(zoom)),out=[],seen=new Set();
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const p={lat:south+(north-south)*(r+.5)/rows,lon:west+(east-west)*(c+.5)/cols};
+    if(isNearOfficialNoFishingZone(p.lat,p.lon)||!(await checkWater(p.lat,p.lon,z)))continue;
+    let best=null;
+    for(const d of [10,20,30,40,50]){
+      for(let b=0;b<360;b+=45){const q=destinationPoint(p.lat,p.lon,b,d);if(!(await checkWater(q.lat,q.lon,z))){best={origin:q,distanceM:d};break;}}
+      if(best)break;
+    }
+    if(!best||best.distanceM<15)continue;
+    const key=p.lat.toFixed(5)+','+p.lon.toFixed(5);if(seen.has(key))continue;seen.add(key);
+    const point={...p,shore:{origin:{lat:best.origin.lat,lon:best.origin.lon},distanceM:shoreAccess.distance(best.origin,p),bearing:shoreAccess.bearing(best.origin,p),source:'OpenStreetMap vannmaske (kartfliser)',method:'water-mask',estimated:true},group:out.length};
+    if(shoreAccess.validShore(point))out.push(point);
+    if(out.length>=maxPoints)return out;
+  }
+  return out;
+}
 // OSM coastline geometry defines the alternate cast origin.
 async function fetchShoreLines(bounds){
   const {west,south,east,north}=bounds;
@@ -1943,8 +1978,8 @@ async function fetchShoreLines(bounds){
   return cached('shore54:'+box,6*3600000,async()=>{
     const query='[out:json][timeout:10];way["natural"="coastline"]('+box+');out geom;';
     let lastError;
-    for(const endpoint of ['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
-      try{const json=JSON.parse(await postFormText(endpoint,{data:query},12000));
+    for(const endpoint of OVERPASS_ENDPOINTS){
+      try{const json=parseOverpassJson(await postFormText(endpoint,{data:query},12000));
         return (json.elements||[]).filter(x=>x.type==='way'&&Array.isArray(x.geometry)).map(x=>x.geometry.map(p=>({lat:p.lat,lon:p.lon})));
       }catch(error){lastError=error;}
     }
@@ -2066,6 +2101,12 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
         shoreCandidates=shoreAccess.shorelineSamples(lines,bounds,{bothSides:freshwater,maxPoints:120});if(shoreCandidates.length){shoreError=null;shoreSource=freshwater?'NVE/OSM vanngeometri':'OpenStreetMap kystlinje';}
         else shoreError=(shoreError?shoreError+' · ':'')+'Ingen kartlagt vannkant i valgt utsnitt.';
       }catch(error){shoreError=(shoreError?shoreError+' · ':'')+'Kystlinje: '+(error.message||String(error));}
+    }
+    if(!shoreCandidates.length&&!freshwater){
+      try{
+        shoreCandidates=(await maskShoreCandidates(bounds,{zoom})).filter(p=>!base||!radiusM||distanceMeters(base.lat,base.lon,p.lat,p.lon)<=radiusM);
+        if(shoreCandidates.length)shoreSource='OpenStreetMap vannmaske (reserve)';
+      }catch(error){shoreError=(shoreError?shoreError+' · ':'')+'Vannmaske: '+(error.message||String(error));}
     }
     if(shoreCandidates.length)shoreError=null;
   }
@@ -2194,11 +2235,11 @@ async function boatRamps({west,south,east,north}) {
   const key=`ramps:${west.toFixed(2)},${south.toFixed(2)},${east.toFixed(2)},${north.toFixed(2)}`;
   return cached(key,30*60*1000,async()=>{
     const query=`[out:json][timeout:12];(node[\"leisure\"=\"slipway\"](${south},${west},${north},${east});way[\"leisure\"=\"slipway\"](${south},${west},${north},${east});relation[\"leisure\"=\"slipway\"](${south},${west},${north},${east}););out center tags;`;
-    const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+    const endpoints=OVERPASS_ENDPOINTS;
     let lastError=null;
     for(const endpoint of endpoints){
       try{
-        const json=JSON.parse(await postFormText(endpoint,{data:query},14000));
+        const json=parseOverpassJson(await postFormText(endpoint,{data:query},14000));
         const ramps=(json.elements||[]).map(item=>{const lat=Number(item.lat??item.center?.lat),lon=Number(item.lon??item.center?.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;return {id:`${item.type}/${item.id}`,lat,lon,name:item.tags?.name||'Båtrampe / slip',access:item.tags?.access||null,fee:item.tags?.fee||null,surface:item.tags?.surface||null,source:'OpenStreetMap'};}).filter(Boolean).slice(0,80);
         return {ramps,source:'OpenStreetMap',generatedAt:new Date().toISOString()};
       }catch(error){lastError=error;}
@@ -2901,4 +2942,4 @@ function startServer(port=PORT, host=process.env.HOST || undefined) {
   });
 }
 if(require.main===module) startServer();
-module.exports={nearestSolar,measuredConditions,coastalContext,chooseDiverseSeaTrout,seaTroutPhotoTraits,seaTroutColourGroup,eligiblePhotographedLures,rankPhotographedLures,terrainShoreCandidates,shorePointConfirmed,marineForZones,marineSearchCells,verifiedCastSuggestion,generateZones,destinationPoint,solarLightProfile,resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
+module.exports={parseOverpassJson,maskShoreCandidates,nearestSolar,measuredConditions,coastalContext,chooseDiverseSeaTrout,seaTroutPhotoTraits,seaTroutColourGroup,eligiblePhotographedLures,rankPhotographedLures,terrainShoreCandidates,shorePointConfirmed,marineForZones,marineSearchCells,verifiedCastSuggestion,generateZones,destinationPoint,solarLightProfile,resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
