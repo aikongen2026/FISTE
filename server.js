@@ -8,6 +8,7 @@ const nibioObs=require('./lib/nibio-observations');
 const marineConditionsProvider=require('./lib/marine-conditions');
 const coastalContext=require('./lib/coastal-context');
 const conditionFetch=require('./lib/condition-fetch');
+const oslofjordNoFishing=require('./lib/oslofjord-no-fishing');
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
@@ -100,6 +101,8 @@ function localDistanceToSegmentM(lat,lon,a,b) {
 
 function isNearOfficialNoFishingZone(lat,lon) {
   if(!Number.isFinite(lat)||!Number.isFinite(lon)) return false;
+  // Fiskeforbudsområdene i Oslofjorden (FOR-2025-12-19-2889 § 7) gjelder alle arter hele året.
+  if(oslofjordNoFishing.statusAt(lat,lon).inside) return true;
   // renderBoundary only controls drawing on the map. The legal hard filter must
   // cover every zone in the loaded regulation, also when the line is not drawn.
   return OFFICIAL_NO_FISHING_ZONES.some(zone=>{
@@ -523,14 +526,17 @@ function marineHabitatAtPoint(lat,lon,context){
   return result;
 }
 function legalStatusForPoint(lat,lon){
+  const fjord=oslofjordNoFishing.statusAt(lat,lon),fjordRule=oslofjordNoFishing.DATA.regulation;
+  if(fjord.inside) return {blocked:true,uncertain:false,status:'Fiskeforbudsområde i Oslofjorden – alt fiske forbudt hele året',name:fjord.area,sourceRef:fjordRule.section,url:fjordRule.url,regulationId:fjordRule.id,geometrySource:fjord.source==='official'?'Fiskeridirektoratets kartlag':'Koordinatpunktene i § 7 (reserve)',caveat:fjordRule.rule+' '+fjordRule.seaTrout};
   const zone=OFFICIAL_NO_FISHING_ZONES.find(item=>{
     if(!Array.isArray(item.outerBoundary)||item.outerBoundary.length<2) return false;
     const buffer=Math.max(160,Math.min(900,item.lengthM*.55));
     return localDistanceToSegmentM(lat,lon,item.outerBoundary[0],item.outerBoundary.at(-1))<=buffer;
   });
   const regulation=OFFICIAL_RESTRICTION_DATA.regulation||{};
-  if(zone) return {blocked:true,status:'Helårsforbud i innlastet regionalt lag',name:zone.name,sourceRef:zone.sourceRef,url:regulation.url||null,regulationId:regulation.id||null,caveat:zone.legalText||'Kontroller alltid gjeldende forskrift.'};
-  return {blocked:false,status:'Ingen kjent helårsforbud i innlastet regionalt lag',name:null,sourceRef:null,url:regulation.url||null,regulationId:regulation.id||null,caveat:'Hardfilteret dekker den innlastede regionale forskriften. Lokale regler utenfor dette laget må fortsatt kontrolleres.'};
+  if(zone) return {blocked:true,uncertain:false,status:'Helårsforbud i innlastet regionalt lag',name:zone.name,sourceRef:zone.sourceRef,url:regulation.url||null,regulationId:regulation.id||null,caveat:zone.legalText||'Kontroller alltid gjeldende forskrift.'};
+  if(fjord.uncertain) return {blocked:false,uncertain:true,status:'Kan ligge i fiskeforbudsområdet '+fjord.area+' – kontroller offisielt kart',name:fjord.area,sourceRef:fjordRule.section,url:fjordRule.url,regulationId:fjordRule.id,geometrySource:'Koordinatpunktene i § 7 (reserve)',caveat:'Fiskeridirektoratets kartlag svarte ikke. Grensen langs kysten, Løperen og Skjærhaldfjorden kan bare avgjøres i det offisielle kartet. '+fjordRule.rule};
+  return {blocked:false,uncertain:false,status:'Ingen kjent helårsforbud i innlastet regionalt lag',name:null,sourceRef:null,url:regulation.url||null,regulationId:regulation.id||null,caveat:'Hardfilteret dekker munningssonene i den innlastede regionale forskriften og fiskeforbudsområdene i Oslofjorden. Lokale regler utenfor dette laget må fortsatt kontrolleres.'};
 }
 function classifyDepthProfile(samples=[]){
   const valid=samples.filter(s=>Number.isFinite(s.meters));
@@ -2225,8 +2231,9 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
     delete zone._point; delete zone._coast; delete zone._exposure; delete zone._hour; delete zone._measuredStructure; delete zone._freshwaterName;
   }));
   zones.sort((a,b)=>b.score-a.score||b.analysis.confidence-a.analysis.confidence);
+  const uncertainLegal=zones.filter(z=>z.legal?.uncertain).length;
   const nveDepthServiceFailure=freshwaterDepthError&&!/har ikke registrert oppmålt dybdekart|Fant ikke et NVE-vann|for lite NVE-dybdedata|for lite målegeometri/i.test(freshwaterDepthError);
-  const warning=[landMode&&shoreError?'Landfiske: '+shoreError+' Ingen punkter uten bekreftet strandlinje.':null,landMode&&!zones.length&&!shoreError?'Ingen kastbare vannpunkter bekreftet innen 60 m fra kartlagt land.':null,marineGridError?'Kartverkets lokale dybdeprøver mangler; bruker kystnær reserveanalyse, ikke verifisert analyse av frittliggende grunner.':null,maskError?'Vannmasken svarte ikke; prøv igjen om litt.':null,freshwaterMaskError&&!freshwaterAreas.length?'Vanngeometrien kunne ikke bekreftes akkurat nå.':null,freshwater&&nveDepthServiceFailure?'NVE-dybdetjenesten svarte ikke; analysen fortsetter uten dybde.':null,restrictedWaters?`${restrictedWaters} kandidat(er) i kjent helårsforbud ble hardfiltrert bort.`:null,depthError?'Dybde/struktur er midlertidig ufullstendig for noen soner.':null,habitatError?'Marine habitatdata svarte ikke; analysen fortsetter uten dette laget.':null].filter(Boolean).join(' ')||null;
+  const warning=[landMode&&shoreError?'Landfiske: '+shoreError+' Ingen punkter uten bekreftet strandlinje.':null,landMode&&!zones.length&&!shoreError?'Ingen kastbare vannpunkter bekreftet innen 60 m fra kartlagt land.':null,marineGridError?'Kartverkets lokale dybdeprøver mangler; bruker kystnær reserveanalyse, ikke verifisert analyse av frittliggende grunner.':null,maskError?'Vannmasken svarte ikke; prøv igjen om litt.':null,freshwaterMaskError&&!freshwaterAreas.length?'Vanngeometrien kunne ikke bekreftes akkurat nå.':null,freshwater&&nveDepthServiceFailure?'NVE-dybdetjenesten svarte ikke; analysen fortsetter uten dybde.':null,restrictedWaters?`${restrictedWaters} kandidat(er) i kjent helårsforbud ble hardfiltrert bort.`:null,uncertainLegal?`${uncertainLegal} sone(r) kan ligge i et fiskeforbudsområde i Oslofjorden; det offisielle kartet svarte ikke. Kontroller før fiske.`:null,depthError?'Dybde/struktur er midlertidig ufullstendig for noen soner.':null,habitatError?'Marine habitatdata svarte ikke; analysen fortsetter uten dette laget.':null].filter(Boolean).join(' ')||null;
   const source=landMode&&shoreSource?`${shoreSource} + MET Norway${marineConditions?' + '+marineConditions.source:''}`:freshwater?`${freshwaterLookup} + MET Norway${freshwaterBathy?' + NVE Dybdekart (automatisk)':''}`:`${marineGrid?'Kartverket lokale dybdeprøver':'OSM vannmaske + EMODnet dybde/struktur'} + MET Norway${marineConditions?' + '+marineConditions.source:''}${habitatContext?.available?' + Miljødirektoratet/Fiskeridirektoratet habitat':''}`;
   const searchPoint=base??{lat:(south+north)/2,lon:(west+east)/2};
   const searchArea=freshwaterAtPoint(searchPoint.lat,searchPoint.lon,freshwaterAreas);
@@ -2819,9 +2826,11 @@ async function optionalBathyRaster(kind,bounds){
   }catch(error){return {available:false,source:meta.label,reason:'Kartkilden svarte ikke eller laget kunne ikke identifiseres'};}
 }
 
+function refreshOslofjordNoFishing(){return oslofjordNoFishing.refresh({cached,fetchJson,userAgent:MET_USER_AGENT});}
 async function handleApi(req,res,url) {
   try {
-    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,buildCommit:process.env.RENDER_GIT_COMMIT||null,runtime:process.version,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,photoReviewedLureMatchingV60:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,shoreTerrainFallbackV55:true,bathymetryOverlayV56:true,distinctBathymetryModesV62:true,seaTroutLibraryV63:true,seaTroutReferenceCount:require('./lib/sea-trout-reference').profiles.length,localObservationsV54:true,regionalWindFieldV54:true,localWeatherSourcesV65:true,localConditionsV67:true,havvarselV67:true,kartverketWaterLevelV67:true,barentsWatchConfigured:barentsWatchClient.configured,barentsWatchV66:true,metAlertsV66:true,metOceanforecastV66:true,nibioSolarV66:true,frostConfigured:Boolean(String(process.env.FROST_CLIENT_ID||'').trim()),absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY)});
+    if(url.pathname==='/api/no-fishing-areas'){await refreshOslofjordNoFishing();return send(res,200,oslofjordNoFishing.geoJson(),'application/json; charset=utf-8',{'Cache-Control':'public, max-age=600'});}
+    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,buildCommit:process.env.RENDER_GIT_COMMIT||null,runtime:process.version,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,photoReviewedLureMatchingV60:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,shoreTerrainFallbackV55:true,bathymetryOverlayV56:true,distinctBathymetryModesV62:true,seaTroutLibraryV63:true,seaTroutReferenceCount:require('./lib/sea-trout-reference').profiles.length,localObservationsV54:true,regionalWindFieldV54:true,localWeatherSourcesV65:true,localConditionsV67:true,havvarselV67:true,kartverketWaterLevelV67:true,barentsWatchConfigured:barentsWatchClient.configured,barentsWatchV66:true,metAlertsV66:true,metOceanforecastV66:true,nibioSolarV66:true,frostConfigured:Boolean(String(process.env.FROST_CLIENT_ID||'').trim()),absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY),oslofjordNoFishing:oslofjordNoFishing.status()});
     if(url.pathname==='/api/weather') {
       const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon'));
       if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<57||lat>72||lon<3||lon>32) return send(res,400,{error:'Ugyldig lat/lon for Norge'});
@@ -2907,6 +2916,7 @@ async function handleApi(req,res,url) {
       tasks.push(waterStationsForSearch(searchLat,searchLon,freshwater).then(stations=>{waterStations=stations;}));
       const frostId=String(process.env.FROST_CLIENT_ID||'').trim();const frostHeaders=frostId?{'User-Agent':MET_USER_AGENT,Authorization:'Basic '+Buffer.from(frostId+':').toString('base64')}:null;
       tasks.push(measuredConditions({lat:searchLat,lon:searchLon},{frostHeaders,freshwater}).then(v=>{observations=v;}).catch(()=>{}));
+      if(allMode||!isFreshwaterFish(fishSelection)) tasks.push(refreshOslofjordNoFishing());
       if(allMode||!isFreshwaterFish(fishSelection)) tasks.push(marine(lat,lon).then(value=>{marineConditions=value;}).catch(()=>{marineWarning='Marine modelldata er midlertidig utilgjengelig; score beregnes uten sjøtemperatur, bølger, strøm og tidevann.';}));
       if(freshwater&&NVE_API_KEY) {
         tasks.push(nveHydrology(lat,lon).then(value=>{if(value?.available)hydrologyConditions={waterTemp:value.waterTemp?.value??null,waterLevel:value.stage?.value??null,discharge:value.discharge?.value??null,hydrologyStation:value.stationName||null};}).catch(()=>{}));
