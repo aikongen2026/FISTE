@@ -2875,9 +2875,18 @@ async function optionalBathyRaster(kind,bounds){
 }
 
 function refreshOslofjordNoFishing(){return oslofjordNoFishing.refresh({cached,fetchJson,userAgent:MET_USER_AGENT});}
+// The legal geometry must not wait for the first zone analysis: load it at startup and
+// refresh it in the background so /api/health reports the real source and any error.
+const OSLOFJORD_REFRESH_MS=6*60*60*1000;
+function startOslofjordNoFishingRefresh(){
+  refreshOslofjordNoFishing().then(status=>{if(!status.official)console.warn('Oslofjord fiskeforbudsområder: bruker § 7-reserve:',status.error);}).catch(()=>{});
+  const timer=setInterval(()=>{refreshOslofjordNoFishing().catch(()=>{});},OSLOFJORD_REFRESH_MS);timer.unref?.();
+  return timer;
+}
 async function handleApi(req,res,url) {
   try {
     if(url.pathname==='/api/no-fishing-areas'){await refreshOslofjordNoFishing();return send(res,200,oslofjordNoFishing.geoJson(),'application/json; charset=utf-8',{'Cache-Control':'public, max-age=600'});}
+    if(url.pathname==='/api/health'){if(!oslofjordNoFishing.status().attemptedAt)refreshOslofjordNoFishing().catch(()=>{});}
     if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,buildCommit:process.env.RENDER_GIT_COMMIT||null,runtime:process.version,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,photoReviewedLureMatchingV60:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,shoreTerrainFallbackV55:true,bathymetryOverlayV56:true,distinctBathymetryModesV62:true,seaTroutLibraryV63:true,seaTroutReferenceCount:require('./lib/sea-trout-reference').profiles.length,localObservationsV54:true,regionalWindFieldV54:true,localWeatherSourcesV65:true,localConditionsV67:true,havvarselV67:true,kartverketWaterLevelV67:true,barentsWatchConfigured:barentsWatchClient.configured,barentsWatchV66:true,metAlertsV66:true,metOceanforecastV66:true,nibioSolarV66:true,frostConfigured:Boolean(String(process.env.FROST_CLIENT_ID||'').trim()),absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY),oslofjordNoFishing:oslofjordNoFishing.status()});
     if(url.pathname==='/api/weather') {
       const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon'));
@@ -2998,6 +3007,7 @@ function createServer() {
 }
 function startServer(port=PORT, host=process.env.HOST || undefined) {
   const server = createServer();
+  startOslofjordNoFishingRefresh();
   return server.listen(port, host, () => {
     console.log(`Fiste guiden kjører på http://${host || 'localhost'}:${server.address().port}`);
   });
