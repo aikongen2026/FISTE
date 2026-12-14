@@ -154,7 +154,7 @@ async function start(page) {
   await expect(page.getByRole('heading', { name: 'Testvik' })).toBeVisible();
   await expect(page.locator('#coastalPanel')).toHaveAttribute('open', '');
   await expect(page.locator('#coastalStatus')).toContainText('Kontrollert');
-  // REV68: kystpanelet ligger under Forhold-fanen.
+  // REV69: kystpanelet ligger under Forhold-fanen.
   await page.locator('#sheetTabs [data-tab="forhold"]').click();
 }
 
@@ -175,7 +175,7 @@ test('coastal context escapes alert text and displays forecast provenance and re
   await expect(alerts.getByRole('heading')).toHaveText(headline);
   await expect(alerts.locator('img, script, svg')).toHaveCount(0);
   await expect(page.locator('body')).not.toHaveAttribute('data-coastal-injected', '1');
-  // REV68: bunnarket kan animere høyden; mål begge boksene i samme bilde.
+  // REV69: bunnarket kan animere høyden; mål begge boksene i samme bilde.
   const [alertBox, selectedBox] = await page.evaluate(() => ['coastalAlerts', 'selectedZoneCard']
     .map(id => { const r = document.getElementById(id).getBoundingClientRect(); return { y: r.y, height: r.height }; }));
   // CSS order can differ from DOM order, especially in the mobile flex layout.
@@ -215,6 +215,8 @@ test('coastal context escapes alert text and displays forecast provenance and re
   await expect(page.locator('#map .leaflet-popup')).toContainText('Eldre registrering · ikke nylig bekreftet');
   await expect(page.locator('#map .leaflet-popup')).toContainText('posisjonen kan være forsinket');
   await page.locator('#map .leaflet-popup-close-button').click();
+  // Leaflet fjerner en lukket popup først etter 200 ms fade; vent til den er borte.
+  await expect(page.locator('#map .leaflet-popup')).toHaveCount(0);
   await page.locator('#coastalGearToggle').click();
   await expect(page.locator('#coastalGearToggle')).toHaveAttribute('aria-pressed', 'false');
   await expect(current).toHaveCount(0);
@@ -358,5 +360,28 @@ test('live GPS updates the coastal point after a pan that keeps the same zoom', 
   await page.locator('#live').click();
   await expect(page.locator('#live')).toHaveAttribute('aria-pressed', 'false');
   await expectNoHorizontalOverflow(page);
+  expect(errors).toEqual([]);
+});
+
+test('a zero BarentsWatch point value without period is explained and the fixed wave-layer text points to it', async ({ page, baseURL }) => {
+  const errors = await mockApplication(page, baseURL, (route, url) => {
+    const json = fixture(url);
+    json.waves = { ...json.waves, features: [] };
+    json.marine = {
+      ...json.marine, waveHeight: 0, wavePeriod: null,
+      sourceStatus: { barentsWatchPoint: 'ok' },
+      fieldSources: { ...json.marine.fieldSources, waveHeight: 'BarentsWatch punktbølgevarsel' },
+      fieldMetadata: { ...json.marine.fieldMetadata, waveHeight: { distanceKm: 0, kind: 'forecast', validAt: forecastAt, qualifier: 'zero-without-period' } },
+    };
+    return route.fulfill({ json });
+  });
+  await start(page);
+  const content = page.locator('#coastalContent');
+  const wave = content.locator('.coastal-readings > div').filter({ hasText: 'Bølger ved sjøpunkt' });
+  await expect(wave).toContainText('0 m');
+  await expect(wave).toContainText('Modellen gir 0 m uten bølgeperiode her');
+  await expect(content).toContainText('Faste bølgepunkter i kartet (BarentsWatch)');
+  await expect(content).toContainText('Punktvarselet for valgt punkt står over, under «Bølger ved sjøpunkt».');
+  await expect(content).not.toContainText('Punktprognosen vises over når den er tilgjengelig');
   expect(errors).toEqual([]);
 });

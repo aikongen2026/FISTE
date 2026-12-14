@@ -108,7 +108,11 @@ test('REV67 known lure mass affects control and working depth beyond the photo s
   assert.ok(d.traits.castability>c.traits.castability);
   const unknown=app.absoluteLureMatch(clone(null),shallow,'sjoorret');
   assert.equal(unknown.traits.weightG,null);
-  assert.ok(unknown.uncertaintyPenalty>a.uncertaintyPenalty);
+  // Unknown catalogue mass is reported as a data gap and scored neutrally; it is no
+  // longer a lure-specific penalty that reorders the box independent of conditions.
+  assert.deepEqual(unknown.lureDataGaps,['weight']);
+  assert.deepEqual(a.lureDataGaps,[]);
+  assert.equal(unknown.uncertaintyPenalty,a.uncertaintyPenalty);
 });
 
 test('REV67 darkness does not make an overweight shallow-water lure win by colour alone',()=>{

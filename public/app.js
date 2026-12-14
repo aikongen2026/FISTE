@@ -264,6 +264,9 @@ function sync3DReferenceLayers(){
   ensure3DDataLayers();
   const freshwater=freshwaterFishTypes.has($('fishType')?.value);
   const restrictionFeatures=[];
+  if(showRestrictions&&!freshwater&&noFishingAreas){
+    for(const feature of noFishingAreas.features||[])for(const ring of feature.geometry?.coordinates||[])restrictionFeatures.push({type:'Feature',geometry:{type:'LineString',coordinates:ring},properties:{name:feature.properties?.name||'Fiskeforbudsområde'}});
+  }
   if(showRestrictions&&!freshwater&&restrictionData){
     for(const zone of restrictionData.zones.filter(item=>item.renderBoundary&&Array.isArray(item.outerBoundary)&&item.outerBoundary.length>=2)){
       restrictionFeatures.push({type:'Feature',geometry:{type:'LineString',coordinates:zone.outerBoundary.map(point=>[point.lon,point.lat])},properties:{name:zone.name||'Fredningsgrense'}});
@@ -753,6 +756,7 @@ let latestHydrology=null;
 let showConditionVectors=false;
 let showBoatRamps=false;
 let sourceSpotData=null;
+let noFishingAreas=null;
 let restrictionData=null;
 let showSourceSpots=true;
 let showRestrictions=true;
@@ -924,7 +928,7 @@ function marineKind(kind) {
 function marineEvidence(marine,key) {
   if(!Number.isFinite(marine?.[key]))return '';
   const meta=marine.fieldMetadata?.[key]||{};
-  return `${marineKind(meta.kind)} · ${marine.fieldSources?.[key]||marine.source||'Ukjent kilde'} · ${formatSourceTime(marine.fieldTimes?.[key]||marine.observedAt)}${Number.isFinite(meta.distanceKm)?' · '+meta.distanceKm.toLocaleString('nb-NO',{maximumFractionDigits:2})+' km fra kildepunkt':''}`;
+  return `${marineKind(meta.kind)} · ${marine.fieldSources?.[key]||marine.source||'Ukjent kilde'} · ${formatSourceTime(marine.fieldTimes?.[key]||marine.observedAt)}${Number.isFinite(meta.distanceKm)?' · '+meta.distanceKm.toLocaleString('nb-NO',{maximumFractionDigits:2})+' km fra kildepunkt':''}${meta.directionFallback?' · annen kilde enn bølgehøyden':''}${meta.qualifier==='zero-without-period'?' · 0 m uten bølgeperiode i modellen, ikke en måling':''}`;
 }
 function renderMarine(marine,moon) {
   const card=$('marineCard');
@@ -1600,9 +1604,25 @@ function updateWaterModeUI() {
   return freshwater;
 }
 
-function sourceSpotPopup(spot,source={}) {
-  const restricted=spot.status==='restricted';
-  return `<article class="source-map-popup ${restricted?'restricted':''}"><span>${restricted?'Historisk omtale – ikke anbefaling':'Historisk omtalt sjøørretområde'}</span><h3>${escapeHtml(spot.name)}</h3>${restricted?`<p class="legal-warning"><b>Alt fiske forbudt hele året</b><br>${escapeHtml(spot.legalNote||spot.safety)}</p>`:''}<p>${escapeHtml(spot.summary)}</p><p><b>Kjennetegn:</b> ${escapeHtml((spot.features||[]).join(' · '))}</p><p><b>Sikkerhet/adkomst:</b> ${escapeHtml(spot.safety)}</p>${!restricted&&spot.legalNote?`<p class="legal-caution"><b>Nær fredningssone:</b> ${escapeHtml(spot.legalNote)}</p>`:''}<small>Gul/rød sirkel er en omtrentlig områdeindikator, ikke en eiendoms-, frednings- eller fangstgrense. ${escapeHtml(spot.disclaimer)}</small><div class="map-popup-sources"><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">Rosareke – erfaringskilde</a><a href="${escapeHtml(spot.coordinateSourceUrl)}" target="_blank" rel="noopener noreferrer">Kartverket – stedsnavn/koordinat</a></div></article>`;
+// Fiskeforbudsområdene i Oslofjorden (FOR-2025-12-19-2889 § 7), fra /api/no-fishing-areas.
+function noFishingStatusAt(lat,lon){
+  if(!noFishingAreas||!Number.isFinite(lat)||!Number.isFinite(lon))return {inside:false,uncertain:false,name:null};
+  for(const feature of noFishingAreas.features||[]){
+    let hits=0;
+    for(const ring of feature.geometry?.coordinates||[]){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if(((yi>lat)!==(yj>lat))&&lon<(xj-xi)*(lat-yi)/((yj-yi)||Number.EPSILON)+xi)inside=!inside;}if(inside)hits++;}
+    if(hits%2===1)return {inside:true,uncertain:false,name:feature.properties?.name||'Oslofjorden',source:feature.properties?.source};
+  }
+  for(const area of noFishingAreas.uncertain||[]){const b=area.box;if(b&&lat>=b.south&&lat<=b.north&&lon>=b.west&&lon<=b.east)return {inside:false,uncertain:true,name:area.name};}
+  return {inside:false,uncertain:false,name:null};
+}
+function noFishingPopup(name,source){
+  const rule=noFishingAreas?.regulation||{};
+  return `<article class="source-map-popup restricted"><span>Fiskeforbudsområde i Oslofjorden</span><h3>${escapeHtml(name)}</h3><p class="legal-warning"><b>Alt fiske forbudt hele året fra 1. januar 2026</b><br>${escapeHtml(rule.rule||'')}</p><p>${escapeHtml(rule.seaTrout||'')}</p><small>${source==='official'?'Grense fra Fiskeridirektoratets offisielle kartlag.':'Fiskeridirektoratets kartlag svarte ikke: flaten viser bare koordinatpunktene i § 7 med rette linjer. Kystnære deler kan mangle; kontroller offisielt kart.'}</small><div class="map-popup-sources"><a href="${escapeHtml(rule.url||'')}" target="_blank" rel="noopener noreferrer">Lovdata ${escapeHtml(rule.id||'')}</a><a href="${escapeHtml(rule.currentVersionUrl||'')}" target="_blank" rel="noopener noreferrer">Fiskeridirektoratet</a></div></article>`;
+}
+
+function sourceSpotPopup(spot,source={},fjord={}) {
+  const restricted=spot.status==='restricted'||Boolean(fjord.inside);
+  return `<article class="source-map-popup ${restricted?'restricted':''}"><span>${restricted?'Historisk omtale – ikke anbefaling':'Historisk omtalt sjøørretområde'}</span><h3>${escapeHtml(spot.name)}</h3>${fjord.inside?`<p class="legal-warning"><b>Alt fiske forbudt hele året</b><br>Ligger i fiskeforbudsområdet ${escapeHtml(fjord.name)} (Oslofjorden, fra 1. januar 2026).</p>`:restricted?`<p class="legal-warning"><b>Alt fiske forbudt hele året</b><br>${escapeHtml(spot.legalNote||spot.safety)}</p>`:fjord.uncertain?`<p class="legal-caution"><b>Kan ligge i fiskeforbudsområdet ${escapeHtml(fjord.name)}.</b> Det offisielle kartet svarte ikke; kontroller før fiske.</p>`:''}<p>${escapeHtml(spot.summary)}</p><p><b>Kjennetegn:</b> ${escapeHtml((spot.features||[]).join(' · '))}</p><p><b>Sikkerhet/adkomst:</b> ${escapeHtml(spot.safety)}</p>${!restricted&&spot.legalNote?`<p class="legal-caution"><b>Nær fredningssone:</b> ${escapeHtml(spot.legalNote)}</p>`:''}<small>Gul/rød sirkel er en omtrentlig områdeindikator, ikke en eiendoms-, frednings- eller fangstgrense. ${escapeHtml(spot.disclaimer)}</small><div class="map-popup-sources"><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">Rosareke – erfaringskilde</a><a href="${escapeHtml(spot.coordinateSourceUrl)}" target="_blank" rel="noopener noreferrer">Kartverket – stedsnavn/koordinat</a></div></article>`;
 }
 
 function restrictionPopup(zone,regulation={}) {
@@ -1615,11 +1635,22 @@ function renderReferenceLayers() {
   const fishType=$('fishType').value;
   if(showSourceSpots&&fishType==='sjoorret'&&sourceSpotData) {
     for(const spot of sourceSpotData.spots) {
-      const restricted=spot.status==='restricted';
+      const fjord=noFishingStatusAt(spot.lat,spot.lon),restricted=spot.status==='restricted'||fjord.inside;
       L.circle([spot.lat,spot.lon],{radius:spot.radiusM,color:restricted?'#ff5d55':'#f2c94c',weight:restricted?3:2,dashArray:restricted?'7 5':'5 5',fillColor:restricted?'#ff5d55':'#f2c94c',fillOpacity:restricted?.12:.08})
         .bindTooltip(spot.name,{sticky:true,className:restricted?'restricted-source-tip':'source-spot-tip'})
-        .bindPopup(sourceSpotPopup(spot,sourceSpotData.source),{maxWidth:360,className:'source-leaflet-popup'}).addTo(sourceSpotLayer);
+        .bindPopup(sourceSpotPopup(spot,sourceSpotData.source,fjord),{maxWidth:360,className:'source-leaflet-popup'}).addTo(sourceSpotLayer);
     }
+  }
+  if(showRestrictions&&!freshwaterFishTypes.has(fishType)&&noFishingAreas) {
+    for(const feature of noFishingAreas.features||[]){
+      const name=feature.properties?.name||'Oslofjorden';
+      L.polygon((feature.geometry?.coordinates||[]).map(ring=>ring.map(([lon,lat])=>[lat,lon])),{color:'#ff3b30',weight:3,opacity:.9,fillColor:'#ff3b30',fillOpacity:.14,dashArray:feature.properties?.source==='official'?null:'8 6'})
+        .bindTooltip(`Fiskeforbud hele året · ${name}`,{sticky:true,className:'restriction-tip'})
+        .bindPopup(noFishingPopup(name,feature.properties?.source),{maxWidth:360,className:'source-leaflet-popup'}).addTo(restrictionLayer);
+    }
+    for(const area of noFishingAreas.uncertain||[]){const b=area.box;if(!b)continue;
+      L.rectangle([[b.south,b.west],[b.north,b.east]],{color:'#ff9f0a',weight:2,dashArray:'4 6',fill:false,interactive:true})
+        .bindTooltip(`Usikker grense · ${area.name}: offisielt kart svarte ikke`,{sticky:true,className:'restriction-tip'}).addTo(restrictionLayer);}
   }
   if(showRestrictions&&!freshwaterFishTypes.has(fishType)&&restrictionData) {
     for(const zone of restrictionData.zones.filter(item=>item.renderBoundary)) {
@@ -1633,10 +1664,12 @@ function renderReferenceLayers() {
 
 async function loadReferenceLayers() {
   try {
+    const noFishingRequest=fetch('/api/no-fishing-areas').then(r=>r.ok?r.json():null).catch(()=>null);
     const [spotsResponse,restrictionsResponse]=await Promise.all([
       fetch('/data/kirkoy-seatrout-spots.json',{cache:'no-cache'}),
       fetch('/data/fishing-restrictions-2024.json',{cache:'no-cache'})
     ]);
+    noFishingAreas=await noFishingRequest;
     if(!spotsResponse.ok||!restrictionsResponse.ok) throw new Error('Kildelag kunne ikke lastes');
     [sourceSpotData,restrictionData]=await Promise.all([spotsResponse.json(),restrictionsResponse.json()]);
     renderReferenceLayers();
@@ -1787,8 +1820,8 @@ function habitatDetailHtml(habitat={}){
   return `<div class="habitat-pills">${signals.length?signals.map(x=>`<span>${escapeHtml(x)}</span>`).join(''):'<span>Ingen registrert naturtype akkurat på punktet</span>'}</div><p class="detail-caveat">Kildedekning ${Math.round(habitat.serviceCoveragePercent||0)} %. Manglende registrering betyr ikke at naturtypen ikke finnes fysisk.</p>`;
 }
 function legalDetailHtml(legal={}){
-  const blocked=Boolean(legal.blocked);
-  return `<div class="legal-status ${blocked?'blocked':'clear'}"><b>${blocked?'⛔ '+escapeHtml(legal.status||'Fiskeforbud'):'✓ '+escapeHtml(legal.status||'Ingen kjent hard sperre')}</b>${legal.name?`<span>${escapeHtml(legal.name)}</span>`:''}<p>${escapeHtml(legal.caveat||'Kontroller alltid lokale regler før fiske.')}</p>${legal.url?`<a href="${escapeHtml(legal.url)}" target="_blank" rel="noopener noreferrer">Åpne forskriften</a>`:''}</div>`;
+  const blocked=Boolean(legal.blocked),uncertain=!blocked&&Boolean(legal.uncertain);
+  return `<div class="legal-status ${blocked?'blocked':uncertain?'uncertain':'clear'}"><b>${blocked?'⛔ '+escapeHtml(legal.status||'Fiskeforbud'):uncertain?'⚠️ '+escapeHtml(legal.status||'Usikker fiskeforbudsgrense'):'✓ '+escapeHtml(legal.status||'Ingen kjent hard sperre')}</b>${legal.name?`<span>${escapeHtml(legal.name)}</span>`:''}<p>${escapeHtml(legal.caveat||'Kontroller alltid lokale regler før fiske.')}</p>${legal.url?`<a href="${escapeHtml(legal.url)}" target="_blank" rel="noopener noreferrer">Åpne forskriften</a>`:''}</div>`;
 }
 function confidenceDetailHtml(zone={}){
   const quality=zone.dataQuality||{},components=quality.components||zone.analysis?.confidenceComponents||[];
@@ -1896,7 +1929,7 @@ function analysisDetailsHtml(zone={}){
   const analysis=zone.analysis||{},habitat=zone.habitat||{},legal=zone.legal||{};
   return `<div class="selected-detail-stack">${nationalContextHtml(zone)}<details class="zone-detail" data-pane="forhold" open><summary><span>📍 Hvorfor akkurat her</span><small>kort analyse</small></summary><div class="detail-columns"><section><b>Habitat/struktur</b>${factorRowsHtml(analysis.habitatFactors||[])}</section><section><b>Forhold nå</b>${factorRowsHtml(analysis.liveFactors||[])}</section></div></details><details class="zone-detail depth-detail" data-pane="forhold"><summary><span>🌊 Dybde og struktur</span><small>${escapeHtml(zone.structure?.label||'profil')}</small></summary>${quickStructureHtml(zone)}</details><details class="zone-detail" data-pane="mer" open><summary><span>⚠️ Regler</span><small>${legal.blocked?'SPERRET':'kontroll'}</small></summary>${legalDetailHtml(legal)}</details><details class="zone-detail" data-pane="forhold"><summary><span>ℹ️ Mer analyse</span><small>${Math.round(zone.dataQuality?.confidence??analysis.confidence??0)} % data</small></summary><div class="detail-columns"><section><b>Habitatdata</b>${habitatDetailHtml(habitat)}</section><section><b>Datagrunnlag</b>${confidenceDetailHtml(zone)}</section></div></details></div>`;
 }
-// REV68: kompakt sammendrag for bunnarket – beste sluk og de neste alternativene.
+// REV69: kompakt sammendrag for bunnarket – beste sluk og de neste alternativene.
 function sheetPeekHtml(zone={},lure={}){
   if(!lure||(!lure.name&&!lure.type&&!lure.image))return '';
   const score=Number.isFinite(Number(lure.matchScore))?Math.round(Number(lure.matchScore)):null;
@@ -2081,7 +2114,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=68.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=69.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
@@ -2109,7 +2142,7 @@ updateWaterModeUI();
 loadReferenceLayers();
 loadZones({immediate:true});
 
-// REV68: faner og bunnark. Fanen huskes lokalt; arket starter lavt slik at kartet er synlig.
+// REV69: faner og bunnark. Fanen huskes lokalt; arket starter lavt slik at kartet er synlig.
 $('sheetTabs')?.addEventListener('click',event=>{const btn=event.target.closest?.('[data-tab]');if(btn)setSheetTab(btn.dataset.tab);});
 $('results')?.addEventListener('click',event=>{const btn=event.target.closest?.('[data-open-tab]');if(!btn)return;setSheetTab(btn.dataset.openTab);if(window.innerWidth<1000)setSheetState('full');document.querySelector(sheetPrimaryPane[btn.dataset.openTab])?.scrollIntoView({block:'start',behavior:'smooth'});});
 // Et trykk i kartet lukker filterarket, slik at kartet blir synlig igjen.

@@ -19,7 +19,7 @@ test('REV67 optional BarentsWatch adapter makes no token, API or cache calls wit
 test('REV67 BarentsWatch point schema preserves fresh local wave height, period and maximum without inventing direction or issue time',()=>{
   const out=bw.parsePointWaves(fixture(),point,{now});
   assert.equal(out.waveHeight,.4);assert.equal(out.wavePeriod,6);assert.equal(out.waveMaxHeight,.8);assert.equal(out.waveDirection,null);
-  assert.equal(out.waveDirectionStatus,'convention-not-documented');assert.equal(out.modelIssuedAt,null);
+  assert.equal(out.waveDirectionStatus,'convention-not-documented');assert.equal(out.waveDirectionRaw,220,'Raw angle is kept apart from waveDirection');assert.equal(out.modelIssuedAt,null);
   assert.equal(out.fieldMetadata.waveHeight.kind,'forecast');assert.equal(out.fieldMetadata.wavePeriod.unit,'s');
   assert.equal(out.fieldMetadata.waveHeight.validAt,'2026-12-01T20:00:00.000Z');assert.deepEqual(out.modelPosition,{lat:59.1513,lon:10.832});
   assert.deepEqual(out.fieldMetadata.waveHeight.queryPosition,point);assert.equal(out.fieldMetadata.waveHeight.resolutionM,null,'The API may return several source models');
@@ -71,8 +71,62 @@ test('REV67 exact point waves override MET coherently and failed neighbour looku
     met.fieldTimes[field]=time;met.fieldMetadata[field]={source:coastal.MET_SOURCE,kind:'forecast',validAt:time,issuedAt:'2026-12-01T18:00:00Z',unit,modelPosition:point};
   }
   const base=marine.compose(point,{met,barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
-  assert.equal(base.waveHeight,.4);assert.equal(base.wavePeriod,6);assert.equal(base.waveMaxHeight,.8);assert.equal(base.waveDirection,null);assert.equal(base.barentsWatchUsed,true);
+  assert.equal(base.waveHeight,.4);assert.equal(base.wavePeriod,6);assert.equal(base.waveMaxHeight,.8);assert.equal(base.barentsWatchUsed,true);
+  assert.equal(base.waveDirection,216.6);assert.equal(base.fieldSources.waveDirection,coastal.MET_SOURCE,'Direction is labelled with its own source');assert.equal(base.fieldMetadata.waveDirection.directionFallback,true);
   assert.equal(marine.revalidateForPoint(base,{lat:59.1506,lon:10.8275},{now}).waveHeight,null,'A 100 m coastal product cannot be copied to a neighbouring request point');
   const fallback=await marine.refineForPoint(base,{lat:59.1506,lon:10.8275},{now,fetchJson:async()=>{throw Error('offline');}});
   assert.equal(fallback.waveHeight,1.7);assert.equal(fallback.waveDirection,216.6);assert.equal(fallback.wavePeriod,null);assert.equal(fallback.waveMaxHeight,null);assert.equal(fallback.fieldSources.waveHeight,coastal.MET_SOURCE);assert.equal(fallback.sourceStatus.barentsWatchPoint,'credentials-required');
+});
+
+// Regression: Strømtangen 59.1512, 10.8319 showed 0,27 m / 5,1 s from NORCE
+// but "Bølger fra" was unknown because BarentsWatch's undocumented direction
+// was (correctly) dropped and no documented FROM source filled the gap.
+const metProvider=({direction=216.6,heightTime=time,directionTime=time,position=point}={})=>{
+  const out={available:true,status:'ok',waveHeight:1.7,waveDirection:direction,fieldMetadata:{},fieldTimes:{},fieldSources:{}};
+  for(const [field,unit,t] of [['waveHeight','m',heightTime],['waveDirection','° fra',directionTime]]){
+    out.fieldTimes[field]=t;out.fieldSources[field]=coastal.MET_SOURCE;out.fieldMetadata[field]={source:coastal.MET_SOURCE,kind:'forecast',validAt:t,issuedAt:'2026-12-01T18:00:00Z',unit,modelPosition:position};
+  }
+  return out;
+};
+test('REV68 BarentsWatch point waves get a labelled FROM direction from MET while height stays BarentsWatch',()=>{
+  const out=marine.compose(point,{met:metProvider(),barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
+  assert.equal(out.waveHeight,.4);assert.equal(out.fieldSources.waveHeight,bw.SOURCE);assert.equal(out.wavePeriod,6);
+  assert.equal(out.waveDirection,216.6);assert.equal(out.fieldSources.waveDirection,coastal.MET_SOURCE);assert.equal(out.fieldUnits.waveDirection,'° fra');
+  assert.equal(out.fieldMetadata.waveDirection.pairedHeightSource,bw.SOURCE);assert.match(out.fieldMetadata.waveDirection.note,/annen modell/);
+  assert.deepEqual({raw:out.waveDirectionCheck.barentsWatchRaw,diff:out.waveDirectionCheck.differenceDeg,verdict:out.waveDirectionCheck.verdict},{raw:220,diff:3.4,verdict:'consistent-with-from'});
+  const same=marine.revalidateForPoint(out,point,{now});
+  assert.equal(same.waveDirection,216.6,'Revalidation at the same point keeps the labelled fallback');assert.equal(same.waveDirectionCheck.verdict,'consistent-with-from');
+  assert.equal(marine.revalidateForPoint(out,{lat:59.1506,lon:10.8275},{now}).waveDirection,null,'No direction without the paired BarentsWatch height');
+});
+test('REV68 direction fallback keeps 0° as north, never uses the raw BarentsWatch angle and rejects mismatched time',()=>{
+  const north=marine.compose(point,{met:metProvider({direction:0}),barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
+  assert.equal(north.waveDirection,0);assert.equal(north.fieldStatus.waveDirection,'ok');assert.equal(north.waveDirectionCheck.differenceDeg,140);
+  const opposite=marine.compose(point,{met:metProvider({direction:40}),barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
+  assert.equal(opposite.waveDirection,40);assert.equal(opposite.waveDirectionCheck.verdict,'consistent-with-to');
+  const unclear=marine.compose(point,{met:metProvider({direction:100}),barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
+  assert.equal(unclear.waveDirection,100);assert.equal(unclear.waveDirectionCheck.verdict,'inconclusive');
+  const alone=marine.compose(point,{barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
+  assert.equal(alone.waveHeight,.4);assert.equal(alone.waveDirection,null,'The undocumented raw angle is never shown as a bearing');assert.equal(alone.fieldStatus.waveDirection,'missing');
+  const late='2026-12-01T22:00:00Z',stale=marine.compose(point,{met:metProvider({heightTime:late,directionTime:late}),barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
+  assert.equal(stale.waveDirection,null,'A direction outside the forecast window is not paired with the BarentsWatch height');
+  const far=marine.compose(point,{met:metProvider({position:{lat:59.4,lon:10.8319}}),barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
+  assert.equal(far.waveDirection,null,'MET cell beyond 15 km is not used');
+});
+test('REV68 refined fishing point fills BarentsWatch direction from the regional MET fallback',async()=>{
+  const base=marine.compose(point,{met:metProvider(),barentsWatchPoint:bw.parsePointWaves(fixture(),point,{now})},{now});
+  const client={configured:true,forecast:async()=>[{...fixture()[0],totalSignificantWaveHeight:.27,totalPeakPeriod:5.1,expectedMaximumWaveHeight:.5,totalMeanWaveDirection:null}]};
+  const out=await marine.refineForPoint(base,point,{now,barentsWatchClient:client,fetchJson:async()=>{throw Error('offline');}});
+  assert.equal(out.waveHeight,.27);assert.equal(out.wavePeriod,5.1);assert.equal(out.fieldSources.waveHeight,bw.SOURCE);
+  assert.equal(out.waveDirection,216.6);assert.equal(out.fieldSources.waveDirection,coastal.MET_SOURCE);assert.equal(out.waveDirectionCheck,null,'No comparison without a raw BarentsWatch angle');
+});
+test('REV68 BarentsWatch 0 m without a peak period is kept as 0 but qualified; 0 m with a period stays a plain calm value',()=>{
+  const none=bw.parsePointWaves([{...fixture()[0],totalSignificantWaveHeight:0,expectedMaximumWaveHeight:0,totalPeakPeriod:null}],point,{now});
+  assert.equal(none.waveHeight,0);assert.equal(none.wavePeriod,null);assert.equal(none.fieldMetadata.waveHeight.qualifier,'zero-without-period');
+  const zeroPeriod=bw.parsePointWaves([{...fixture()[0],totalSignificantWaveHeight:0,expectedMaximumWaveHeight:0,totalPeakPeriod:0}],point,{now});
+  assert.equal(zeroPeriod.fieldMetadata.waveHeight.qualifier,'zero-without-period');
+  const calm=bw.parsePointWaves([{...fixture()[0],totalSignificantWaveHeight:0,expectedMaximumWaveHeight:0,totalPeakPeriod:2.1}],point,{now});
+  assert.equal(calm.waveHeight,0);assert.equal(calm.fieldMetadata.waveHeight.qualifier,null);
+  const composed=marine.compose(point,{barentsWatchPoint:none},{now});
+  assert.equal(composed.waveHeight,0);assert.equal(composed.fieldMetadata.waveHeight.qualifier,'zero-without-period','The qualifier survives composition');
+  assert.equal(marine.revalidateForPoint(composed,point,{now}).fieldMetadata.waveHeight.qualifier,'zero-without-period');
 });

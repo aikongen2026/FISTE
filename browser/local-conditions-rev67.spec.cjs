@@ -163,7 +163,7 @@ async function mockLocalConditions(page, baseURL) {
 }
 
 async function openDetails(locator) {
-  // REV68: panelene ligger i faner; vis riktig fane før panelet åpnes.
+  // REV69: panelene ligger i faner; vis riktig fane før panelet åpnes.
   const pane = await locator.evaluate(el => el.closest('[data-pane]')?.dataset.pane?.split(' ')[0] || null);
   if (pane) await locator.page().locator(`#sheetTabs [data-tab="${pane}"]`).click();
   if (await locator.getAttribute('open') === null) await locator.locator(':scope > summary').click();

@@ -91,9 +91,9 @@ test('starts, displays the fishing map and opens a recommended lure photo', asyn
   await expect(page.locator('#threeDOverlayStatus')).toContainText('Norfjords160');
   await expect(page.locator('#threeDCurrentLegend')).toBeVisible();
 
-  // REV68: filterarket ligger over panelet; lukk det slik en bruker ville gjort.
+  // REV69: filterarket ligger over panelet; lukk det slik en bruker ville gjort.
   if (await filters.getAttribute('open') !== null) await filters.locator('summary').click();
-  // REV68: Sluk-fanen er standard og åpner slukboksen automatisk.
+  // REV69: Sluk-fanen er standard og åpner slukboksen automatisk.
   await page.locator('#sheetTabs [data-tab="sluk"]').click();
   await expect(page.locator('#selectedZone .lure-detail')).toHaveAttribute('open', '');
   const ranked = page.locator('#selectedZone .lure-detail [data-owned-rank]');

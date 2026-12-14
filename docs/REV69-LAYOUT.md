@@ -1,4 +1,4 @@
-# REV68 – kart med bunnark
+# REV69 – kart med bunnark
 
 Valgt av Christian 14.12.2026 (forslag A). Kun visning er endret; ingen beregning, datakilde eller rangering er endret.
 
@@ -16,4 +16,4 @@ Ett hovedkart med 3D-bunn, Live GPS som anker, slukboks topp 10 med foto/score/f
 ## Kontroll (lokalt, 14.12.2026)
 - `npm run verify`, `npm test` (223/223), `node --check public/app.js public/coastal.js`, fotoaudit (129 bilder, ingen avvik).
 - `npm run test:browser` med Chromium: 14/14 grønne i siste kjøring. Testen «coastal context escapes alert text …» feiler av og til med to åpne kartpopuper; den gjør det samme på `main` før denne endringen (2 av 4 kjøringer).
-- Skjermbilder i `docs/evidence/rev68/` er tatt med testdata og simulerte kartfliser (eksterne kartfliser var sperret i testmiljøet). De er ikke en driftskontroll.
+- Skjermbilder i `docs/evidence/rev69/` er tatt med testdata og simulerte kartfliser (eksterne kartfliser var sperret i testmiljøet). De er ikke en driftskontroll.
