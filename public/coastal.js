@@ -149,7 +149,11 @@ window.FisteCoastal = (() => {
     $('coastalRefresh').addEventListener('click',()=>refresh({immediate:true}));
     map.on('dragend zoomend click',()=>refresh());
     // GPS and programmatic pans can retain the zoom. Ignore resize-only events.
-    map.on('moveend',()=>{if(!isFollowingLive()&&viewKey()!==lastViewKey)refresh();});
+    // A popup that auto-pans into view must not trigger a refresh that rebuilds the
+    // layers and closes that same popup. This is more likely with the REV69 bottom sheet.
+    let popupAutoPan=false;
+    map.on('autopanstart',()=>{popupAutoPan=true;});
+    map.on('moveend',()=>{if(popupAutoPan){popupAutoPan=false;return;}if(!isFollowingLive()&&viewKey()!==lastViewKey)refresh();});
     $('fishType').addEventListener('change',()=>refresh({immediate:true}));
     window.addEventListener('online',()=>refresh({immediate:true}));
     window.addEventListener('offline',()=>{clearTimeout(timer);controller?.abort();++requestId;data=null;clearLayers();buttonState();$('coastalAlerts').hidden=true;$('coastalStatus').textContent='Ingen nettforbindelse';$('coastalContent').textContent='Farevarsler og kystdata kan ikke kontrolleres uten nett.';});

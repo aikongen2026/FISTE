@@ -1,4 +1,6 @@
-# Fiste guiden – REV 68
+# Fiste guiden – REV 69
+
+REV69 gir nytt oppsett: kart først med bunnark, beste sluk synlig uten trykk og fem faner (Sluk, BiteGuide, Punkter, Forhold, Mer). Se [REV69-oppsett](docs/REV69-LAYOUT.md). Ingen beregning er endret.
 
 REV67 kobler Havvarsel og Kartverket til hvert fiskepunkt og lar sonevisningen bruke samme datagrunnlag som slukrangeringen. Se [verifikasjon og begrensninger](docs/REV67-ACCEPTANCE.md), [marine kilder](docs/REV67-MARINE.md) og [regelgjennomgang](docs/REV67-STRATEGY.md). BarentsWatch sitt lokale punktbølgeprodukt er klart for valgfri klienttilgang via sikre miljøvariabler; åpen MET-reserve merkes med sin faktiske kilde.
 
