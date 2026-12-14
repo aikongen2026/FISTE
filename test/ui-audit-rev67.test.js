@@ -93,3 +93,15 @@ test('REV67 wind/current arrows use north as zero and current is independent of 
   assert.match(currentOnly.icons[0].html,/0\.00 km\/t/);
   assert.equal(render(null,{currentVelocity:null,currentDirection:null}).icons.length,0);
 });
+
+test('REV68 marine card labels a wave direction taken from another source than the BarentsWatch height',()=>{
+  const nodes={fishType:{value:'sjoorret'},marineCard:{},marineGrid:{},marineCaveat:{}};
+  const context={$:id=>nodes[id],freshwaterFishTypes:new Set(),fishLabels:{sjoorret:'Sjøørret'},signed:(x,d,s)=>Number(x).toFixed(d)+s,compass:x=>Number.isFinite(x)?x+'°':'–',formatSourceTime:String};
+  const render=vm.runInNewContext(['escapeHtml','formatMarineTime','marineKind','marineEvidence','renderMarine'].map(source).join('\n')+'\nrenderMarine',context);
+  const t='2026-12-14T17:00:00Z';
+  render({available:true,waveHeight:.27,wavePeriod:5.1,waveDirection:0,fieldSources:{waveHeight:'BarentsWatch punktbølgevarsel',waveDirection:'MET Norway Oceanforecast modell'},fieldTimes:{waveHeight:t,waveDirection:t},
+    fieldMetadata:{waveHeight:{kind:'forecast'},waveDirection:{kind:'forecast',directionFallback:true}}},null);
+  const html=nodes.marineGrid.innerHTML;
+  assert.match(html,/<span>Bølger fra<\/span><strong>0°<\/strong><small>[^<]*MET Norway Oceanforecast modell[^<]*annen kilde enn bølgehøyden<\/small>/,'0° is a real north bearing and the other source is named');
+  assert.match(html,/<span>Bølger \(signifikant\)<\/span><strong>0\.27 m · 5\.1 s<\/strong><small>[^<]*BarentsWatch punktbølgevarsel/);
+});
