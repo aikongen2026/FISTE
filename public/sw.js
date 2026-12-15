@@ -1,4 +1,4 @@
-const CACHE='fiste-guiden-rev77';
+const CACHE='fiste-guiden-rev78';
 const SLOW_NETWORK_MS=2000;
 const SHELL=['/','/index.html','/style.css?v=77.0','/fishing-insights.js?v=77.0','/app.js?v=77.0','/coastal.js?v=77.0','/manifest.webmanifest?v=77.0','/icon.svg','/data/kirkoy-seatrout-spots.json','/data/fishing-restrictions-2024.json','/data/source-backed-lures.json','/data/owned-lure-names.json','/lures/trout-natural.jpg','/lures/blue-silver-shallow.jpg','/lures/black-silver-diving.jpg','/lures/gold-orange-lowlight.jpg','/lures/generated/fly-shrimp-dark.svg','/lures/generated/fly-shrimp-light.svg','/lures/generated/fly-baitfish-dark.svg','/lures/generated/fly-baitfish-light.svg','/lures/generated/fly-wet-dark.svg','/lures/generated/fly-wet-light.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));

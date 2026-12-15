@@ -2724,7 +2724,7 @@ async function kartverketBathymetryGrid({west,south,east,north,zoom=13,quality='
     const batches=[];for(let i=0;i<cells.length;i+=50)batches.push(cells.slice(i,i+50));
     const responses=new Array(batches.length);let next=0;
     const workers=Array.from({length:Math.min(5,batches.length)},async()=>{
-      while(true){const index=next++;if(index>=batches.length)return;responses[index]=await kartverketPointBatch(batches[index]);}
+      while(true){const index=next++;if(index>=batches.length)return;responses[index]=await kartverketPointBatch(batches[index],{attempts:2,timeoutMs:9000});}
     });
     await Promise.all(workers);
     const elevations=Array.from({length:plan.height},()=>Array(plan.width).fill(null));
