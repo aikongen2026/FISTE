@@ -2102,6 +2102,9 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
   let habitatError=null;
   const habitatContextPromise=freshwater?Promise.resolve(null):fetchMarineHabitatContext({west,south,east,north}).catch(error=>{habitatError=error.message||String(error);return {available:false,coveragePercent:0,layers:{},source:'Marine habitatdata utilgjengelig'};});
   const width=east-west,height=north-south,zones=[]; let tested=0,rejected=0,maskError=null,depthError=null,freshwaterMaskError=null,restrictedWaters=0;
+  let freshwaterDepthError=null;
+  // Dybdegrid trenger bare bbox: start den parallelt med vannlookupen under.
+  const freshwaterBathyPromise=freshwater?nveFreshwaterBathymetryGrid({west,south,east,north,zoom,quality:'mobile'}).catch(error=>{freshwaterDepthError=error.message||String(error);return null;}):null;
   let freshwaterAreas=[];
   let freshwaterLookup='OSM geometri';
   if(freshwater) {
@@ -2129,10 +2132,8 @@ async function generateZones({west,south,east,north,zoom}, currentWeather, selec
       }
     }
   }
-  let freshwaterBathy=null,freshwaterDepthError=null;
-  if(freshwater){
-    try{freshwaterBathy=await nveFreshwaterBathymetryGrid({west,south,east,north,zoom,quality:'mobile'});}catch(error){freshwaterDepthError=error.message||String(error);}
-  }
+  let freshwaterBathy=null;
+  if(freshwater)freshwaterBathy=await freshwaterBathyPromise;
   const photoCandidates=freshwater?VISTERFLO_AERIAL_HINTS.filter(({lat,lon})=>lat>=south&&lat<=north&&lon>=west&&lon<=east)
     .map(photoHint=>({lat:photoHint.lat,lon:photoHint.lon,photoHint})):[];
   const habitatContext=await habitatContextPromise;
@@ -2909,6 +2910,12 @@ async function zonesResponse(res,url,okZones){
       const moon=moonInfo();
       const freshwater=!allMode&&isFreshwaterFish(fishSelection);
       const searchLat=hasRadius?baseLat:lat,searchLon=hasRadius?baseLon:lon;
+      // Rev69: start the bbox-only map lookups now, so they overlap the weather/marine/station calls below
+      // instead of starting after them. Both are cached + coalesced (cached()), so generateZones reuses the same request.
+      if(!freshwater&&fishingMode!=='shore'){
+        fetchMarineHabitatContext(input).catch(()=>{});
+        if(allMode||fishSelection==='sjoorret') marineSearchCells(input).catch(()=>{});
+      }
       const tasks=[weather(lat,lon).then(value=>{current=value;}).catch(()=>{weatherWarning='Værdata er midlertidig utilgjengelig.';})];
       tasks.push(waterStationsForSearch(searchLat,searchLon,freshwater).then(stations=>{waterStations=stations;}));
       const frostId=String(process.env.FROST_CLIENT_ID||'').trim();const frostHeaders=frostId?{'User-Agent':MET_USER_AGENT,Authorization:'Basic '+Buffer.from(frostId+':').toString('base64')}:null;
