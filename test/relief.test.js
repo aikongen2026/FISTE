@@ -78,3 +78,35 @@ test('REV71: estimert bunntype fra helning og dybde',()=>{
  assert.deepEqual(Array.from(est(steep,v)),[176,130,130],'bratt = fjell/blokk');
  assert.deepEqual(Array.from(est(gentle,v)),[205,196,120],'slak skråning = sand');
 });
+
+test('REV72: relax glatter bare interpolerte sjøceller og holder grunner innen ±1,5 m',()=>{
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ const start=app.indexOf('function bathyRelaxInterpolated'),end=app.indexOf('// REV71: NGUs sedimentkart');
+ assert.ok(start>0&&end>start);
+ const relax=vm.runInNewContext('('+app.slice(start,end).trim()+')',{});
+ // trapp: venstre halvdel -5 m, høyre -10 m. Kolonne 0 og 9 er målt (fast).
+ const W=10,H=5,el=Array.from({length:H},()=>Array.from({length:W},(_,c)=>c<5?-5:-10)),dp=el.map(r=>r.map(z=>-z));
+ const out=relax(el,dp,(r,c)=>c>0&&c<W-1);
+ const row=Array.from(out.elevations[2]);
+ assert.equal(row[0],-5);assert.equal(row[9],-10,'målte celler ligger fast');
+ assert.ok(row[4]<-5&&row[4]>=-6.5,'trappekant blir skråning, maks 1,5 m');
+ assert.ok(row[5]>-10&&row[5]<=-8.5);
+ assert.ok(row.every(z=>z<0),'sjø forblir sjø');
+ assert.equal(out.maxDepth>=10,true);
+ assert.equal(el[2][4],-5,'inndata muteres ikke');
+});
+
+test('REV76: helningstint og blek farge for interpolerte celler, målte celler urørt',()=>{
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ const get=n=>{const a=app.indexOf('function '+n+'(');return app.slice(a,app.indexOf('\n}',a)+2);};
+ const ctx=vm.createContext({bathyClamp:(x,a,b)=>Math.max(a,Math.min(b,x))});
+ vm.runInContext(get('bathyVertexSlopeDeg')+get('bathyDepthModeColor'),ctx);
+ const flat=Array.from({length:5},()=>Array(5).fill(-10)),steep=Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>-5-c*10));
+ const mk=el=>({grid:{width:5,height:5,elevations:el},widthM:40,heightM:40});
+ const base='rgb(40,120,200)',v={row:2,col:2};
+ assert.equal(ctx.bathyDepthModeColor(mk(flat),v,base),base,'flat og målt = uendret');
+ assert.notEqual(ctx.bathyDepthModeColor(mk(steep),v,base),base,'bratt kant får varm tone');
+ const pale=ctx.bathyDepthModeColor(mk(flat),{...v,interp:true},base);
+ assert.notEqual(pale,base);
+ const [r1,g1,b1]=pale.match(/\d+/g).map(Number);assert.ok(r1>40&&g1>120,'beregnet flate er blekere');
+});
