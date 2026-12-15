@@ -622,8 +622,11 @@ function stableLureNumber(text) {
   return value >>> 0;
 }
 
+// REV73: samme tekst blir klassifisert igjen og igjen (hver sone rangerer hele slukkatalogen), så resultatet huskes.
+const colorTagCache=new Map();
 function colorTagsFromText(text='') {
   const value=String(text||'').toLocaleLowerCase('no-NO');
+  const hit=colorTagCache.get(value);if(hit)return [...hit];
   const tags=new Set();
   const rules=[
     ['silver',/(sølv|silver|holograf|perlemor|blank|chrome)/],['blue',/(blå|blue)/],['green',/(grønn|green|oliven)/],
@@ -633,7 +636,7 @@ function colorTagsFromText(text='') {
     ['holographic',/(holograf|glitter|flash|perlemor|uv)/],['bright',/(blank|hvit|white|sølv|gul|lime|chartreuse)/]
   ];
   for(const [tag,rx] of rules) if(rx.test(value)) tags.add(tag);
-  return [...tags];
+  const result=[...tags];if(colorTagCache.size>3000)colorTagCache.clear();colorTagCache.set(value,result);return [...result];
 }
 function effectiveLureTags(item={}) {
   return new Set([...(item.tags||[]),...colorTagsFromText(`${item.color||''} ${item.name||''} ${item.bestConditions||''}`)]);
@@ -945,13 +948,17 @@ function seaTroutColourGroup(item,t){
 }
 function chooseDiverseSeaTrout(ranked,strategy){
   const best=ranked[0],picked=[best],used=new Set([best.item.id]);
-  const mode=strategy.seaPlan||{},family=r=>r.traits.typeClass,shape=r=>r.item.photoReview?.bodyShape||family(r),color=r=>seaTroutColourGroup(r.item,r.traits),group=r=>r.item.visualGroup||r.item.id;
+  const mode=strategy.seaPlan||{},family=r=>r.traits.typeClass,shape=r=>r.item.photoReview?.bodyShape||family(r),group=r=>r.item.visualGroup||r.item.id;
+  // REV73: fargegruppen (regex) beregnes én gang per rad, ikke for hver sammenligning i sorteringen.
+  const colorCache=new Map(),color=r=>{let v=colorCache.get(r);if(v===undefined){v=seaTroutColourGroup(r.item,r.traits);colorCache.set(r,v);}return v;};
   const limit=mode.depthBand?.maxM<=.6?.36:mode.nearSurface?.55:.85;
   while(picked.length<10){
     const possible=ranked.filter(r=>!used.has(r.item.id)&&!picked.some(q=>group(q)===group(r))&&r.score>=Math.max(45,best.score-23)&&(!mode.nearSurface||r.traits.sink<=limit||r.traits.typeClass==='shad'));
     if(!possible.length)break;
     const merit=r=>r.score+(!picked.some(q=>family(q)===family(r))?11:0)+(!picked.some(q=>shape(q)===shape(r))?8:0)+(!picked.some(q=>color(q)===color(r))?8:0)-picked.filter(q=>family(q)===family(r)).length*4-picked.filter(q=>color(q)===color(r)).length*3;
-    possible.sort((a,b)=>merit(b)-merit(a)||b.score-a.score||a.item.id.localeCompare(b.item.id));const row=possible[0];picked.push(row);used.add(row.item.id);
+    // Samme rangering som før, men merit regnes én gang per kandidat i hver runde.
+    const meritOf=new Map(possible.map(r=>[r,merit(r)]));
+    possible.sort((a,b)=>meritOf.get(b)-meritOf.get(a)||b.score-a.score||a.item.id.localeCompare(b.item.id));const row=possible[0];picked.push(row);used.add(row.item.id);
   }
   // Keep the meaningful diversity pass, then fill vacant places with the
   // strongest remaining distinct, eligible photos. Prefer the working-depth
