@@ -39,7 +39,7 @@ Rett gjerne tallene her. Rettede verdier legges inn i user-lures.json (weightG/l
 | L080 | Stor spinner | 100 | 18 | Uvanlig type eller form, vekt vanskelig å anslå |
 | L081 | Stor spinner | 100 | 18 | Uvanlig type eller form, vekt vanskelig å anslå |
 | L082 | Stor spinner | 100 | 18 | Uvanlig type eller form, vekt vanskelig å anslå |
-| L089 | Skjesluk – fersk og sjø | 85 | 22 | Uvanlig type eller form, vekt vanskelig å anslå |
+| L089 | Skjesluk – fersk og sjø | 85 | 18 | Uvanlig type eller form, vekt vanskelig å anslå |
 | L092 | Kystspinner / langtkastende spinner | 75 | 14 | Uvanlig type eller form, vekt vanskelig å anslå |
 | L096 | Rapala-type minnowwobbler | 110 | 14 | Uvanlig type eller form, vekt vanskelig å anslå |
 | L097 | Saltvannsflue | 90 | 2 | Flue i flueboks, ingen målestokk |
@@ -67,10 +67,10 @@ Rett gjerne tallene her. Rettede verdier legges inn i user-lures.json (weightG/l
 | L119 | Inline-spinner med dressing | 55 | 5 | Bilde i emballasje/beskåret, ukjent målestokk |
 | L120 | Inline-spinner med dressing | 80 | 8 | Bilde i emballasje/beskåret, ukjent målestokk |
 | L121 | Inline-spinner med dressing | 75 | 6 | Bilde i emballasje/beskåret, ukjent målestokk |
-| L122 | Skjesluk | 100 | 30 | Bilde i emballasje/beskåret, ukjent målestokk |
-| L123 | Skjesluk | 100 | 28 | Bilde i emballasje/beskåret, ukjent målestokk |
-| L124 | Slank kystsluk | 95 | 28 | Bilde i emballasje/beskåret, ukjent målestokk |
-| L125 | Skjesluk | 110 | 32 | Bilde i emballasje/beskåret, ukjent målestokk |
+| L122 | Skjesluk | 100 | 24 | Bilde i emballasje/beskåret, ukjent målestokk |
+| L123 | Skjesluk | 100 | 22 | Bilde i emballasje/beskåret, ukjent målestokk |
+| L124 | Slank kystsluk | 95 | 22 | Bilde i emballasje/beskåret, ukjent målestokk |
+| L125 | Skjesluk | 110 | 25 | Bilde i emballasje/beskåret, ukjent målestokk |
 | L126 | Skjesluk | 45 | 6 | Bilde i emballasje/beskåret, ukjent målestokk |
 | L127 | Skjesluk | 75 | 14 | Bilde i emballasje/beskåret, ukjent målestokk |
 | L128 | Skjesluk | 50 | 7 | Bilde i emballasje/beskåret, ukjent målestokk |

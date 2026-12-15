@@ -43,6 +43,12 @@ const VISTERFLO_AERIAL_HINTS = [
 const OPEN_LURE_PHOTOS = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR,'lures','open','catalog.json'),'utf8')).photos;
 const OPEN_LURE_PHOTO_BY_ID = Object.freeze(Object.fromEntries(OPEN_LURE_PHOTOS.map(photo=>[photo.id,photo])));
 const USER_LURE_DATA = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR,'data','user-lures.json'),'utf8'));
+// ESTIMERTE slukmål (lengde/vekt fra bildevurdering). Brukes bare der brukerens egne tall mangler.
+const LURE_SIZE_ESTIMATES = new Map();
+try{
+  const est=JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR,'data','lure-size-estimates.json'),'utf8'));
+  if(est.useInScoring!==false) for(const e of est.estimates||[]) LURE_SIZE_ESTIMATES.set(e.id,e);
+}catch{ /* estimater er valgfrie */ }
 const SOURCE_BACKED_LURE_DATA = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR,'data','source-backed-lures.json'),'utf8'));
 const SOURCE_BACKED_LURES = Object.freeze(SOURCE_BACKED_LURE_DATA.lures);
 const OFFICIAL_RESTRICTION_DATA = JSON.parse(fs.readFileSync(path.join(PUBLIC_DIR,'data','fishing-restrictions-2024.json'),'utf8'));
@@ -662,7 +668,14 @@ function lureTypeClass(item={},tags=effectiveLureTags(item)){
 }
 function lurePhysicalProfile(item={}){
   const tags=effectiveLureTags(item),has=t=>tags.has(t),typeClass=lureTypeClass(item,tags),colorTags=new Set(colorTagsFromText(item.color||'')),hasColor=t=>colorTags.has(t);
-  const weightRaw=item.weightG,lengthRaw=item.lengthCm,lureType=String(item.lureType||'').toLowerCase();
+  let weightRaw=item.weightG,lengthRaw=item.lengthCm;const lureType=String(item.lureType||'').toLowerCase();
+  const sizeEst=LURE_SIZE_ESTIMATES.get(item.id),isBlank=v=>v===null||v===undefined||v==='';
+  let weightEstimated=false,lengthEstimated=false;
+  if(sizeEst){
+    if(isBlank(weightRaw)&&Number.isFinite(sizeEst.weightG)){weightRaw=sizeEst.weightG;weightEstimated=true;}
+    if(isBlank(lengthRaw)&&Number.isFinite(sizeEst.lengthMm)){lengthRaw=sizeEst.lengthMm/10;lengthEstimated=true;}
+  }
+  const estimateTrust=!sizeEst?0:sizeEst.confidence==='middels'?.7:.4;
   const weight=(weightRaw===null||weightRaw===undefined||weightRaw==='')?null:Number(weightRaw);
   const length=(lengthRaw===null||lengthRaw===undefined||lengthRaw==='')?null:Number(lengthRaw);
   const hasWeight=Number.isFinite(weight)&&weight>0,hasLength=Number.isFinite(length)&&length>0;
@@ -707,7 +720,7 @@ function lurePhysicalProfile(item={}){
   const vibration=typeClass==='shad'?.42:clamp((has('vibration')?.55:0)+(has('spinner')?.36:0)+(has('lipless')?.34:0)+(typeClass==='spoon'?.16:0)+.08,0,1);
   const pause=typeClass==='shad'?.85:clamp((has('pause')?.85:.32)+(typeClass==='minnow'?.08:0),0,1);
   const weedability=typeClass==='shad'?.48:clamp((has('vegetation')?.5:0)+(has('shallow')?.20:0)+(typeClass==='spinner'?.12:0),0,1);
-  return {typeClass,size,weightG:hasWeight?weight:null,lengthCm:hasLength?length:null,natural,contrast,flash,warm,dark,castability,sink,vibration,pause,weedability,tags};
+  return {typeClass,size,weightG:hasWeight?weight:null,lengthCm:hasLength?length:null,weightEstimated:hasWeight&&weightEstimated,lengthEstimated:hasLength&&lengthEstimated,estimateTrust,natural,contrast,flash,warm,dark,castability,sink,vibration,pause,weedability,tags};
 }
 function scoreNear(value,target,tolerance=.28){return clamp(Math.round(100-Math.abs(Number(value)-Number(target))/Math.max(.01,tolerance)*55),5,100);}
 function strategyTypeScore(typeClass,targets={}){const direct=optionalNumber(targets[typeClass]);if(Number.isFinite(direct))return clamp(Math.round(direct*100),10,100);return 28;}
@@ -872,7 +885,14 @@ function absoluteLureMatch(item,strategy,fishType,goal='numbers'){
     c.weight=others.reduce((sum,[key,w])=>sum+c[key]*w,0)/others.reduce((sum,[,w])=>sum+w,0);
     lureDataGaps.push('weight');
   }
-  const scoreBreakdown=Object.entries(weights).filter(([,weight])=>weight>0).map(([key,weight])=>({key,label:key==='weight'&&lureDataGaps.includes('weight')?'agnvekt ukjent (nøytral)':labels[key],score:Math.round(c[key]),weight,contribution:Number((c[key]*weight/100).toFixed(2))}));
+  if(weights.weight>0&&c.traits.weightEstimated){
+    // Estimert vekt teller mindre: bland mot lurens egen nøytrale snittscore etter sikkerhetsgrad.
+    const others=Object.entries(weights).filter(([key,w])=>key!=='weight'&&w>0);
+    const neutral=others.reduce((sum,[key,w])=>sum+c[key]*w,0)/others.reduce((sum,[,w])=>sum+w,0);
+    c.weight=c.weight*c.traits.estimateTrust+neutral*(1-c.traits.estimateTrust);
+    lureDataGaps.push('weight-estimated');
+  }
+  const scoreBreakdown=Object.entries(weights).filter(([,weight])=>weight>0).map(([key,weight])=>({key,label:key==='weight'&&lureDataGaps.includes('weight')?'agnvekt ukjent (nøytral)':key==='weight'&&c.traits.weightEstimated?'agnvekt (ESTIMAT)':labels[key],score:Math.round(c[key]),weight,contribution:Number((c[key]*weight/100).toFixed(2))}));
   const exactRaw=Object.entries(weights).reduce((sum,[key,weight])=>sum+(weight>0?c[key]*weight/100:0),0);
   const rawMatchScore=Math.round(scoreBreakdown.reduce((sum,row)=>sum+row.contribution,0));
   // Condition-data uncertainty is identical for every candidate and lowers the
@@ -979,7 +999,7 @@ function selectPhotographedLures({ fishType='sjoorret', goal='numbers', hour, cl
   picked.sort((a,b)=>position.get(a.item.id)-position.get(b.item.id));
   const bestProfile=best.traits;
   const choices=picked.map((row,index)=>({
-    ...row.item,rank:index+1,reserve:Boolean(row.reserve),matchScore:clamp(row.score,0,100),conditionScore:row.score,rawMatchScore:row.rawMatchScore,uncertaintyPenalty:row.uncertaintyPenalty,scoreBreakdown:row.scoreBreakdown,matchReasons:row.reasons,componentScores:row.components,strategy:index===0?'Beste totalmatch':fishType==='sjoorret'&&row.traits.typeClass!==bestProfile.typeClass?'Annen agntype':fishType==='sjoorret'&&seaTroutColourGroup(row.item,row.traits)!==seaTroutColourGroup(best.item,bestProfile)?'Annen fargeprofil':alternativeTacticLabel(row.traits,strategy,bestProfile),strategyKey:row.strategyKey,matchQuality:row.score>=86?'Svært god':row.score>=74?'God':row.score>=62?'Brukbar':'Svak',engineConfidence:strategy.confidence,physicalProfile:{typeClass:row.traits.typeClass,size:Number(row.traits.size.toFixed(2)),sink:Number(row.traits.sink.toFixed(2)),castability:Number(row.traits.castability.toFixed(2)),natural:Number(row.traits.natural.toFixed(2)),contrast:Number(row.traits.contrast.toFixed(2)),flash:Number(row.traits.flash.toFixed(2)),weightG:row.traits.weightG,lengthCm:row.traits.lengthCm}
+    ...row.item,rank:index+1,reserve:Boolean(row.reserve),matchScore:clamp(row.score,0,100),conditionScore:row.score,rawMatchScore:row.rawMatchScore,uncertaintyPenalty:row.uncertaintyPenalty,scoreBreakdown:row.scoreBreakdown,matchReasons:row.reasons,componentScores:row.components,strategy:index===0?'Beste totalmatch':fishType==='sjoorret'&&row.traits.typeClass!==bestProfile.typeClass?'Annen agntype':fishType==='sjoorret'&&seaTroutColourGroup(row.item,row.traits)!==seaTroutColourGroup(best.item,bestProfile)?'Annen fargeprofil':alternativeTacticLabel(row.traits,strategy,bestProfile),strategyKey:row.strategyKey,matchQuality:row.score>=86?'Svært god':row.score>=74?'God':row.score>=62?'Brukbar':'Svak',engineConfidence:strategy.confidence,physicalProfile:{typeClass:row.traits.typeClass,size:Number(row.traits.size.toFixed(2)),sink:Number(row.traits.sink.toFixed(2)),castability:Number(row.traits.castability.toFixed(2)),natural:Number(row.traits.natural.toFixed(2)),contrast:Number(row.traits.contrast.toFixed(2)),flash:Number(row.traits.flash.toFixed(2)),weightG:row.traits.weightG,lengthCm:row.traits.lengthCm,weightEstimated:row.traits.weightEstimated,lengthEstimated:row.traits.lengthEstimated}
   }));
   choices.rankingAudit={inventory:lureCatalog.length,evaluated:ranked.length,notEligible:lureCatalog.length-ranked.length,shown:choices.length,photoReviewed:ranked.filter(row=>row.item.photoReview?.revision>=60).length};
   return choices;
@@ -1265,7 +1285,7 @@ function recommendLure(input = {}) {
     basis:'Eget bilde er klassifisert etter synlig agntype, form og farge. Ukjent modell, vekt og krokfinish behandles ikke som produsentdokumentasjon.',
     caveat:freshwater?'Kontroller lokale regler, fiskekort og tillatt krokoppsett.':'Saltvannsegnet krok og rustbeskyttelse kan ikke bekreftes fra bildet; skyll agnet i ferskvann og kontroller krok og splittring etter bruk.'
   };
-  const candidates=choices.slice(0,10).map(choice=>({id:choice.id,rank:choice.rank,reserve:choice.reserve,name:choice.name,type:choice.family,color:choice.color,image:choice.image,inventoryNote:choice.inventoryNote,ownedPhoto:true,matchScore:choice.matchScore,conditionScore:choice.conditionScore,rawMatchScore:choice.rawMatchScore,uncertaintyPenalty:choice.uncertaintyPenalty,scoreBreakdown:choice.scoreBreakdown,matchReasons:choice.matchReasons,matchQuality:choice.matchQuality,strategy:choice.strategy,componentScores:choice.componentScores,engineConfidence:choice.engineConfidence,physicalProfile:choice.physicalProfile,identificationConfidence:choice.identificationConfidence,modelIdentification:choice.modelIdentification,weight:choice.weightG?`${choice.weightG} g`:'Vekt ukjent'}));
+  const candidates=choices.slice(0,10).map(choice=>({id:choice.id,rank:choice.rank,reserve:choice.reserve,name:choice.name,type:choice.family,color:choice.color,image:choice.image,inventoryNote:choice.inventoryNote,ownedPhoto:true,matchScore:choice.matchScore,conditionScore:choice.conditionScore,rawMatchScore:choice.rawMatchScore,uncertaintyPenalty:choice.uncertaintyPenalty,scoreBreakdown:choice.scoreBreakdown,matchReasons:choice.matchReasons,matchQuality:choice.matchQuality,strategy:choice.strategy,componentScores:choice.componentScores,engineConfidence:choice.engineConfidence,physicalProfile:choice.physicalProfile,identificationConfidence:choice.identificationConfidence,modelIdentification:choice.modelIdentification,weight:choice.weightG?`${choice.weightG} g${choice.physicalProfile?.weightEstimated?' (estimat)':''}`:'Vekt ukjent'}));
   const alternatives=candidates.slice(1);
   const genericCombinations=[];
   const researchedChoice=referenceChoice;

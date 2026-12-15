@@ -1,9 +1,10 @@
 {
  "name": "Estimerte lengder og vekter (ESTIMAT)",
- "version": 1,
- "status": "ESTIMAT fra bildevurdering. Ikke brukt i scoring. Overskriver aldri verdier i user-lures.json.",
- "method": "Bildene er vurdert manuelt. Størrelse ut fra sluktype og synlig størrelse mot bildeutsnittet, kalibrert mot kjente sluker (L091 85 mm/21 g, L023 14 g, L041/L042 18 g, L129 12 g). Ingen høy sikkerhet: bildene har ingen målestokk.",
- "useInScoring": false,
+ "version": 2,
+ "status": "ESTIMAT fra bildevurdering. Brukes i scoring med redusert tyngde (lav sikkerhet teller minst). Overskriver aldri verdier i user-lures.json.",
+ "method": "Bildene er vurdert manuelt. Størrelse ut fra sluktype og synlig størrelse mot bildeutsnittet, kalibrert mot kjente sluker (L091 85 mm/21 g, L023 14 g, L041/L042 18 g, L129 12 g). Vekter over 20 g er justert ned (Christian: ingen sluker over 25 g). Ingen høy sikkerhet: bildene har ingen målestokk.",
+ "useInScoring": true,
+ "maxWeightG": 25,
  "estimates": [
   {
    "id": "L001",
@@ -135,21 +136,21 @@
    "id": "L019",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 120,
-   "weightG": 35,
+   "weightG": 25,
    "confidence": "middels"
   },
   {
    "id": "L020",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 110,
-   "weightG": 28,
+   "weightG": 22,
    "confidence": "middels"
   },
   {
    "id": "L021",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 115,
-   "weightG": 28,
+   "weightG": 22,
    "confidence": "middels"
   },
   {
@@ -169,21 +170,21 @@
    "id": "L024",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 80,
-   "weightG": 20,
+   "weightG": 16,
    "confidence": "middels"
   },
   {
    "id": "L025",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 85,
-   "weightG": 22,
+   "weightG": 18,
    "confidence": "middels"
   },
   {
    "id": "L026",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 85,
-   "weightG": 22,
+   "weightG": 18,
    "confidence": "middels"
   },
   {
@@ -211,7 +212,7 @@
    "id": "L030",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 90,
-   "weightG": 25,
+   "weightG": 20,
    "confidence": "middels"
   },
   {
@@ -246,28 +247,28 @@
    "id": "L035",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 85,
-   "weightG": 20,
+   "weightG": 16,
    "confidence": "middels"
   },
   {
    "id": "L036",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 110,
-   "weightG": 35,
+   "weightG": 25,
    "confidence": "middels"
   },
   {
    "id": "L037",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 100,
-   "weightG": 30,
+   "weightG": 24,
    "confidence": "middels"
   },
   {
    "id": "L038",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 100,
-   "weightG": 30,
+   "weightG": 24,
    "confidence": "middels"
   },
   {
@@ -370,7 +371,7 @@
    "id": "L053",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 90,
-   "weightG": 22,
+   "weightG": 18,
    "confidence": "middels"
   },
   {
@@ -384,7 +385,7 @@
    "id": "L055",
    "family": "Skjesluk for ørret",
    "lengthMm": 85,
-   "weightG": 20,
+   "weightG": 16,
    "confidence": "middels"
   },
   {
@@ -412,14 +413,14 @@
    "id": "L059",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 90,
-   "weightG": 25,
+   "weightG": 20,
    "confidence": "middels"
   },
   {
    "id": "L060",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 100,
-   "weightG": 28,
+   "weightG": 22,
    "confidence": "middels"
   },
   {
@@ -454,21 +455,21 @@
    "id": "L065",
    "family": "Skjesluk for ørret",
    "lengthMm": 80,
-   "weightG": 22,
+   "weightG": 18,
    "confidence": "middels"
   },
   {
    "id": "L066",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 90,
-   "weightG": 28,
+   "weightG": 22,
    "confidence": "middels"
   },
   {
    "id": "L067",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 100,
-   "weightG": 26,
+   "weightG": 21,
    "confidence": "middels"
   },
   {
@@ -622,7 +623,7 @@
    "id": "L089",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 85,
-   "weightG": 22,
+   "weightG": 18,
    "confidence": "lav"
   },
   {
@@ -643,7 +644,7 @@
    "id": "L093",
    "family": "Prey-type kyst/ferskvannswobbler",
    "lengthMm": 90,
-   "weightG": 20,
+   "weightG": 16,
    "confidence": "middels"
   },
   {
@@ -657,7 +658,7 @@
    "id": "L095",
    "family": "Prey-type kyst/ferskvannswobbler",
    "lengthMm": 90,
-   "weightG": 20,
+   "weightG": 16,
    "confidence": "middels"
   },
   {
@@ -846,28 +847,28 @@
    "id": "L122",
    "family": "Skjesluk",
    "lengthMm": 100,
-   "weightG": 30,
+   "weightG": 24,
    "confidence": "lav"
   },
   {
    "id": "L123",
    "family": "Skjesluk",
    "lengthMm": 100,
-   "weightG": 28,
+   "weightG": 22,
    "confidence": "lav"
   },
   {
    "id": "L124",
    "family": "Slank kystsluk",
    "lengthMm": 95,
-   "weightG": 28,
+   "weightG": 22,
    "confidence": "lav"
   },
   {
    "id": "L125",
    "family": "Skjesluk",
    "lengthMm": 110,
-   "weightG": 32,
+   "weightG": 25,
    "confidence": "lav"
   },
   {
