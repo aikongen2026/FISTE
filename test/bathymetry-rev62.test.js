@@ -4,7 +4,7 @@ const src=fs.readFileSync(require('node:path').join(__dirname,'../public/app.js'
 const relief=require('../lib/relief-layers');
 function fn(name){const start=src.indexOf('function '+name+'(');assert.ok(start>=0,name);const end=src.indexOf('\n}',start);return src.slice(start,end+2);}
 const c=vm.createContext({bathyClamp:(x,a,b)=>Math.max(a,Math.min(b,x)),bathyMix:(a,b,t)=>Math.round(a+(b-a)*Math.max(0,Math.min(1,t)))});
-for(const n of ['bathySeaColor','bathyOverlayColor','bathyClipTriangle'])vm.runInContext(fn(n),c);
+for(const n of ['bathySeaColor','bathyVertexSlopeDeg','bathyDepthModeColor','bathyOverlayColor','bathyClipTriangle'])vm.runInContext(fn(n),c);
 test('REV62 depth, relief and unavailable current render distinctly without external data',()=>{
  const t={sea:true,v:[{row:1,col:1}],depth:3,shade:.9},scene={grid:{width:3,height:3}};
  const base=c.bathySeaColor(3,20,.9);

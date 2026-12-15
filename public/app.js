@@ -535,8 +535,26 @@ async function refineBathymetryGrid(grid,isCurrent,apply){
     jobs.forEach((j,i)=>{const t=tiles[i];for(let r=j.r0;r<=j.r1;r++)for(let c=j.c0;c<=j.c1;c++)realMask[r][c]=Number.isFinite(t?.elevations?.[r-j.r0]?.[c-j.c0]);});
     const rel=bathyRelaxInterpolated(elevations,depths,(r,c)=>!realMask[r][c],10);
     elevations.splice(0,elevations.length,...rel.elevations);depths.splice(0,depths.length,...rel.depths);maxDepth=Math.max(maxDepth,rel.maxDepth);
-    apply({...grid,width:plan.width,height:plan.height,elevations,depths,maxDepth:Math.max(maxDepth,0),maxLand,validSea,validLand,sampling:plan.spacingM,samplingApproxM:plan.spacingM,detailLevel:'topobathy',detailShare:Number((realCells/(plan.width*plan.height)).toFixed(2)),dataSource:'Kartverket Topobathy + høydedata'});
+    const interpRows=realMask.map((row,r)=>row.map((real,c)=>!real&&Number.isFinite(depths[r][c])?'1':'0').join(''));
+    apply({...grid,interp:interpRows,width:plan.width,height:plan.height,elevations,depths,maxDepth:Math.max(maxDepth,0),maxLand,validSea,validLand,sampling:plan.spacingM,samplingApproxM:plan.spacingM,detailLevel:'topobathy',detailShare:Number((realCells/(plan.width*plan.height)).toFixed(2)),dataSource:'Kartverket Topobathy + høydedata'});
   }catch(error){/* behold grovt 3D-bilde */}
+}
+function bathyVertexSlopeDeg(scene,v){
+  const g=scene.grid,E=g?.elevations,r=v.row,c=v.col;if(!E)return 0;
+  const at=(rr,cc)=>{const z=E[Math.max(0,Math.min(g.height-1,rr))]?.[Math.max(0,Math.min(g.width-1,cc))];return Number.isFinite(z)?z:null;};
+  const dxM=Math.max(1,scene.widthM/Math.max(1,g.width-1)),dyM=Math.max(1,scene.heightM/Math.max(1,g.height-1));
+  const zl=at(r,c-1),zr=at(r,c+1),zu=at(r-1,c),zd=at(r+1,c);
+  const gx=zl!==null&&zr!==null?(zr-zl)/(2*dxM):0,gy=zu!==null&&zd!==null?(zd-zu)/(2*dyM):0;
+  return Math.atan(Math.hypot(gx,gy))*180/Math.PI;
+}
+// REV76: helningsfarge (varm tone på bratte kanter) og blek farge på celler som er beregnet mellom dybdekoter (ikke målt).
+function bathyDepthModeColor(scene,v,base){
+  const m=/rgb\((\d+),(\d+),(\d+)\)/.exec(base);if(!m)return base;
+  let rgb=[+m[1],+m[2],+m[3]];
+  const slope=bathyVertexSlopeDeg(scene,v),k=bathyClamp((slope-7)/22,0,.5);
+  if(k>0)rgb=rgb.map((x,i)=>Math.round(x*(1-k)+[255,176,72][i]*k));
+  if(v.interp)rgb=rgb.map((x,i)=>Math.round(x*.72+[214,224,228][i]*.28));
+  return 'rgb('+rgb.join(',')+')';
 }
 // REV72: Kartverkets sjødata mangler målinger mange steder og er da interpolert mellom dybdekoter (flate terrasser).
 // Glatter bare slike celler (målte celler ligger fast, og ingen celle flyttes mer enn 1,5 m) slik at trapper blir skråninger uten å fjerne grunner.
@@ -587,7 +605,7 @@ function bathyTriangleShade(vertices,exaggeration=1){
 function bathyOverlayColor(scene,t,base){
   if(!t.sea)return base;
   const mode=scene.mode||'none',v=t.v[0],shade=bathyClamp(t.shade??1,.42,1.2);
-  if(mode==='none')return base;
+  if(mode==='none')return v?bathyDepthModeColor(scene,v,base):base;
   // Different visual modes are independent of network availability.
   // Local shaded relief is derived from the original terrain normals, not a new survey.
   const relief=bathyClamp(Math.round(130+(shade-.8)*200),48,220);
@@ -652,9 +670,9 @@ function bathyPaintContours(ctx,scene,w,h,view){
       const a=bathyProject(scene,seg[0],w,h,view),b=bathyProject(scene,seg[1],w,h,view),d=Math.hypot(b.x-a.x,b.y-a.y);
       ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
       const x=(a.x+b.x)/2,y=(a.y+b.y)/2;
-      if(x>35&&x<w-35&&y>55&&y<h-36&&(!longest||d>longest.d)&&!labels.some(q=>Math.hypot(q.x-x,q.y-y)<46))longest={x,y,d};
+      if(BATHY_LABEL_LEVELS.has(level)&&x>35&&x<w-35&&y>55&&y<h-36&&(!longest||d>longest.d)&&!labels.some(q=>Math.hypot(q.x-x,q.y-y)<46))longest={x,y,d};
     }
-    ctx.strokeStyle=level<=10?'rgba(229,250,255,.52)':'rgba(202,233,246,.32)';ctx.lineWidth=level<=10?1.0:.65;ctx.stroke();
+    const index=level%5===0;ctx.strokeStyle=index?'rgba(240,252,255,.78)':level<=10?'rgba(229,250,255,.46)':'rgba(202,233,246,.34)';ctx.lineWidth=index?1.3:level<=10?.8:.6;ctx.stroke();
     if(longest){labels.push(longest);ctx.lineWidth=3;ctx.strokeStyle='rgba(4,30,42,.85)';ctx.strokeText(level+' m',longest.x,longest.y);ctx.fillStyle='#e6f7ff';ctx.fillText(level+' m',longest.x,longest.y);}
   }
 }
@@ -666,6 +684,7 @@ function bathyPaintScale(ctx,scene,w,h,view){
   ctx.fillStyle='#e7f7ff';ctx.font='600 10px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
   ctx.fillText('0 m',x-13,y-height);ctx.fillText(Math.round(scene.depthCap/2)+' m',x-13,y-height/2);ctx.fillText(scene.depthCap+' m+',x-13,y);
   }
+  if((scene.mode||'none')==='none'){ctx.font='600 10px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillStyle='rgba(231,247,255,.9)';ctx.fillText('Varm kant = bratt skråning',x-13,y-height-30);if(scene.grid?.interp)ctx.fillText('Blek flate = beregnet mellom dybdekoter',x-13,y-height-16);}
   const nx=w-32,ny=65,dx=-Math.sin(view.yaw)*17,dy=-Math.cos(view.yaw)*17;
   ctx.strokeStyle='#e7f7ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(nx,ny);ctx.lineTo(nx+dx,ny+dy);ctx.stroke();ctx.textAlign='center';ctx.fillText('N',nx+dx*1.4,ny+dy*1.4);
 }
@@ -733,7 +752,9 @@ function smoothBathymetryGrid(grid,passes=1){
   }
   return {...grid,elevations,depths};
 }
-function bathyContourLevels(maxDepth){return [1,2,3,5,7.5,10,15,20,30,40,50,75,100,150].filter(v=>v<maxDepth*.98);}
+// REV76: dybdekurver hver meter i grunt vann (1–10 m), deretter 2 m til 20 m, så grovere. Dybdeforskjeller er det viktigste å se.
+function bathyContourLevels(maxDepth){return [1,2,3,4,5,6,7,8,9,10,12,14,16,18,20,25,30,40,50,75,100,150].filter(v=>v<maxDepth*.98);}
+const BATHY_LABEL_LEVELS=new Set([1,2,3,5,7,10,15,20,30,50,75,100,150]);
 function bathyContourSegments(scene,level){
   const out=[];
   const edgePoint=(a,b)=>{const da=a?.depth,db=b?.depth;if(!Number.isFinite(da)||!Number.isFinite(db)||(da-level)*(db-level)>0||da===db)return null;const t=(level-da)/(db-da);if(t<0||t>1)return null;return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t,depth:level};};
@@ -775,13 +796,13 @@ function buildBathyScene(grid){
     const row=[];
     for(let c=0;c<grid.width;c++){
       const elevation=grid.elevations[r]?.[c],depth=grid.depths[r]?.[c];
-      row.push(Number.isFinite(elevation)?{x:frame.xForLon(lonForCol(c)),y:frame.yForLat(latForRow(r)),z:elevation,depth:Number.isFinite(depth)?depth:null,sea:Number.isFinite(depth),row:r,col:c}:null);
+      row.push(Number.isFinite(elevation)?{x:frame.xForLon(lonForCol(c)),y:frame.yForLat(latForRow(r)),z:elevation,depth:Number.isFinite(depth)?depth:null,sea:Number.isFinite(depth),interp:grid.interp?.[r]?.[c]==='1',row:r,col:c}:null);
     }
     vertices.push(row);
   }
   const widthM=Math.abs(frame.xForLon(grid.east)-frame.xForLon(grid.west)),heightM=Math.abs(frame.yForLat(grid.north)-frame.yForLat(grid.south));
   const maxXY=Math.max(1,widthM,heightM),verticalSpan=Math.max(20,depthCap+landCap);
-  const verticalExaggeration=bathyClamp((maxXY/verticalSpan)*.075,1,2.25);
+  const verticalExaggeration=bathyClamp((maxXY/verticalSpan)*.13,1.6,4);
   const triangles=[];
   const addTri=(a,b,c)=>{if(!a||!b||!c)return;const original=[a,b,c];
     const groups=original.every(v=>v.sea===a.sea)?[original]:[...bathyClipTriangle(original,true),...bathyClipTriangle(original,false)];

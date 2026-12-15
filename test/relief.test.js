@@ -95,3 +95,18 @@ test('REV72: relax glatter bare interpolerte sjøceller og holder grunner innen 
  assert.equal(out.maxDepth>=10,true);
  assert.equal(el[2][4],-5,'inndata muteres ikke');
 });
+
+test('REV76: helningstint og blek farge for interpolerte celler, målte celler urørt',()=>{
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ const get=n=>{const a=app.indexOf('function '+n+'(');return app.slice(a,app.indexOf('\n}',a)+2);};
+ const ctx=vm.createContext({bathyClamp:(x,a,b)=>Math.max(a,Math.min(b,x))});
+ vm.runInContext(get('bathyVertexSlopeDeg')+get('bathyDepthModeColor'),ctx);
+ const flat=Array.from({length:5},()=>Array(5).fill(-10)),steep=Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>-5-c*10));
+ const mk=el=>({grid:{width:5,height:5,elevations:el},widthM:40,heightM:40});
+ const base='rgb(40,120,200)',v={row:2,col:2};
+ assert.equal(ctx.bathyDepthModeColor(mk(flat),v,base),base,'flat og målt = uendret');
+ assert.notEqual(ctx.bathyDepthModeColor(mk(steep),v,base),base,'bratt kant får varm tone');
+ const pale=ctx.bathyDepthModeColor(mk(flat),{...v,interp:true},base);
+ assert.notEqual(pale,base);
+ const [r1,g1,b1]=pale.match(/\d+/g).map(Number);assert.ok(r1>40&&g1>120,'beregnet flate er blekere');
+});
