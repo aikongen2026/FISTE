@@ -1,6 +1,7 @@
 const seaTroutV51=require('./lib/sea-trout-strategy');
 const marineStructure=require('./lib/marine-structure');
 const shoreAccess=require('./lib/shore-access');
+const {fetchTopobathyGrid}=require('./lib/topobathy');
 const reliefLayers=require('./lib/relief-layers');
 const localObs=require('./lib/local-observations');
 const windField=require('./lib/wind-field');
@@ -2672,6 +2673,18 @@ function buildZoneBiteGuide({zone,currentWeather,fishType}){
   const profile=zone?.lure?.idealProfile||{},references=biteReferenceCards({fishType,profile});
   return {score:current,label:current>=82?'Svært gode huggforhold':current>=68?'Gode huggforhold':current>=52?'Brukbare huggforhold':'Svake huggforhold',timeline,bestTime:best?.time||null,recommended:{type:profile.type||'Sluk/wobbler tilpasset forholdene',color:profile.color||'Tilpass lys og vannfarge',size:profile.size||'Middels størrelse',targetDepth:profile.targetDepthText||profile.targetDepth||'',method:profile.presentation||'Varier fart og korte pauser.',whyNow:profile.whyNow||'',basis:profile.basis||'',sources:profile.sources||[],referenceModel:profile.referenceModel||null,clarity:profile.clarity||null,waterTemp:profile.waterTemp??null,confidence:profile.confidence??null,activity:profile.activity??null,habitatClass:profile.habitatClass||null,lightMode:profile.lightMode||null,lightProfile:profile.lightProfile||null,seaPlan:profile.seaPlan||null,analysisAt:profile.analysisAt||null,inputSummary:profile.inputSummary||null},references,referenceAudit:references.audit||null,disclaimer:'BiteScore er en veiledende forholdsscore, ikke sannsynlighet eller garanti for fangst. Referanseagnene er uavhengige av din slukboks; deretter matches bare dine egne fotograferte sluker.'};
 }
+// REV70: tett 3D-bunn i små biter fra Kartverket Topobathy (opptil 1 m). Celler uten ekte målinger (nøyaktig 0 = ingen data,
+// typisk åpent dypvann) returneres som null; klienten fyller dem fra det grove rutenettet.
+async function bathymetryDetailTile({west,south,east,north,width,height}) {
+  const key=`bathy-detail:${west.toFixed(5)},${south.toFixed(5)},${east.toFixed(5)},${north.toFixed(5)},${width}x${height}`;
+  return cached(key,6*60*60*1000,async()=>{
+    const g=await fetchTopobathyGrid({west,south,east,north,width,height},fetchBuffer,{timeoutMs:12000});
+    const cells=width*height;let real=0;
+    const rows=g.elevations.map(row=>row.map(z=>{if(z===null||z===0)return null;real++;return z;}));
+    return {west,south,east,north,width,height,elevations:rows,realShare:Number((real/cells).toFixed(3)),source:'Kartverket Topobathy (NHM DTM)',generatedAt:new Date().toISOString()};
+  });
+}
+
 async function kartverketBathymetryGrid({west,south,east,north,zoom=13,quality='standard'}) {
   const plan=bathymetryGridPlan({west,south,east,north,zoom,quality});
   const key=`bathy-grid-kv:${plan.quality}:${west.toFixed(4)},${south.toFixed(4)},${east.toFixed(4)},${north.toFixed(4)},${plan.width}x${plan.height}`;
@@ -2969,7 +2982,7 @@ async function handleApi(req,res,url) {
   try {
     if(url.pathname==='/api/no-fishing-areas'){await refreshOslofjordNoFishing();return send(res,200,oslofjordNoFishing.geoJson(),'application/json; charset=utf-8',{'Cache-Control':'public, max-age=600'});}
     if(url.pathname==='/api/health'){if(!oslofjordNoFishing.status().attemptedAt)refreshOslofjordNoFishing().catch(()=>{});}
-    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,buildCommit:process.env.RENDER_GIT_COMMIT||null,runtime:process.version,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,photoReviewedLureMatchingV60:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,shoreTerrainFallbackV55:true,bathymetryOverlayV56:true,distinctBathymetryModesV62:true,seaTroutLibraryV63:true,seaTroutReferenceCount:require('./lib/sea-trout-reference').profiles.length,localObservationsV54:true,regionalWindFieldV54:true,localWeatherSourcesV65:true,localConditionsV67:true,havvarselV67:true,kartverketWaterLevelV67:true,barentsWatchConfigured:barentsWatchClient.configured,barentsWatchV66:true,metAlertsV66:true,metOceanforecastV66:true,nibioSolarV66:true,frostConfigured:Boolean(String(process.env.FROST_CLIENT_ID||'').trim()),absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY),oslofjordNoFishing:oslofjordNoFishing.status()});
+    if(url.pathname==='/api/health') return send(res,200,{ok:true,version:`v21-rev${PACKAGE.appRevision}`,revision:APP_REVISION,buildCommit:process.env.RENDER_GIT_COMMIT||null,runtime:process.version,marine:true,hsiSplit:true,habitatLayers:true,depthProfiles:true,hardRestrictionFilter:true,terrain3d:true,bathymetry3d:true,bathymetrySource:'kartverket-hoydedata+nve-dybdekart',freshwaterBathymetry3d:true,freshwaterDepthOverlay:true,freshwaterSpeciesDepthRanking:true,ownedLureInventoryV2:true,biteGuideReferenceCards:true,strictWaterEnvironmentLures:true,photoReviewedLureMatchingV60:true,biteGuide:true,biteGuideIndependent:true,smartOwnedLureMatching:true,strategyEngineV3:true,contextualSeaTroutV51:true,wholeAreaMarineV52:true,selectedCastDirectionV52:true,continuousLightV53:true,localMarineConditionsV53:true,shoreFishingV54:true,shoreTerrainFallbackV55:true,bathymetryOverlayV56:true,topobathyDetailV70:true,distinctBathymetryModesV62:true,seaTroutLibraryV63:true,seaTroutReferenceCount:require('./lib/sea-trout-reference').profiles.length,localObservationsV54:true,regionalWindFieldV54:true,localWeatherSourcesV65:true,localConditionsV67:true,havvarselV67:true,kartverketWaterLevelV67:true,barentsWatchConfigured:barentsWatchClient.configured,barentsWatchV66:true,metAlertsV66:true,metOceanforecastV66:true,nibioSolarV66:true,frostConfigured:Boolean(String(process.env.FROST_CLIENT_ID||'').trim()),absoluteOwnedLureMatch:true,explainableLureScore:true,shorelineMicrohabitat:true,nveDepthMetadataCheck:true,nveLakeGeometryFallback:true,nvePagination:true,nationalSeaTroutLayers:true,nationalSeaTroutAppId:NATIONAL_SEATROUT_APP_ID,nveHydApiConfigured:Boolean(NVE_API_KEY),oslofjordNoFishing:oslofjordNoFishing.status()});
     if(url.pathname==='/api/weather') {
       const lat=Number(url.searchParams.get('lat')),lon=Number(url.searchParams.get('lon'));
       if(!Number.isFinite(lat)||!Number.isFinite(lon)||lat<57||lat>72||lon<3||lon>32) return send(res,400,{error:'Ugyldig lat/lon for Norge'});
@@ -3022,6 +3035,13 @@ async function handleApi(req,res,url) {
       const water=url.searchParams.get('water')==='freshwater'?'freshwater':'saltwater';
       const focus=resolveDepthFocus(input,url.searchParams.get('focusLat'),url.searchParams.get('focusLon'));
       try{const data=water==='freshwater'?await nveFreshwaterBathymetryGrid({...input,quality,...focus}):await kartverketBathymetryGrid({...input,quality});return send(res,200,data,'application/json; charset=utf-8',{'Cache-Control':'public, max-age=21600'});}catch(error){return send(res,502,{error:error.message});}
+    }
+    if(url.pathname==='/api/bathymetry-detail') {
+      let input;try{input=validateZoneRequest(url.searchParams.get('bbox'),url.searchParams.get('zoom')||'16');}catch(error){return send(res,400,{error:error.message});}
+      const width=Math.round(Number(url.searchParams.get('w'))),height=Math.round(Number(url.searchParams.get('h')));
+      if(!Number.isInteger(width)||!Number.isInteger(height)||width<2||height<2||width>80||height>80) return send(res,400,{error:'Ugyldig rutenettstørrelse (2–80)'});
+      if(input.east-input.west>0.06||input.north-input.south>0.06) return send(res,400,{error:'Detaljbiten er for stor'});
+      try{const data=await bathymetryDetailTile({...input,width,height});return send(res,200,data,'application/json; charset=utf-8',{'Cache-Control':'public, max-age=21600'});}catch(error){return send(res,502,{error:error.message});}
     }
     if(url.pathname==='/api/bathymetry-raster') {
       let input;try{input=validateZoneRequest(url.searchParams.get('bbox'),url.searchParams.get('zoom')||'13');}catch(error){return send(res,400,{error:error.message});}
