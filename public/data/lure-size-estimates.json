@@ -1,7 +1,7 @@
 {
  "name": "Estimerte lengder og vekter (ESTIMAT)",
- "version": 4,
- "status": "ESTIMAT. Revidert i REV03 (xlsx fra Christian). Egne tall i user-lures.json går alltid foran. REV04: 8 estimater styrket med produktdata fra nett (se source).",
+ "version": 5,
+ "status": "ESTIMAT. Revidert i REV03 (xlsx fra Christian). Egne tall i user-lures.json går alltid foran. REV04: 8 estimater styrket med produktdata fra nett (se source). REV06: Coastal Arrow (L019/L021) og Orion nr. 2/3 (L099-L102) oppdatert fra katalog.",
  "method": "Bildene er vurdert manuelt. Størrelse ut fra sluktype og synlig størrelse mot bildeutsnittet, kalibrert mot kjente sluker (L091 85 mm/21 g, L023 14 g, L041/L042 18 g, L129 12 g). Vekter over 20 g er justert ned (Christian: ingen sluker over 25 g). Ingen høy sikkerhet: bildene har ingen målestokk. REV03: vekter og lengder revidert på nytt med modell-/katalogmatch der agnet kunne gjenkjennes (L091 85 mm/21 g er oppgitt av bruker).",
  "useInScoring": true,
  "maxWeightG": 25,
@@ -189,12 +189,14 @@
   {
    "id": "L019",
    "family": "Slank kyst-/metallsluk",
-   "lengthMm": 120,
+   "lengthMm": 130,
    "weightG": 22,
    "weightMinG": 15,
    "weightMaxG": 25,
    "confidence": "middels",
-   "basis": "Bildeestimat"
+   "basis": "Bildeestimat",
+   "source": "https://fladenfishing.se/en/products/maxximus-coastal-arrow",
+   "note": "Sannsynlig Fladen Maxximus Coastal Arrow 22 g, 130 mm (katalog)."
   },
   {
    "id": "L020",
@@ -209,12 +211,14 @@
   {
    "id": "L021",
    "family": "Slank kyst-/metallsluk",
-   "lengthMm": 115,
+   "lengthMm": 130,
    "weightG": 22,
    "weightMinG": 15,
    "weightMaxG": 25,
    "confidence": "middels",
-   "basis": "Bildeestimat"
+   "basis": "Bildeestimat",
+   "source": "https://fladenfishing.se/en/products/maxximus-coastal-arrow",
+   "note": "Sannsynlig Fladen Maxximus Coastal Arrow 22 g, 130 mm (katalog)."
   },
   {
    "id": "L022",
@@ -989,39 +993,45 @@
    "weightMinG": 5,
    "weightMaxG": 8,
    "confidence": "middels",
-   "basis": "Katalog / sannsynlig"
+   "basis": "Katalog / sannsynlig",
+   "source": "https://lukris.com/en/15-Orion-fishing-spinners",
+   "note": "Orion nr. 3 = 6,5 g, 60 mm (katalog)."
   },
   {
    "id": "L100",
    "family": "Liten inline-spinner",
-   "lengthMm": 60,
+   "lengthMm": 56,
    "weightG": 4.5,
    "weightMinG": 3.5,
    "weightMaxG": 6,
    "confidence": "middels",
-   "basis": "Katalog / sannsynlig"
+   "basis": "Katalog / sannsynlig",
+   "source": "https://lukris.com/en/15-Orion-fishing-spinners",
+   "note": "Orion nr. 2 = 4,5 g, 56 mm (katalog)."
   },
   {
    "id": "L101",
    "family": "Liten inline-spinner",
-   "lengthMm": 60,
+   "lengthMm": 56,
    "weightG": 4.5,
    "weightMinG": 3.5,
    "weightMaxG": 6,
    "confidence": "middels",
-   "basis": "Katalog / sannsynlig"
+   "basis": "Katalog / sannsynlig",
+   "source": "https://lukris.com/en/15-Orion-fishing-spinners",
+   "note": "Orion nr. 2 = 4,5 g, 56 mm (katalog)."
   },
   {
    "id": "L102",
    "family": "Liten inline-spinner",
-   "lengthMm": 60,
+   "lengthMm": 56,
    "weightG": 4.5,
    "weightMinG": 2,
    "weightMaxG": 7,
    "confidence": "middels",
    "basis": "Bildeestimat",
-   "source": "https://www.openseason.ie/products/mapso-orion-spinning-lure",
-   "note": "Orion nr. 2 = 4,5 g (leverandørdata)."
+   "source": "https://lukris.com/en/15-Orion-fishing-spinners",
+   "note": "Orion nr. 2 = 4,5 g, 56 mm (katalog)."
   },
   {
    "id": "L103",
