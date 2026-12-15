@@ -470,7 +470,8 @@ test('REV43 strategy-first matching is deterministic and does not force the winn
 
 test('REV43 unknown lure dimensions remain unknown instead of becoming zero',()=>{
   const item=app.lureCatalog.find(x=>x.id==='L003');assert.ok(item);assert.equal(item.weightG,null);
-  const p=app.lurePhysicalProfile(item);assert.equal(p.weightG,null);assert.equal(p.lengthCm,null);assert.ok(p.size>0.2);
+  const p=app.lurePhysicalProfile({...item,id:'UKJENT-ID'});assert.equal(p.weightG,null);assert.equal(p.lengthCm,null);assert.ok(p.size>0.2);
+  const e=app.lurePhysicalProfile(item);assert.equal(e.weightEstimated,true);assert.equal(e.lengthEstimated,true);
 });
 
 test('REV43 trout strategy changes with microhabitat and big-fish objective',()=>{

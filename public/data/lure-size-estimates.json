@@ -1,0 +1,902 @@
+{
+ "name": "Estimerte lengder og vekter (ESTIMAT)",
+ "version": 2,
+ "status": "ESTIMAT fra bildevurdering. Brukes i scoring med redusert tyngde (lav sikkerhet teller minst). Overskriver aldri verdier i user-lures.json.",
+ "method": "Bildene er vurdert manuelt. Størrelse ut fra sluktype og synlig størrelse mot bildeutsnittet, kalibrert mot kjente sluker (L091 85 mm/21 g, L023 14 g, L041/L042 18 g, L129 12 g). Vekter over 20 g er justert ned (Christian: ingen sluker over 25 g). Ingen høy sikkerhet: bildene har ingen målestokk.",
+ "useInScoring": true,
+ "maxWeightG": 25,
+ "estimates": [
+  {
+   "id": "L001",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 65,
+   "weightG": 5,
+   "confidence": "lav"
+  },
+  {
+   "id": "L002",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 70,
+   "weightG": 6,
+   "confidence": "middels"
+  },
+  {
+   "id": "L003",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 70,
+   "weightG": 7,
+   "confidence": "middels"
+  },
+  {
+   "id": "L004",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 70,
+   "weightG": 7,
+   "confidence": "middels"
+  },
+  {
+   "id": "L005",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 50,
+   "weightG": 3.5,
+   "confidence": "lav"
+  },
+  {
+   "id": "L006",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 60,
+   "weightG": 5,
+   "confidence": "lav"
+  },
+  {
+   "id": "L007",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 55,
+   "weightG": 4,
+   "confidence": "lav"
+  },
+  {
+   "id": "L008",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 50,
+   "weightG": 4,
+   "confidence": "lav"
+  },
+  {
+   "id": "L009",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 50,
+   "weightG": 3.5,
+   "confidence": "lav"
+  },
+  {
+   "id": "L010",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 50,
+   "weightG": 3.5,
+   "confidence": "lav"
+  },
+  {
+   "id": "L011",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 55,
+   "weightG": 4,
+   "confidence": "lav"
+  },
+  {
+   "id": "L012",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 65,
+   "weightG": 5,
+   "confidence": "middels"
+  },
+  {
+   "id": "L013",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 70,
+   "weightG": 6,
+   "confidence": "middels"
+  },
+  {
+   "id": "L014",
+   "family": "Liten crankbait",
+   "lengthMm": 55,
+   "weightG": 9,
+   "confidence": "lav"
+  },
+  {
+   "id": "L015",
+   "family": "Lipless/vibrasjonswobbler",
+   "lengthMm": 60,
+   "weightG": 12,
+   "confidence": "middels"
+  },
+  {
+   "id": "L016",
+   "family": "Lipless/vibrasjonswobbler",
+   "lengthMm": 60,
+   "weightG": 12,
+   "confidence": "middels"
+  },
+  {
+   "id": "L017",
+   "family": "Liten minnowwobbler",
+   "lengthMm": 90,
+   "weightG": 10,
+   "confidence": "lav"
+  },
+  {
+   "id": "L018",
+   "family": "Tasmanian Devil-type",
+   "lengthMm": 75,
+   "weightG": 15,
+   "confidence": "lav"
+  },
+  {
+   "id": "L019",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 120,
+   "weightG": 25,
+   "confidence": "middels"
+  },
+  {
+   "id": "L020",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 110,
+   "weightG": 22,
+   "confidence": "middels"
+  },
+  {
+   "id": "L021",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 115,
+   "weightG": 22,
+   "confidence": "middels"
+  },
+  {
+   "id": "L022",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 70,
+   "weightG": 12,
+   "confidence": "middels"
+  },
+  {
+   "id": "L023",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 75,
+   "confidence": "middels"
+  },
+  {
+   "id": "L024",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 80,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L025",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 85,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L026",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 85,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L027",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 70,
+   "weightG": 14,
+   "confidence": "middels"
+  },
+  {
+   "id": "L028",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 65,
+   "weightG": 13,
+   "confidence": "middels"
+  },
+  {
+   "id": "L029",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 70,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L030",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 90,
+   "weightG": 20,
+   "confidence": "middels"
+  },
+  {
+   "id": "L031",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 72,
+   "weightG": 15,
+   "confidence": "lav"
+  },
+  {
+   "id": "L032",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 70,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L033",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 75,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L034",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 70,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L035",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 85,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L036",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 110,
+   "weightG": 25,
+   "confidence": "middels"
+  },
+  {
+   "id": "L037",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 100,
+   "weightG": 24,
+   "confidence": "middels"
+  },
+  {
+   "id": "L038",
+   "family": "Slank kyst-/metallsluk",
+   "lengthMm": 100,
+   "weightG": 24,
+   "confidence": "middels"
+  },
+  {
+   "id": "L039",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 55,
+   "weightG": 9,
+   "confidence": "middels"
+  },
+  {
+   "id": "L040",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 45,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L041",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 65,
+   "confidence": "lav"
+  },
+  {
+   "id": "L042",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 65,
+   "confidence": "lav"
+  },
+  {
+   "id": "L043",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 60,
+   "weightG": 12,
+   "confidence": "lav"
+  },
+  {
+   "id": "L044",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 80,
+   "weightG": 16,
+   "confidence": "lav"
+  },
+  {
+   "id": "L045",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 60,
+   "weightG": 12,
+   "confidence": "lav"
+  },
+  {
+   "id": "L046",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 45,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L047",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 40,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L048",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 60,
+   "weightG": 10,
+   "confidence": "middels"
+  },
+  {
+   "id": "L049",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 50,
+   "weightG": 7,
+   "confidence": "middels"
+  },
+  {
+   "id": "L050",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 60,
+   "weightG": 9,
+   "confidence": "middels"
+  },
+  {
+   "id": "L051",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 60,
+   "weightG": 10,
+   "confidence": "middels"
+  },
+  {
+   "id": "L052",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 55,
+   "weightG": 9,
+   "confidence": "middels"
+  },
+  {
+   "id": "L053",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 90,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L054",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 60,
+   "weightG": 10,
+   "confidence": "middels"
+  },
+  {
+   "id": "L055",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 85,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L056",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 70,
+   "weightG": 15,
+   "confidence": "middels"
+  },
+  {
+   "id": "L057",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 70,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L058",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 60,
+   "weightG": 12,
+   "confidence": "middels"
+  },
+  {
+   "id": "L059",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 90,
+   "weightG": 20,
+   "confidence": "middels"
+  },
+  {
+   "id": "L060",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 100,
+   "weightG": 22,
+   "confidence": "middels"
+  },
+  {
+   "id": "L061",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 80,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L062",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 70,
+   "weightG": 14,
+   "confidence": "middels"
+  },
+  {
+   "id": "L063",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 70,
+   "weightG": 14,
+   "confidence": "middels"
+  },
+  {
+   "id": "L064",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 65,
+   "weightG": 12,
+   "confidence": "middels"
+  },
+  {
+   "id": "L065",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 80,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L066",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 90,
+   "weightG": 22,
+   "confidence": "middels"
+  },
+  {
+   "id": "L067",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 100,
+   "weightG": 21,
+   "confidence": "middels"
+  },
+  {
+   "id": "L068",
+   "family": "Skjesluk for ørret",
+   "lengthMm": 40,
+   "weightG": 5,
+   "confidence": "lav"
+  },
+  {
+   "id": "L069",
+   "family": "Liten inline-spinner",
+   "lengthMm": 70,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L070",
+   "family": "Liten inline-spinner",
+   "lengthMm": 65,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L071",
+   "family": "Liten inline-spinner",
+   "lengthMm": 70,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L072",
+   "family": "Liten inline-spinner",
+   "lengthMm": 75,
+   "weightG": 8,
+   "confidence": "lav"
+  },
+  {
+   "id": "L073",
+   "family": "Liten inline-spinner",
+   "lengthMm": 85,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L074",
+   "family": "Kystspinner / langtkastende spinner",
+   "lengthMm": 80,
+   "weightG": 14,
+   "confidence": "lav"
+  },
+  {
+   "id": "L075",
+   "family": "Kystspinner / langtkastende spinner",
+   "lengthMm": 65,
+   "weightG": 10,
+   "confidence": "lav"
+  },
+  {
+   "id": "L076",
+   "family": "Kystspinner / langtkastende spinner",
+   "lengthMm": 80,
+   "weightG": 14,
+   "confidence": "lav"
+  },
+  {
+   "id": "L077",
+   "family": "Kystspinner / langtkastende spinner",
+   "lengthMm": 75,
+   "weightG": 12,
+   "confidence": "lav"
+  },
+  {
+   "id": "L078",
+   "family": "Kystspinner / langtkastende spinner",
+   "lengthMm": 90,
+   "weightG": 16,
+   "confidence": "lav"
+  },
+  {
+   "id": "L079",
+   "family": "Kystspinner / langtkastende spinner",
+   "lengthMm": 95,
+   "weightG": 14,
+   "confidence": "lav"
+  },
+  {
+   "id": "L080",
+   "family": "Stor spinner",
+   "lengthMm": 100,
+   "weightG": 18,
+   "confidence": "lav"
+  },
+  {
+   "id": "L081",
+   "family": "Stor spinner",
+   "lengthMm": 100,
+   "weightG": 18,
+   "confidence": "lav"
+  },
+  {
+   "id": "L082",
+   "family": "Stor spinner",
+   "lengthMm": 100,
+   "weightG": 18,
+   "confidence": "lav"
+  },
+  {
+   "id": "L083",
+   "family": "Større minnowwobbler",
+   "lengthMm": 90,
+   "weightG": 12,
+   "confidence": "middels"
+  },
+  {
+   "id": "L084",
+   "family": "Større minnowwobbler",
+   "lengthMm": 95,
+   "weightG": 14,
+   "confidence": "middels"
+  },
+  {
+   "id": "L085",
+   "family": "Dykkende/synkende wobbler",
+   "lengthMm": 120,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L086",
+   "family": "Større minnowwobbler",
+   "lengthMm": 110,
+   "weightG": 14,
+   "confidence": "middels"
+  },
+  {
+   "id": "L087",
+   "family": "Dykkende/synkende wobbler",
+   "lengthMm": 115,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L088",
+   "family": "Dykkende/synkende wobbler",
+   "lengthMm": 110,
+   "weightG": 14,
+   "confidence": "middels"
+  },
+  {
+   "id": "L089",
+   "family": "Skjesluk – fersk og sjø",
+   "lengthMm": 85,
+   "weightG": 18,
+   "confidence": "lav"
+  },
+  {
+   "id": "L090",
+   "family": "DUO Beach Walker-type",
+   "lengthMm": 85,
+   "weightG": 18,
+   "confidence": "middels"
+  },
+  {
+   "id": "L092",
+   "family": "Kystspinner / langtkastende spinner",
+   "lengthMm": 75,
+   "weightG": 14,
+   "confidence": "lav"
+  },
+  {
+   "id": "L093",
+   "family": "Prey-type kyst/ferskvannswobbler",
+   "lengthMm": 90,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L094",
+   "family": "Prey-type kyst/ferskvannswobbler",
+   "lengthMm": 80,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L095",
+   "family": "Prey-type kyst/ferskvannswobbler",
+   "lengthMm": 90,
+   "weightG": 16,
+   "confidence": "middels"
+  },
+  {
+   "id": "L096",
+   "family": "Rapala-type minnowwobbler",
+   "lengthMm": 110,
+   "weightG": 14,
+   "confidence": "lav"
+  },
+  {
+   "id": "L097",
+   "family": "Saltvannsflue",
+   "lengthMm": 90,
+   "weightG": 2,
+   "confidence": "lav"
+  },
+  {
+   "id": "L098",
+   "family": "Ferskvannsflue",
+   "lengthMm": 50,
+   "weightG": 1,
+   "confidence": "lav"
+  },
+  {
+   "id": "L099",
+   "family": "Liten inline-spinner",
+   "lengthMm": 60,
+   "weightG": 4,
+   "confidence": "lav"
+  },
+  {
+   "id": "L100",
+   "family": "Liten inline-spinner",
+   "lengthMm": 60,
+   "weightG": 4,
+   "confidence": "lav"
+  },
+  {
+   "id": "L101",
+   "family": "Liten inline-spinner",
+   "lengthMm": 60,
+   "weightG": 4,
+   "confidence": "lav"
+  },
+  {
+   "id": "L102",
+   "family": "Liten inline-spinner",
+   "lengthMm": 60,
+   "weightG": 4,
+   "confidence": "lav"
+  },
+  {
+   "id": "L103",
+   "family": "Liten inline-spinner",
+   "lengthMm": 60,
+   "weightG": 4,
+   "confidence": "lav"
+  },
+  {
+   "id": "L104",
+   "family": "Bell-spinner / trout-spinner",
+   "lengthMm": 65,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L105",
+   "family": "Bell-spinner / trout-spinner",
+   "lengthMm": 65,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L106",
+   "family": "Bell-spinner / trout-spinner",
+   "lengthMm": 65,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L107",
+   "family": "Bell-spinner / trout-spinner",
+   "lengthMm": 65,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L108",
+   "family": "Bell-spinner / trout-spinner",
+   "lengthMm": 65,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L109",
+   "family": "Soft shad / jigg",
+   "lengthMm": 85,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L110",
+   "family": "Jighode",
+   "lengthMm": 45,
+   "weightG": 10,
+   "confidence": "lav"
+  },
+  {
+   "id": "L111",
+   "family": "Jighode",
+   "lengthMm": 45,
+   "weightG": 14,
+   "confidence": "lav"
+  },
+  {
+   "id": "L112",
+   "family": "Softbait / paddle tail",
+   "lengthMm": 90,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L113",
+   "family": "Soft shad / jigg",
+   "lengthMm": 80,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L114",
+   "family": "Soft shad / jigg",
+   "lengthMm": 90,
+   "weightG": 9,
+   "confidence": "lav"
+  },
+  {
+   "id": "L115",
+   "family": "Softbait / paddle tail",
+   "lengthMm": 75,
+   "weightG": 5,
+   "confidence": "lav"
+  },
+  {
+   "id": "L116",
+   "family": "Softbait / paddle tail",
+   "lengthMm": 90,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L117",
+   "family": "Jighode",
+   "lengthMm": 45,
+   "weightG": 10,
+   "confidence": "lav"
+  },
+  {
+   "id": "L118",
+   "family": "Inline-spinner med dressing",
+   "lengthMm": 70,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L119",
+   "family": "Inline-spinner med dressing",
+   "lengthMm": 55,
+   "weightG": 5,
+   "confidence": "lav"
+  },
+  {
+   "id": "L120",
+   "family": "Inline-spinner med dressing",
+   "lengthMm": 80,
+   "weightG": 8,
+   "confidence": "lav"
+  },
+  {
+   "id": "L121",
+   "family": "Inline-spinner med dressing",
+   "lengthMm": 75,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L122",
+   "family": "Skjesluk",
+   "lengthMm": 100,
+   "weightG": 24,
+   "confidence": "lav"
+  },
+  {
+   "id": "L123",
+   "family": "Skjesluk",
+   "lengthMm": 100,
+   "weightG": 22,
+   "confidence": "lav"
+  },
+  {
+   "id": "L124",
+   "family": "Slank kystsluk",
+   "lengthMm": 95,
+   "weightG": 22,
+   "confidence": "lav"
+  },
+  {
+   "id": "L125",
+   "family": "Skjesluk",
+   "lengthMm": 110,
+   "weightG": 25,
+   "confidence": "lav"
+  },
+  {
+   "id": "L126",
+   "family": "Skjesluk",
+   "lengthMm": 45,
+   "weightG": 6,
+   "confidence": "lav"
+  },
+  {
+   "id": "L127",
+   "family": "Skjesluk",
+   "lengthMm": 75,
+   "weightG": 14,
+   "confidence": "lav"
+  },
+  {
+   "id": "L128",
+   "family": "Skjesluk",
+   "lengthMm": 50,
+   "weightG": 7,
+   "confidence": "lav"
+  },
+  {
+   "id": "L129",
+   "family": "Skjesluk",
+   "lengthMm": 55,
+   "confidence": "lav"
+  }
+ ]
+}
