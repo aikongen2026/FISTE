@@ -1,7 +1,7 @@
 {
  "name": "Estimerte lengder og vekter (ESTIMAT)",
- "version": 3,
- "status": "ESTIMAT. Revidert i REV03 (xlsx fra Christian). Egne tall i user-lures.json går alltid foran.",
+ "version": 4,
+ "status": "ESTIMAT. Revidert i REV03 (xlsx fra Christian). Egne tall i user-lures.json går alltid foran. REV04: 8 estimater styrket med produktdata fra nett (se source).",
  "method": "Bildene er vurdert manuelt. Størrelse ut fra sluktype og synlig størrelse mot bildeutsnittet, kalibrert mot kjente sluker (L091 85 mm/21 g, L023 14 g, L041/L042 18 g, L129 12 g). Vekter over 20 g er justert ned (Christian: ingen sluker over 25 g). Ingen høy sikkerhet: bildene har ingen målestokk. REV03: vekter og lengder revidert på nytt med modell-/katalogmatch der agnet kunne gjenkjennes (L091 85 mm/21 g er oppgitt av bruker).",
  "useInScoring": true,
  "maxWeightG": 25,
@@ -290,8 +290,10 @@
    "weightG": 16,
    "weightMinG": 15,
    "weightMaxG": 22,
-   "confidence": "lav",
-   "basis": "Modellserie / estimat"
+   "confidence": "middels",
+   "basis": "Modellserie / estimat",
+   "source": "https://sportsfiskerne.no/products/moresilda-classic-sluk-remen",
+   "note": "Møresilda Classic 15/18/22 g er alle 75 mm (katalog). Nøyaktig vekt ikke identifisert."
   },
   {
    "id": "L030",
@@ -524,8 +526,10 @@
    "weightG": 18,
    "weightMinG": 15,
    "weightMaxG": 22,
-   "confidence": "lav",
-   "basis": "Modellserie / estimat"
+   "confidence": "middels",
+   "basis": "Modellserie / estimat",
+   "source": "https://sportsfiskerne.no/products/moresilda-classic-sluk-remen",
+   "note": "Møresilda Classic 15/18/22 g er alle 75 mm (katalog). Nøyaktig vekt ikke identifisert."
   },
   {
    "id": "L054",
@@ -544,8 +548,10 @@
    "weightG": 15,
    "weightMinG": 15,
    "weightMaxG": 22,
-   "confidence": "lav",
-   "basis": "Modellserie / estimat"
+   "confidence": "middels",
+   "basis": "Modellserie / estimat",
+   "source": "https://sportsfiskerne.no/products/moresilda-classic-sluk-remen",
+   "note": "Møresilda Classic 15/18/22 g er alle 75 mm (katalog). Nøyaktig vekt ikke identifisert."
   },
   {
    "id": "L056",
@@ -654,8 +660,10 @@
    "weightG": 22,
    "weightMinG": 15,
    "weightMaxG": 22,
-   "confidence": "lav",
-   "basis": "Modellserie / estimat"
+   "confidence": "middels",
+   "basis": "Modellserie / estimat",
+   "source": "https://sportsfiskerne.no/products/moresilda-classic-sluk-remen",
+   "note": "Møresilda Classic 15/18/22 g er alle 75 mm (katalog). Nøyaktig vekt ikke identifisert."
   },
   {
    "id": "L067",
@@ -664,18 +672,22 @@
    "weightG": 22,
    "weightMinG": 15,
    "weightMaxG": 22,
-   "confidence": "lav",
-   "basis": "Modellserie / estimat"
+   "confidence": "middels",
+   "basis": "Modellserie / estimat",
+   "source": "https://sportsfiskerne.no/products/moresilda-classic-sluk-remen",
+   "note": "Møresilda Classic 15/18/22 g er alle 75 mm (katalog). Nøyaktig vekt ikke identifisert."
   },
   {
    "id": "L068",
    "family": "Skjesluk for ørret",
-   "lengthMm": 40,
-   "weightG": 7,
+   "lengthMm": 50,
+   "weightG": 3.5,
    "weightMinG": 3.5,
    "weightMaxG": 10.5,
-   "confidence": "lav",
-   "basis": "Bildeestimat"
+   "confidence": "middels",
+   "basis": "Bildeestimat",
+   "source": "https://www.tacklewarehouse.com/Acme_Tackle_Kastmasters/descpage-AKM.html",
+   "note": "ACME Kastmaster lest på sluken; størrelse valgt fra bildets proporsjoner (1/8 oz = 3,5 g, 51 mm)."
   },
   {
    "id": "L069",
@@ -771,11 +783,13 @@
    "id": "L078",
    "family": "Kystspinner / langtkastende spinner",
    "lengthMm": 90,
-   "weightG": 20,
+   "weightG": 24,
    "weightMinG": 11,
    "weightMaxG": 25,
-   "confidence": "lav",
-   "basis": "Modellserie / estimat"
+   "confidence": "middels",
+   "basis": "Modellserie / estimat",
+   "source": "https://fishermanshub.com/products/mepps-aglia-long-heavy-spinners-16-24-gm",
+   "note": "Mepps nr. 3 Long Heavy = 24 g (produsentdata)."
   },
   {
    "id": "L079",
@@ -1004,8 +1018,10 @@
    "weightG": 4.5,
    "weightMinG": 2,
    "weightMaxG": 7,
-   "confidence": "lav",
-   "basis": "Bildeestimat"
+   "confidence": "middels",
+   "basis": "Bildeestimat",
+   "source": "https://www.openseason.ie/products/mapso-orion-spinning-lure",
+   "note": "Orion nr. 2 = 4,5 g (leverandørdata)."
   },
   {
    "id": "L103",
