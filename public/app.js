@@ -2111,13 +2111,16 @@ async function loadZones({ immediate=false }={}) {
     // While the server wakes or works, show the last saved analysis for this area at once.
     if(!latestAnalysis){const saved=readCachedAnalysis();if(saved)applyAnalysisData(saved.data,{cached:true});}
     // Only say the server is starting when /api/health really does not answer; a slow analysis on a running server gets a neutral text.
-    let slowNotice=0;
+    // REV72: en travel server (analysen holder CPU-en) svarer ofte ikke på /api/health innen få sekunder. Én feil betyr derfor ikke at serveren sover:
+    // bannerteksten vises først etter flere sammenhengende feil på rad (se serverLooksAsleep).
+    let slowNotice=0,healthFailures=0;
     const probeServer=async()=>{
       if(requestId!==analysisRequestId||!analysisInFlight||requestController.signal.aborted)return;
       let awake=false;
-      try{const r=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(3500)});awake=r.ok;}catch{}
+      try{const r=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(8000)});awake=r.ok;}catch{}
       if(requestId!==analysisRequestId||!analysisInFlight||requestController.signal.aborted)return;
-      if(awake)setState('loading',latestAnalysis?'Henter nye punkter … viser sist lagrede imens.':'Henter punkter, første søk i et nytt område kan ta litt tid …');
+      healthFailures=awake?0:healthFailures+1;
+      if(!serverLooksAsleep(healthFailures))setState('loading',latestAnalysis?'Henter nye punkter … viser sist lagrede imens.':'Henter punkter, første søk i et nytt område kan ta litt tid …');
       else setState('loading',latestAnalysis?'Serveren starter etter pause … viser sist lagrede punkter imens.':'Serveren starter etter pause, det kan ta opptil ett minutt …');
       slowNotice=setTimeout(probeServer,5000);
     };
@@ -2155,6 +2158,7 @@ function updateFilterSummary(){
   const mapName=$('mapStyle')?.selectedOptions?.[0]?.textContent?.trim()||'Kart';
   target.textContent=`${fish} · ${$('fishingMode').value==='shore'?'Land (60 m)':'Båt'} · ${mapName}`;
 }
+function serverLooksAsleep(consecutiveFailures,needed=3){return consecutiveFailures>=needed;}
 function configureMobilePanels(){
   const filter=$('filterPanel');
   if(filter) filter.open=false;
@@ -2225,7 +2229,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=71.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=72.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;

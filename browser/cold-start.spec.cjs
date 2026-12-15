@@ -34,6 +34,9 @@ test('shows the last saved points at once while a sleeping server wakes', async 
   await routeApp(page, baseURL, { zones: 'hang', healthDown: true });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lagret vik' })).toBeVisible({ timeout: 4000 });
+  // REV72: banneret krever tre mislykkede health-sjekker på rad (ca. 6 s, 11 s, 16 s), ikke ett enkelt avbrutt kall.
+  await page.waitForTimeout(8000);
+  await expect(page.locator('body')).not.toContainText('Serveren starter etter pause');
   await expect(page.locator('body')).toContainText('Serveren starter etter pause', { timeout: 14000 });
 });
 
