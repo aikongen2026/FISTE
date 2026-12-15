@@ -7,6 +7,11 @@
 - Beskytt andres pågående arbeid. Ikke overskriv endringer, force-push eller endre grenbeskyttelse uten uttrykkelig bestilling.
 - Koden er fasiten for implementasjonen; en bestått test alene beviser ikke riktig oppførsel i drift.
 
+## Revisjonsnummer (REV)
+- Øk REV ved hver merget endring: kjør `npm run revision:next` før merge. Skriptet oppdaterer `package.json`, REV-merket i toppen av appen, README, asset-versjoner og service worker-cache.
+- Tester leser nummeret fra `package.json`, så header (`#revisionBadge`), `/api/health` og sw.js må vise samme nummer.
+- Etter deploy: sjekk at `/api/health` viser samme REV som toppen av appen.
+
 ## Lokalt utviklingsmiljø og CI
 
 Bruk Node.js 22 til utvikling og CI. Arbeid fra repoets rot.
