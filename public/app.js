@@ -456,7 +456,12 @@ async function fetchBathymetryGrid(){
   const grid=await response.json();
   if(!grid||!Array.isArray(grid.elevations)||!Array.isArray(grid.depths)||!Number.isFinite(grid.width)||!Number.isFinite(grid.height))throw new Error('3D-bunnen kom tilbake i ugyldig format.');
   if(grid.elevations.length!==grid.height||grid.depths.length!==grid.height)throw new Error('3D-bunnen er ufullstendig.');
-  return {...grid,sourceResolution:Number(grid.sourceResolution)||null,sampling:Number(grid.samplingApproxM)||null};
+  let smoothed=grid;
+  if(Array.isArray(grid.interp)&&grid.interp.length===grid.height){
+    const rel=bathyRelaxInterpolated(grid.elevations,grid.depths,(r,c)=>grid.interp[r]?.[c]==='1');
+    smoothed={...grid,elevations:rel.elevations,depths:rel.depths,maxDepth:Math.max(grid.maxDepth||0,rel.maxDepth),smoothedInterp:true};
+  }
+  return {...smoothed,sourceResolution:Number(grid.sourceResolution)||null,sampling:Number(grid.samplingApproxM)||null};
 }
 // REV70: tettere 3D-bunn. Det grove rutenettet vises med en gang; Topobathy (Kartverket, opptil 1 m) hentes i små biter i bakgrunnen
 // og slås sammen. Celler uten ekte målinger (null) fylles fra det grove rutenettet. Feiler noe, blir det grove 3D-bildet stående.
@@ -490,7 +495,8 @@ async function fetchBathyDetailTile(grid,plan,c0,c1,r0,r1,signal){
   const bbox=[lon(c0),lat(r1),lon(c1),lat(r0)];
   const url=`/api/bathymetry-detail?bbox=${encodeURIComponent(bbox.map(v=>v.toFixed(6)).join(','))}&w=${c1-c0+1}&h=${r1-r0+1}`;
   if(bathyDetailCache.has(url))return bathyDetailCache.get(url);
-  const response=await fetch(url,{headers:{Accept:'application/json'},signal});
+  let response=await fetch(url,{headers:{Accept:'application/json'},signal});
+  if(!response.ok&&response.status>=500&&!signal?.aborted){await new Promise(r=>setTimeout(r,400));response=await fetch(url,{headers:{Accept:'application/json'},signal});}
   if(!response.ok)throw new Error('detalj '+response.status);
   const tile=await response.json();
   if(!Array.isArray(tile.elevations)||tile.elevations.length!==r1-r0+1)throw new Error('detalj ugyldig');
@@ -525,8 +531,35 @@ async function refineBathymetryGrid(grid,isCurrent,apply){
       }
     });
     if(validSea<12)return;
+    const realMask=Array.from({length:plan.height},()=>Array(plan.width).fill(false));
+    jobs.forEach((j,i)=>{const t=tiles[i];for(let r=j.r0;r<=j.r1;r++)for(let c=j.c0;c<=j.c1;c++)realMask[r][c]=Number.isFinite(t?.elevations?.[r-j.r0]?.[c-j.c0]);});
+    const rel=bathyRelaxInterpolated(elevations,depths,(r,c)=>!realMask[r][c],10);
+    elevations.splice(0,elevations.length,...rel.elevations);depths.splice(0,depths.length,...rel.depths);maxDepth=Math.max(maxDepth,rel.maxDepth);
     apply({...grid,width:plan.width,height:plan.height,elevations,depths,maxDepth:Math.max(maxDepth,0),maxLand,validSea,validLand,sampling:plan.spacingM,samplingApproxM:plan.spacingM,detailLevel:'topobathy',detailShare:Number((realCells/(plan.width*plan.height)).toFixed(2)),dataSource:'Kartverket Topobathy + høydedata'});
   }catch(error){/* behold grovt 3D-bilde */}
+}
+// REV72: Kartverkets sjødata mangler målinger mange steder og er da interpolert mellom dybdekoter (flate terrasser).
+// Glatter bare slike celler (målte celler ligger fast, og ingen celle flyttes mer enn 1,5 m) slik at trapper blir skråninger uten å fjerne grunner.
+function bathyRelaxInterpolated(elevations,depths,isInterp,passes=12,maxShift=1.5){
+  const H=elevations.length,W=elevations[0]?.length||0;if(!H||!W)return {elevations,depths,maxDepth:0};
+  let cur=elevations.map(r=>r.slice());const free=[];
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(isInterp(r,c)&&Number.isFinite(cur[r][c])&&cur[r][c]<-.02)free.push([r,c]);
+  if(free.length){
+    for(let p=0;p<passes;p++){
+      const next=cur.map(r=>r.slice());
+      for(const [r,c] of free){
+        let sum=0,n=0;
+        for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){
+          if(!dr&&!dc)continue;const z=cur[r+dr]?.[c+dc];
+          if(Number.isFinite(z)&&z<-.02){const w=dr&&dc?.7:1;sum+=z*w;n+=w;}
+        }
+        if(n){const o=elevations[r][c],v=.5*cur[r][c]+.5*sum/n;next[r][c]=Math.min(-.05,Math.max(o-maxShift,Math.min(o+maxShift,v)));} // grunner og skrenter beholdes: maks ±1,5 m fra kildeverdien
+      }
+      cur=next;
+    }
+  }
+  let maxDepth=0;const nd=depths.map((row,r)=>row.map((d,c)=>{const z=cur[r][c];if(Number.isFinite(d)&&Number.isFinite(z)&&z<-.02){const v=-z;if(v>maxDepth)maxDepth=v;return v;}return d;}));
+  return {elevations:cur,depths:nd,maxDepth};
 }
 // REV71: NGUs sedimentkart dekker bare deler av kysten. Der det mangler, vises et ESTIMAT fra helning og dybde (ikke en måling).
 function bathyBottomEstimate(scene,v){
@@ -2225,7 +2258,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=71.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=72.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;

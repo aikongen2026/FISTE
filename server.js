@@ -2719,8 +2719,11 @@ async function kartverketBathymetryGrid({west,south,east,north,zoom=13,quality='
     const elevations=Array.from({length:plan.height},()=>Array(plan.width).fill(null));
     const depths=Array.from({length:plan.height},()=>Array(plan.width).fill(null));
     const sources=new Map();let maxDepth=0,maxLand=0,validSea=0,validLand=0,valid=0;
+    const interp=Array.from({length:plan.height},()=>Array(plan.width).fill('0'));
     batches.forEach((batch,batchIndex)=>batch.forEach((cell,i)=>{
       const point=responses[batchIndex]?.[i]||null,classified=classifyKartverketHeight(point);
+      // REV72: dybdekurve-baserte sjøceller er interpolert mellom koter (flate terrasser); klienten glatter dem.
+      if(classified.isSea&&/dybdekurv/i.test(String(point?.datakilde||point?.dataKilde||'')))interp[cell.row][cell.col]='1';
       elevations[cell.row][cell.col]=classified.elevation;depths[cell.row][cell.col]=classified.depth;
       if(classified.elevation!==null)valid++;
       if(classified.isSea){validSea++;maxDepth=Math.max(maxDepth,classified.depth||0);}
@@ -2730,7 +2733,7 @@ async function kartverketBathymetryGrid({west,south,east,north,zoom=13,quality='
     if(valid<Math.max(80,plan.totalPoints*.55)) throw new Error('For lite Kartverket-data i dette utsnittet. Zoom nærmere og prøv igjen.');
     if(validSea<Math.max(12,plan.totalPoints*.015)) throw new Error('Utsnittet inneholder for lite registrert sjødybde. Flytt kartet mot sjøen eller zoom nærmere.');
     const dominantSource=[...sources.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||'Kartverket høydedata';
-    return {west,south,east,north,width:plan.width,height:plan.height,quality:plan.quality,elevations,depths,maxDepth,maxLand,validSea,validLand,source:'Kartverket Høyde- og dybdedata',dataSource:dominantSource,sourceResolution:null,samplingApproxM:plan.spacingM,generatedAt:new Date().toISOString(),navigationWarning:'Dybdene er kun for planlegging og må ikke brukes til navigasjon.'};
+    return {west,south,east,north,width:plan.width,height:plan.height,quality:plan.quality,elevations,depths,interp:interp.map(r=>r.join('')),maxDepth,maxLand,validSea,validLand,source:'Kartverket Høyde- og dybdedata',dataSource:dominantSource,sourceResolution:null,samplingApproxM:plan.spacingM,generatedAt:new Date().toISOString(),navigationWarning:'Dybdene er kun for planlegging og må ikke brukes til navigasjon.'};
   });
 }
 

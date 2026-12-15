@@ -78,3 +78,20 @@ test('REV71: estimert bunntype fra helning og dybde',()=>{
  assert.deepEqual(Array.from(est(steep,v)),[176,130,130],'bratt = fjell/blokk');
  assert.deepEqual(Array.from(est(gentle,v)),[205,196,120],'slak skråning = sand');
 });
+
+test('REV72: relax glatter bare interpolerte sjøceller og holder grunner innen ±1,5 m',()=>{
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ const start=app.indexOf('function bathyRelaxInterpolated'),end=app.indexOf('// REV71: NGUs sedimentkart');
+ assert.ok(start>0&&end>start);
+ const relax=vm.runInNewContext('('+app.slice(start,end).trim()+')',{});
+ // trapp: venstre halvdel -5 m, høyre -10 m. Kolonne 0 og 9 er målt (fast).
+ const W=10,H=5,el=Array.from({length:H},()=>Array.from({length:W},(_,c)=>c<5?-5:-10)),dp=el.map(r=>r.map(z=>-z));
+ const out=relax(el,dp,(r,c)=>c>0&&c<W-1);
+ const row=Array.from(out.elevations[2]);
+ assert.equal(row[0],-5);assert.equal(row[9],-10,'målte celler ligger fast');
+ assert.ok(row[4]<-5&&row[4]>=-6.5,'trappekant blir skråning, maks 1,5 m');
+ assert.ok(row[5]>-10&&row[5]<=-8.5);
+ assert.ok(row.every(z=>z<0),'sjø forblir sjø');
+ assert.equal(out.maxDepth>=10,true);
+ assert.equal(el[2][4],-5,'inndata muteres ikke');
+});
