@@ -1,4 +1,4 @@
-# Fiste guiden – REV 75
+# Fiste guiden – REV 76
 
 REV69 gir nytt oppsett: kart først med bunnark, beste sluk synlig uten trykk og fem faner (Sluk, BiteGuide, Punkter, Forhold, Mer). Se [REV69-oppsett](docs/REV69-LAYOUT.md). Ingen beregning er endret.
 
