@@ -645,7 +645,7 @@ function colorTagsFromText(text='') {
 function effectiveLureTags(item={}) {
   return new Set([...(item.tags||[]),...colorTagsFromText(`${item.color||''} ${item.name||''} ${item.bestConditions||''}`)]);
 }
-function estimatedWaterClarity({precipitation,wind,depthMeters,freshwater=false,waterClarity=null,measuredSecchiM=null}={}){
+function estimatedWaterClarity({precipitation,wind,depthMeters,freshwater=false,waterClarity=null,measuredSecchiM=null,waveHeight=null}={}){
   const supplied=waterClarity&&typeof waterClarity==='object'?waterClarity:null;
   const secchi=optionalNumber(supplied?.secchiM??measuredSecchiM);
   const kind=['measured','manual','estimated'].includes(supplied?.kind)?supplied.kind:measuredSecchiM!=null?'measured':null;
@@ -657,8 +657,11 @@ function estimatedWaterClarity({precipitation,wind,depthMeters,freshwater=false,
   }
   const rain=optionalNumber(precipitation),w=optionalNumber(wind),depth=optionalNumber(depthMeters);
   if(Number.isFinite(rain)&&rain>=3) return {id:'stained',label:'antatt farget',kind:'estimated',confidence:'lav',reason:'nedbør kan øke partikler og avrenning'};
+  // REV79: bølger virvler opp bunnmateriale på grunt saltvann, og regn med bølger gir ekstra uklarhet. Lav sikkerhet, ingen måling.
+  const wave=optionalNumber(waveHeight);
+  if(!freshwater&&Number.isFinite(wave)&&Number.isFinite(depth)&&((wave>=.8&&depth<=6)||(wave>=.5&&depth<=3)||(wave>=.5&&Number.isFinite(rain)&&rain>=1.5)))return {id:'stained',label:'antatt redusert sikt (bølger)',kind:'estimated',confidence:'lav',reason:'bølger på grunt vann eller regn med bølger gir mer partikler'};
   if(freshwater&&Number.isFinite(w)&&w>=8&&Number.isFinite(depth)&&depth<=4) return {id:'stained',label:'antatt litt farget',kind:'estimated',confidence:'lav',reason:'vind over grunt vann kan redusere sikten'};
-  if(Number.isFinite(rain)&&rain<=.1&&Number.isFinite(w)&&w<=4) return {id:'clear',label:'antatt klart/normal sikt',kind:'estimated',confidence:'lav',reason:'lite nedbør og moderat vind'};
+  if(Number.isFinite(rain)&&rain<=.1&&Number.isFinite(w)&&w<=4&&!(Number.isFinite(wave)&&wave>.4)) return {id:'clear',label:'antatt klart/normal sikt',kind:'estimated',confidence:'lav',reason:'lite nedbør og moderat vind'};
   return {id:'normal',label:'Ukjent sikt – nøytral fargeantakelse',kind:'unknown',confidence:'lav',reason:'ingen direkte siktmåling'};
 }
 function lureStrategyKey(item={},tags=new Set()){
@@ -751,7 +754,7 @@ function deriveStrategyProfile({fishType,goal='numbers',hour,cloud,wind,windKnow
   const shallow=Number.isFinite(depthMeters)&&depthMeters<=3.5,deep=Number.isFinite(depthMeters)&&depthMeters>=8;
   const edge=/dybdekant|dypkant|marbakke|renne|grop|bratt kant/.test(structure),ridge=/grunn[et]|rygg|odde|platå/.test(structure)||/odde|utstikk/.test(shore),bay=/bukt|innsving|vik/.test(shore),vegetation=/vegetasjon|siv|tang|ålegras|tare/.test(structure)||Boolean(habitat.eelgrass||habitat.kelp);
   const actualWaterTemp=freshwater?optionalNumber(waterTemp):optionalNumber(waterTemp)??optionalNumber(seaTemp);
-  const clarity=estimatedWaterClarity({precipitation,wind:windKnown?wind:null,depthMeters,freshwater,waterClarity,measuredSecchiM});
+  const clarity=estimatedWaterClarity({precipitation,wind:windKnown?wind:null,depthMeters,freshwater,waterClarity,measuredSecchiM,waveHeight});
   const lightMode=lightProfile?.mode||(lowLight?'night':cloudKnown&&cloud>=70?'overcast':'day');
   const dark=Boolean(lowLight)||(cloudKnown&&cloud>=72),bright=!lowLight&&cloudKnown&&cloud<30;
   const habitatClass=vegetation&&shallow?'vegetation':edge?'edge':vegetation?'vegetation':deep?'deep':ridge?'point':bay?'bay':shallow?'shallow':'shore';
