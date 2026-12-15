@@ -386,6 +386,7 @@ async function refreshNative3DMap(){
     const grid=await fetchBathymetryGrid();
     if(token!==nativeThreeDLoadToken||!native3DActiveNow()) return;
     nativeThreeDScene=buildBathyScene(grid);nativeThreeDReady=true;bindNative3DCanvas();void loadBathyOverlay(nativeThreeDScene,renderNative3DCanvas);requestAnimationFrame(()=>{renderNative3DCanvas();if(empty)empty.hidden=true;});
+    void refineBathymetryGrid(grid,()=>token===nativeThreeDLoadToken&&native3DActiveNow(),dense=>{nativeThreeDScene=buildBathyScene(dense);void loadBathyOverlay(nativeThreeDScene,renderNative3DCanvas);renderNative3DCanvas();});
   }catch(error){
     if(token!==nativeThreeDLoadToken) return;
     nativeThreeDReady=false;nativeThreeDScene=null;
@@ -456,6 +457,67 @@ async function fetchBathymetryGrid(){
   if(!grid||!Array.isArray(grid.elevations)||!Array.isArray(grid.depths)||!Number.isFinite(grid.width)||!Number.isFinite(grid.height))throw new Error('3D-bunnen kom tilbake i ugyldig format.');
   if(grid.elevations.length!==grid.height||grid.depths.length!==grid.height)throw new Error('3D-bunnen er ufullstendig.');
   return {...grid,sourceResolution:Number(grid.sourceResolution)||null,sampling:Number(grid.samplingApproxM)||null};
+}
+// REV70: tettere 3D-bunn. Det grove rutenettet vises med en gang; Topobathy (Kartverket, opptil 1 m) hentes i små biter i bakgrunnen
+// og slås sammen. Celler uten ekte målinger (null) fylles fra det grove rutenettet. Feiler noe, blir det grove 3D-bildet stående.
+const bathyDetailCache=new Map();
+function bathyCoarseAt(grid,lon,lat){
+  const fx=(lon-grid.west)/(grid.east-grid.west)*(grid.width-1),fy=(grid.north-lat)/(grid.north-grid.south)*(grid.height-1);
+  const c0=Math.max(0,Math.min(grid.width-1,Math.floor(fx))),r0=Math.max(0,Math.min(grid.height-1,Math.floor(fy)));
+  const c1=Math.min(grid.width-1,c0+1),r1=Math.min(grid.height-1,r0+1),tx=Math.max(0,Math.min(1,fx-c0)),ty=Math.max(0,Math.min(1,fy-r0));
+  const v=[grid.elevations[r0]?.[c0],grid.elevations[r0]?.[c1],grid.elevations[r1]?.[c0],grid.elevations[r1]?.[c1]];
+  if(v.every(Number.isFinite))return (v[0]*(1-tx)+v[1]*tx)*(1-ty)+(v[2]*(1-tx)+v[3]*tx)*ty;
+  const near=v.find(Number.isFinite);return near===undefined?null:near;
+}
+function bathyDetailPlan(grid,mobile){
+  const midLat=(grid.north+grid.south)/2,widthM=(grid.east-grid.west)*111320*Math.cos(midLat*Math.PI/180),heightM=(grid.north-grid.south)*110540;
+  const longestCells=mobile?84:128,longest=Math.max(widthM,heightM);
+  const width=Math.max(8,Math.round(longestCells*widthM/longest)),height=Math.max(8,Math.round(longestCells*heightM/longest));
+  const spacingM=Math.max(widthM/(width-1),heightM/(height-1));
+  return {width,height,spacingM:Math.round(spacingM)};
+}
+async function fetchBathyDetailTile(grid,plan,c0,c1,r0,r1,signal){
+  const lon=c=>grid.west+(grid.east-grid.west)*c/(plan.width-1),lat=r=>grid.north-(grid.north-grid.south)*r/(plan.height-1);
+  const bbox=[lon(c0),lat(r1),lon(c1),lat(r0)];
+  const url=`/api/bathymetry-detail?bbox=${encodeURIComponent(bbox.map(v=>v.toFixed(6)).join(','))}&w=${c1-c0+1}&h=${r1-r0+1}`;
+  if(bathyDetailCache.has(url))return bathyDetailCache.get(url);
+  const response=await fetch(url,{headers:{Accept:'application/json'},signal});
+  if(!response.ok)throw new Error('detalj '+response.status);
+  const tile=await response.json();
+  if(!Array.isArray(tile.elevations)||tile.elevations.length!==r1-r0+1)throw new Error('detalj ugyldig');
+  if(bathyDetailCache.size>40)bathyDetailCache.delete(bathyDetailCache.keys().next().value);
+  bathyDetailCache.set(url,tile);return tile;
+}
+async function refineBathymetryGrid(grid,isCurrent,apply){
+  try{
+    if(!grid||grid.waterType==='freshwater'||grid.detailLevel)return;
+    const mobile=window.matchMedia?.('(max-width: 850px)').matches||navigator.maxTouchPoints>0;
+    const plan=bathyDetailPlan(grid,mobile);
+    if(!(Number(grid.sampling)>0)||plan.spacingM>grid.sampling*.7)return; // ingen merkbar gevinst
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+    const split=n=>{const h=Math.ceil(n/2);return [[0,h-1],[h,n-1]];};
+    const jobs=[];for(const [r0,r1] of split(plan.height))for(const [c0,c1] of split(plan.width))jobs.push({c0,c1,r0,r1});
+    let tiles;
+    try{tiles=await Promise.all(jobs.map(j=>fetchBathyDetailTile(grid,plan,j.c0,j.c1,j.r0,j.r1,controller.signal).catch(()=>null)));}finally{clearTimeout(timer);}
+    if(!isCurrent())return;
+    const real=tiles.reduce((n,t)=>n+(t?.realShare||0),0);
+    if(real<.05*tiles.length)return; // ingen Topobathy-dekning her: behold grov versjon
+    const elevations=Array.from({length:plan.height},()=>Array(plan.width).fill(null)),depths=Array.from({length:plan.height},()=>Array(plan.width).fill(null));
+    let maxDepth=0,maxLand=0,validSea=0,validLand=0,realCells=0;
+    jobs.forEach((j,i)=>{
+      const tile=tiles[i];
+      for(let r=j.r0;r<=j.r1;r++)for(let c=j.c0;c<=j.c1;c++){
+        let z=tile?.elevations?.[r-j.r0]?.[c-j.c0];
+        if(Number.isFinite(z))realCells++;
+        else z=bathyCoarseAt(grid,grid.west+(grid.east-grid.west)*c/(plan.width-1),grid.north-(grid.north-grid.south)*r/(plan.height-1));
+        if(!Number.isFinite(z))continue;
+        if(z<-.02){elevations[r][c]=z;depths[r][c]=-z;validSea++;if(-z>maxDepth)maxDepth=-z;}
+        else{elevations[r][c]=Math.max(0,z);validLand++;if(z>maxLand)maxLand=z;}
+      }
+    });
+    if(validSea<12)return;
+    apply({...grid,width:plan.width,height:plan.height,elevations,depths,maxDepth:Math.max(maxDepth,0),maxLand,validSea,validLand,sampling:plan.spacingM,samplingApproxM:plan.spacingM,detailLevel:'topobathy',detailShare:Number((realCells/(plan.width*plan.height)).toFixed(2)),dataSource:'Kartverket Topobathy + høydedata'});
+  }catch(error){/* behold grovt 3D-bilde */}
 }
 function bathyTriangleShade(vertices,exaggeration=1){
   const [a,b,c]=vertices;
@@ -726,6 +788,7 @@ async function refreshBathy3D(){
   try{
     const grid=await fetchBathymetryGrid();if(token!==bathyLoadToken||!bathyActive)return;
     bathyLastGrid=grid;bathyScene=buildBathyScene(grid);bathyPlotReady=true;bindBathyCanvas();void loadBathyOverlay(bathyScene,renderBathyCanvas);
+    void refineBathymetryGrid(grid,()=>token===bathyLoadToken&&bathyActive,dense=>{bathyLastGrid=dense;bathyScene=buildBathyScene(dense);void loadBathyOverlay(bathyScene,renderBathyCanvas);renderBathyCanvas();if(status)status.textContent=`Kartverket 3D (tett) · ca. ${dense.sampling} m rutenett`;});
     requestAnimationFrame(()=>{renderBathyCanvas();if(empty)empty.hidden=true;});
     const pointCount=latestZones.filter(v=>v?.marker&&v.marker.lon>=grid.west&&v.marker.lon<=grid.east&&v.marker.lat>=grid.south&&v.marker.lat<=grid.north).slice(0,10).length;
     const sourceLabel=grid.waterType==='freshwater'?`NVE 3D · ${grid.lakeName||'innsjø'}`:'Kartverket 3D';
