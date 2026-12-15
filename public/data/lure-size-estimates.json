@@ -1,8 +1,8 @@
 {
  "name": "Estimerte lengder og vekter (ESTIMAT)",
- "version": 2,
- "status": "ESTIMAT fra bildevurdering. Brukes i scoring med redusert tyngde (lav sikkerhet teller minst). Overskriver aldri verdier i user-lures.json.",
- "method": "Bildene er vurdert manuelt. Størrelse ut fra sluktype og synlig størrelse mot bildeutsnittet, kalibrert mot kjente sluker (L091 85 mm/21 g, L023 14 g, L041/L042 18 g, L129 12 g). Vekter over 20 g er justert ned (Christian: ingen sluker over 25 g). Ingen høy sikkerhet: bildene har ingen målestokk.",
+ "version": 3,
+ "status": "ESTIMAT. Revidert i REV03 (xlsx fra Christian). Egne tall i user-lures.json går alltid foran.",
+ "method": "Bildene er vurdert manuelt. Størrelse ut fra sluktype og synlig størrelse mot bildeutsnittet, kalibrert mot kjente sluker (L091 85 mm/21 g, L023 14 g, L041/L042 18 g, L129 12 g). Vekter over 20 g er justert ned (Christian: ingen sluker over 25 g). Ingen høy sikkerhet: bildene har ingen målestokk. REV03: vekter og lengder revidert på nytt med modell-/katalogmatch der agnet kunne gjenkjennes (L091 85 mm/21 g er oppgitt av bruker).",
  "useInScoring": true,
  "maxWeightG": 25,
  "estimates": [
@@ -10,893 +10,1269 @@
    "id": "L001",
    "family": "Liten minnowwobbler",
    "lengthMm": 65,
-   "weightG": 5,
-   "confidence": "lav"
+   "weightG": 6,
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L002",
    "family": "Liten minnowwobbler",
    "lengthMm": 70,
    "weightG": 6,
-   "confidence": "middels"
+   "weightMinG": 4,
+   "weightMaxG": 8,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L003",
    "family": "Liten minnowwobbler",
    "lengthMm": 70,
-   "weightG": 7,
-   "confidence": "middels"
+   "weightG": 6,
+   "weightMinG": 4,
+   "weightMaxG": 8,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L004",
    "family": "Liten minnowwobbler",
    "lengthMm": 70,
-   "weightG": 7,
-   "confidence": "middels"
+   "weightG": 6,
+   "weightMinG": 4,
+   "weightMaxG": 8,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L005",
    "family": "Liten minnowwobbler",
    "lengthMm": 50,
    "weightG": 3.5,
-   "confidence": "lav"
+   "weightMinG": 1.5,
+   "weightMaxG": 5.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L006",
    "family": "Liten minnowwobbler",
    "lengthMm": 60,
    "weightG": 5,
-   "confidence": "lav"
+   "weightMinG": 2.5,
+   "weightMaxG": 7.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L007",
    "family": "Liten minnowwobbler",
    "lengthMm": 55,
    "weightG": 4,
-   "confidence": "lav"
+   "weightMinG": 2,
+   "weightMaxG": 6,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L008",
    "family": "Liten minnowwobbler",
    "lengthMm": 50,
    "weightG": 4,
-   "confidence": "lav"
+   "weightMinG": 2,
+   "weightMaxG": 6,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L009",
    "family": "Liten minnowwobbler",
    "lengthMm": 50,
    "weightG": 3.5,
-   "confidence": "lav"
+   "weightMinG": 1.5,
+   "weightMaxG": 5.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L010",
    "family": "Liten minnowwobbler",
    "lengthMm": 50,
    "weightG": 3.5,
-   "confidence": "lav"
+   "weightMinG": 1.5,
+   "weightMaxG": 5.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L011",
    "family": "Liten minnowwobbler",
    "lengthMm": 55,
    "weightG": 4,
-   "confidence": "lav"
+   "weightMinG": 2,
+   "weightMaxG": 6,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L012",
    "family": "Liten minnowwobbler",
    "lengthMm": 65,
    "weightG": 5,
-   "confidence": "middels"
+   "weightMinG": 3.5,
+   "weightMaxG": 6.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L013",
    "family": "Liten minnowwobbler",
    "lengthMm": 70,
    "weightG": 6,
-   "confidence": "middels"
+   "weightMinG": 4,
+   "weightMaxG": 8,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L014",
    "family": "Liten crankbait",
    "lengthMm": 55,
-   "weightG": 9,
-   "confidence": "lav"
+   "weightG": 10,
+   "weightMinG": 5.5,
+   "weightMaxG": 14.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L015",
    "family": "Lipless/vibrasjonswobbler",
    "lengthMm": 60,
    "weightG": 12,
-   "confidence": "middels"
+   "weightMinG": 8,
+   "weightMaxG": 16,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L016",
    "family": "Lipless/vibrasjonswobbler",
    "lengthMm": 60,
    "weightG": 12,
-   "confidence": "middels"
+   "weightMinG": 8,
+   "weightMaxG": 16,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L017",
    "family": "Liten minnowwobbler",
    "lengthMm": 90,
    "weightG": 10,
-   "confidence": "lav"
+   "weightMinG": 5.5,
+   "weightMaxG": 14.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L018",
    "family": "Tasmanian Devil-type",
    "lengthMm": 75,
-   "weightG": 15,
-   "confidence": "lav"
+   "weightG": 12,
+   "weightMinG": 6.5,
+   "weightMaxG": 17.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L019",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 120,
-   "weightG": 25,
-   "confidence": "middels"
+   "weightG": 22,
+   "weightMinG": 15,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L020",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 110,
    "weightG": 22,
-   "confidence": "middels"
+   "weightMinG": 15,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L021",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 115,
    "weightG": 22,
-   "confidence": "middels"
+   "weightMinG": 15,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L022",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 70,
    "weightG": 12,
-   "confidence": "middels"
+   "weightMinG": 8,
+   "weightMaxG": 16,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L023",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 75,
-   "confidence": "middels"
+   "confidence": "lav",
+   "basis": "Oppgitt + stempel"
   },
   {
    "id": "L024",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 80,
    "weightG": 16,
-   "confidence": "middels"
+   "weightMinG": 11,
+   "weightMaxG": 21,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L025",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 85,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 12.5,
+   "weightMaxG": 23.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L026",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 85,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 12.5,
+   "weightMaxG": 23.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L027",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 70,
    "weightG": 14,
-   "confidence": "middels"
+   "weightMinG": 9.5,
+   "weightMaxG": 18.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L028",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 65,
    "weightG": 13,
-   "confidence": "middels"
+   "weightMinG": 9,
+   "weightMaxG": 17,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L029",
    "family": "Skjesluk – fersk og sjø",
-   "lengthMm": 70,
+   "lengthMm": 75,
    "weightG": 16,
-   "confidence": "middels"
+   "weightMinG": 15,
+   "weightMaxG": 22,
+   "confidence": "lav",
+   "basis": "Modellserie / estimat"
   },
   {
    "id": "L030",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 90,
    "weightG": 20,
-   "confidence": "middels"
+   "weightMinG": 14,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L031",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 72,
    "weightG": 15,
-   "confidence": "lav"
+   "weightMinG": 8,
+   "weightMaxG": 22,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L032",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 70,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 12.5,
+   "weightMaxG": 23.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L033",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 75,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 12.5,
+   "weightMaxG": 23.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L034",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 70,
    "weightG": 16,
-   "confidence": "middels"
+   "weightMinG": 11,
+   "weightMaxG": 21,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L035",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 85,
    "weightG": 16,
-   "confidence": "middels"
+   "weightMinG": 11,
+   "weightMaxG": 21,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L036",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 110,
    "weightG": 25,
-   "confidence": "middels"
+   "weightMinG": 17.5,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L037",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 100,
    "weightG": 24,
-   "confidence": "middels"
+   "weightMinG": 16.5,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L038",
    "family": "Slank kyst-/metallsluk",
    "lengthMm": 100,
    "weightG": 24,
-   "confidence": "middels"
+   "weightMinG": 16.5,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L039",
    "family": "Skjesluk for ørret",
    "lengthMm": 55,
    "weightG": 9,
-   "confidence": "middels"
+   "weightMinG": 6,
+   "weightMaxG": 12,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L040",
    "family": "Skjesluk for ørret",
    "lengthMm": 45,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L041",
    "family": "Skjesluk for ørret",
    "lengthMm": 65,
-   "confidence": "lav"
+   "confidence": "lav",
+   "basis": "Oppgitt + stempel"
   },
   {
    "id": "L042",
    "family": "Skjesluk for ørret",
    "lengthMm": 65,
-   "confidence": "lav"
+   "confidence": "lav",
+   "basis": "Oppgitt + stempel"
   },
   {
    "id": "L043",
    "family": "Skjesluk for ørret",
    "lengthMm": 60,
    "weightG": 12,
-   "confidence": "lav"
+   "weightMinG": 6.5,
+   "weightMaxG": 17.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L044",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 80,
    "weightG": 16,
-   "confidence": "lav"
+   "weightMinG": 8.5,
+   "weightMaxG": 23.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L045",
    "family": "Skjesluk for ørret",
    "lengthMm": 60,
    "weightG": 12,
-   "confidence": "lav"
+   "weightMinG": 6.5,
+   "weightMaxG": 17.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L046",
    "family": "Skjesluk for ørret",
    "lengthMm": 45,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L047",
    "family": "Skjesluk for ørret",
    "lengthMm": 40,
-   "weightG": 6,
-   "confidence": "lav"
+   "weightG": 7,
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L048",
    "family": "Skjesluk for ørret",
    "lengthMm": 60,
    "weightG": 10,
-   "confidence": "middels"
+   "weightMinG": 7,
+   "weightMaxG": 13,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L049",
    "family": "Skjesluk for ørret",
    "lengthMm": 50,
    "weightG": 7,
-   "confidence": "middels"
+   "weightMinG": 4.5,
+   "weightMaxG": 9.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L050",
    "family": "Skjesluk for ørret",
    "lengthMm": 60,
    "weightG": 9,
-   "confidence": "middels"
+   "weightMinG": 6,
+   "weightMaxG": 12,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L051",
    "family": "Skjesluk for ørret",
    "lengthMm": 60,
    "weightG": 10,
-   "confidence": "middels"
+   "weightMinG": 7,
+   "weightMaxG": 13,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L052",
    "family": "Skjesluk for ørret",
    "lengthMm": 55,
    "weightG": 9,
-   "confidence": "middels"
+   "weightMinG": 6,
+   "weightMaxG": 12,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L053",
    "family": "Skjesluk – fersk og sjø",
-   "lengthMm": 90,
+   "lengthMm": 75,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 15,
+   "weightMaxG": 22,
+   "confidence": "lav",
+   "basis": "Modellserie / estimat"
   },
   {
    "id": "L054",
    "family": "Skjesluk for ørret",
    "lengthMm": 60,
    "weightG": 10,
-   "confidence": "middels"
+   "weightMinG": 7,
+   "weightMaxG": 13,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L055",
    "family": "Skjesluk for ørret",
-   "lengthMm": 85,
-   "weightG": 16,
-   "confidence": "middels"
+   "lengthMm": 75,
+   "weightG": 15,
+   "weightMinG": 15,
+   "weightMaxG": 22,
+   "confidence": "lav",
+   "basis": "Modellserie / estimat"
   },
   {
    "id": "L056",
    "family": "Skjesluk for ørret",
    "lengthMm": 70,
    "weightG": 15,
-   "confidence": "middels"
+   "weightMinG": 10.5,
+   "weightMaxG": 19.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L057",
    "family": "Skjesluk for ørret",
    "lengthMm": 70,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 12.5,
+   "weightMaxG": 23.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L058",
    "family": "Skjesluk for ørret",
    "lengthMm": 60,
    "weightG": 12,
-   "confidence": "middels"
+   "weightMinG": 8,
+   "weightMaxG": 16,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L059",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 90,
    "weightG": 20,
-   "confidence": "middels"
+   "weightMinG": 14,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L060",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 100,
    "weightG": 22,
-   "confidence": "middels"
+   "weightMinG": 15,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L061",
    "family": "Skjesluk for ørret",
    "lengthMm": 80,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 12.5,
+   "weightMaxG": 23.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L062",
    "family": "Skjesluk for ørret",
    "lengthMm": 70,
    "weightG": 14,
-   "confidence": "middels"
+   "weightMinG": 9.5,
+   "weightMaxG": 18.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L063",
    "family": "Skjesluk for ørret",
    "lengthMm": 70,
    "weightG": 14,
-   "confidence": "middels"
+   "weightMinG": 9.5,
+   "weightMaxG": 18.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L064",
    "family": "Skjesluk for ørret",
    "lengthMm": 65,
-   "weightG": 12,
-   "confidence": "middels"
+   "weightG": 14,
+   "weightMinG": 9.5,
+   "weightMaxG": 18.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L065",
    "family": "Skjesluk for ørret",
    "lengthMm": 80,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 12.5,
+   "weightMaxG": 23.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L066",
    "family": "Skjesluk – fersk og sjø",
-   "lengthMm": 90,
+   "lengthMm": 75,
    "weightG": 22,
-   "confidence": "middels"
+   "weightMinG": 15,
+   "weightMaxG": 22,
+   "confidence": "lav",
+   "basis": "Modellserie / estimat"
   },
   {
    "id": "L067",
    "family": "Skjesluk – fersk og sjø",
-   "lengthMm": 100,
-   "weightG": 21,
-   "confidence": "middels"
+   "lengthMm": 75,
+   "weightG": 22,
+   "weightMinG": 15,
+   "weightMaxG": 22,
+   "confidence": "lav",
+   "basis": "Modellserie / estimat"
   },
   {
    "id": "L068",
    "family": "Skjesluk for ørret",
    "lengthMm": 40,
-   "weightG": 5,
-   "confidence": "lav"
+   "weightG": 7,
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L069",
    "family": "Liten inline-spinner",
    "lengthMm": 70,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L070",
    "family": "Liten inline-spinner",
    "lengthMm": 65,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L071",
    "family": "Liten inline-spinner",
    "lengthMm": 70,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L072",
    "family": "Liten inline-spinner",
    "lengthMm": 75,
-   "weightG": 8,
-   "confidence": "lav"
+   "weightG": 10,
+   "weightMinG": 9,
+   "weightMaxG": 11,
+   "confidence": "middels",
+   "basis": "Katalog / modellmatch"
   },
   {
    "id": "L073",
    "family": "Liten inline-spinner",
    "lengthMm": 85,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L074",
    "family": "Kystspinner / langtkastende spinner",
    "lengthMm": 80,
    "weightG": 14,
-   "confidence": "lav"
+   "weightMinG": 7.5,
+   "weightMaxG": 20.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L075",
    "family": "Kystspinner / langtkastende spinner",
    "lengthMm": 65,
-   "weightG": 10,
-   "confidence": "lav"
+   "weightG": 12,
+   "weightMinG": 6.5,
+   "weightMaxG": 17.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L076",
    "family": "Kystspinner / langtkastende spinner",
    "lengthMm": 80,
    "weightG": 14,
-   "confidence": "lav"
+   "weightMinG": 7.5,
+   "weightMaxG": 20.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L077",
    "family": "Kystspinner / langtkastende spinner",
    "lengthMm": 75,
-   "weightG": 12,
-   "confidence": "lav"
+   "weightG": 14,
+   "weightMinG": 7.5,
+   "weightMaxG": 20.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L078",
    "family": "Kystspinner / langtkastende spinner",
    "lengthMm": 90,
-   "weightG": 16,
-   "confidence": "lav"
+   "weightG": 20,
+   "weightMinG": 11,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Modellserie / estimat"
   },
   {
    "id": "L079",
    "family": "Kystspinner / langtkastende spinner",
    "lengthMm": 95,
    "weightG": 14,
-   "confidence": "lav"
+   "weightMinG": 7.5,
+   "weightMaxG": 20.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L080",
    "family": "Stor spinner",
    "lengthMm": 100,
    "weightG": 18,
-   "confidence": "lav"
+   "weightMinG": 9.5,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L081",
    "family": "Stor spinner",
    "lengthMm": 100,
    "weightG": 18,
-   "confidence": "lav"
+   "weightMinG": 9.5,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L082",
    "family": "Stor spinner",
    "lengthMm": 100,
    "weightG": 18,
-   "confidence": "lav"
+   "weightMinG": 9.5,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L083",
    "family": "Større minnowwobbler",
    "lengthMm": 90,
    "weightG": 12,
-   "confidence": "middels"
+   "weightMinG": 8,
+   "weightMaxG": 16,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L084",
    "family": "Større minnowwobbler",
    "lengthMm": 95,
    "weightG": 14,
-   "confidence": "middels"
+   "weightMinG": 9.5,
+   "weightMaxG": 18.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L085",
    "family": "Dykkende/synkende wobbler",
    "lengthMm": 120,
    "weightG": 18,
-   "confidence": "middels"
+   "weightMinG": 12.5,
+   "weightMaxG": 23.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L086",
    "family": "Større minnowwobbler",
    "lengthMm": 110,
    "weightG": 14,
-   "confidence": "middels"
+   "weightMinG": 9.5,
+   "weightMaxG": 18.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L087",
    "family": "Dykkende/synkende wobbler",
    "lengthMm": 115,
    "weightG": 16,
-   "confidence": "middels"
+   "weightMinG": 11,
+   "weightMaxG": 21,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L088",
    "family": "Dykkende/synkende wobbler",
    "lengthMm": 110,
    "weightG": 14,
-   "confidence": "middels"
+   "weightMinG": 9.5,
+   "weightMaxG": 18.5,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L089",
    "family": "Skjesluk – fersk og sjø",
    "lengthMm": 85,
    "weightG": 18,
-   "confidence": "lav"
+   "weightMinG": 9.5,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L090",
    "family": "DUO Beach Walker-type",
    "lengthMm": 85,
-   "weightG": 18,
-   "confidence": "middels"
+   "weightG": 21,
+   "weightMinG": 16,
+   "weightMaxG": 25,
+   "confidence": "middels",
+   "basis": "Sammenlignet med L091"
   },
   {
    "id": "L092",
    "family": "Kystspinner / langtkastende spinner",
    "lengthMm": 75,
    "weightG": 14,
-   "confidence": "lav"
+   "weightMinG": 7.5,
+   "weightMaxG": 20.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L093",
    "family": "Prey-type kyst/ferskvannswobbler",
    "lengthMm": 90,
    "weightG": 16,
-   "confidence": "middels"
+   "weightMinG": 11,
+   "weightMaxG": 21,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L094",
    "family": "Prey-type kyst/ferskvannswobbler",
    "lengthMm": 80,
    "weightG": 16,
-   "confidence": "middels"
+   "weightMinG": 11,
+   "weightMaxG": 21,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L095",
    "family": "Prey-type kyst/ferskvannswobbler",
    "lengthMm": 90,
    "weightG": 16,
-   "confidence": "middels"
+   "weightMinG": 11,
+   "weightMaxG": 21,
+   "confidence": "middels",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L096",
    "family": "Rapala-type minnowwobbler",
    "lengthMm": 110,
    "weightG": 14,
-   "confidence": "lav"
+   "weightMinG": 7.5,
+   "weightMaxG": 20.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L097",
    "family": "Saltvannsflue",
    "lengthMm": 90,
    "weightG": 2,
-   "confidence": "lav"
+   "weightMinG": 0.2,
+   "weightMaxG": 3,
+   "confidence": "lav",
+   "basis": "Per flue / estimat"
   },
   {
    "id": "L098",
    "family": "Ferskvannsflue",
    "lengthMm": 50,
    "weightG": 1,
-   "confidence": "lav"
+   "weightMinG": 0.1,
+   "weightMaxG": 2,
+   "confidence": "lav",
+   "basis": "Per flue / estimat"
   },
   {
    "id": "L099",
    "family": "Liten inline-spinner",
    "lengthMm": 60,
-   "weightG": 4,
-   "confidence": "lav"
+   "weightG": 6.5,
+   "weightMinG": 5,
+   "weightMaxG": 8,
+   "confidence": "middels",
+   "basis": "Katalog / sannsynlig"
   },
   {
    "id": "L100",
    "family": "Liten inline-spinner",
    "lengthMm": 60,
-   "weightG": 4,
-   "confidence": "lav"
+   "weightG": 4.5,
+   "weightMinG": 3.5,
+   "weightMaxG": 6,
+   "confidence": "middels",
+   "basis": "Katalog / sannsynlig"
   },
   {
    "id": "L101",
    "family": "Liten inline-spinner",
    "lengthMm": 60,
-   "weightG": 4,
-   "confidence": "lav"
+   "weightG": 4.5,
+   "weightMinG": 3.5,
+   "weightMaxG": 6,
+   "confidence": "middels",
+   "basis": "Katalog / sannsynlig"
   },
   {
    "id": "L102",
    "family": "Liten inline-spinner",
    "lengthMm": 60,
-   "weightG": 4,
-   "confidence": "lav"
+   "weightG": 4.5,
+   "weightMinG": 2,
+   "weightMaxG": 7,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L103",
    "family": "Liten inline-spinner",
    "lengthMm": 60,
-   "weightG": 4,
-   "confidence": "lav"
+   "weightG": 4.5,
+   "weightMinG": 2,
+   "weightMaxG": 7,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L104",
    "family": "Bell-spinner / trout-spinner",
    "lengthMm": 65,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L105",
    "family": "Bell-spinner / trout-spinner",
    "lengthMm": 65,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L106",
    "family": "Bell-spinner / trout-spinner",
    "lengthMm": 65,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L107",
    "family": "Bell-spinner / trout-spinner",
    "lengthMm": 65,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L108",
    "family": "Bell-spinner / trout-spinner",
    "lengthMm": 65,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L109",
    "family": "Soft shad / jigg",
    "lengthMm": 85,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L110",
    "family": "Jighode",
    "lengthMm": 45,
    "weightG": 10,
-   "confidence": "lav"
+   "weightMinG": 5.5,
+   "weightMaxG": 15,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L111",
    "family": "Jighode",
    "lengthMm": 45,
    "weightG": 14,
-   "confidence": "lav"
+   "weightMinG": 7.5,
+   "weightMaxG": 21,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L112",
    "family": "Softbait / paddle tail",
    "lengthMm": 90,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L113",
    "family": "Soft shad / jigg",
    "lengthMm": 80,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L114",
    "family": "Soft shad / jigg",
    "lengthMm": 90,
    "weightG": 9,
-   "confidence": "lav"
+   "weightMinG": 4.5,
+   "weightMaxG": 13.5,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L115",
    "family": "Softbait / paddle tail",
    "lengthMm": 75,
    "weightG": 5,
-   "confidence": "lav"
+   "weightMinG": 2.5,
+   "weightMaxG": 7.5,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L116",
    "family": "Softbait / paddle tail",
    "lengthMm": 90,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L117",
    "family": "Jighode",
    "lengthMm": 45,
-   "weightG": 10,
-   "confidence": "lav"
+   "weightG": 12,
+   "weightMinG": 6.5,
+   "weightMaxG": 18,
+   "confidence": "lav",
+   "basis": "Komponent / estimat"
   },
   {
    "id": "L118",
    "family": "Inline-spinner med dressing",
    "lengthMm": 70,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L119",
    "family": "Inline-spinner med dressing",
    "lengthMm": 55,
    "weightG": 5,
-   "confidence": "lav"
+   "weightMinG": 2.5,
+   "weightMaxG": 7.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L120",
    "family": "Inline-spinner med dressing",
    "lengthMm": 80,
    "weightG": 8,
-   "confidence": "lav"
+   "weightMinG": 4,
+   "weightMaxG": 12,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L121",
    "family": "Inline-spinner med dressing",
    "lengthMm": 75,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L122",
    "family": "Skjesluk",
    "lengthMm": 100,
-   "weightG": 24,
-   "confidence": "lav"
+   "weightG": 22,
+   "weightMinG": 12,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L123",
    "family": "Skjesluk",
    "lengthMm": 100,
    "weightG": 22,
-   "confidence": "lav"
+   "weightMinG": 12,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L124",
    "family": "Slank kystsluk",
    "lengthMm": 95,
    "weightG": 22,
-   "confidence": "lav"
+   "weightMinG": 12,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L125",
    "family": "Skjesluk",
    "lengthMm": 110,
-   "weightG": 25,
-   "confidence": "lav"
+   "weightG": 22,
+   "weightMinG": 12,
+   "weightMaxG": 25,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L126",
    "family": "Skjesluk",
    "lengthMm": 45,
    "weightG": 6,
-   "confidence": "lav"
+   "weightMinG": 3,
+   "weightMaxG": 9,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L127",
    "family": "Skjesluk",
    "lengthMm": 75,
    "weightG": 14,
-   "confidence": "lav"
+   "weightMinG": 7.5,
+   "weightMaxG": 20.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L128",
    "family": "Skjesluk",
    "lengthMm": 50,
    "weightG": 7,
-   "confidence": "lav"
+   "weightMinG": 3.5,
+   "weightMaxG": 10.5,
+   "confidence": "lav",
+   "basis": "Bildeestimat"
   },
   {
    "id": "L129",
    "family": "Skjesluk",
    "lengthMm": 55,
-   "confidence": "lav"
+   "confidence": "lav",
+   "basis": "Oppgitt + stempel"
   }
  ]
 }
