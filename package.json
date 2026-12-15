@@ -1,7 +1,7 @@
 {
   "name": "sjoorret-live-kart-v11",
   "version": "21.0.0",
-  "appRevision": 69,
+  "appRevision": 70,
   "description": "Fiste guiden REV69 – kart med bunnark og faner",
   "main": "server.js",
   "scripts": {
