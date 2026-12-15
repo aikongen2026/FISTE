@@ -449,9 +449,15 @@ async function fetchBathymetryGrid(){
   const inView=focus.lat>=requested.south&&focus.lat<=requested.north&&focus.lon>=requested.west&&focus.lon<=requested.east;
   const focusQuery=water==='freshwater'&&inView?`&focusLat=${focus.lat.toFixed(6)}&focusLon=${focus.lon.toFixed(6)}`:'';
   const url=`/api/bathymetry-grid?bbox=${encodeURIComponent([requested.west,requested.south,requested.east,requested.north].join(','))}&zoom=${zoom}&quality=${quality}&water=${water}${focusQuery}`;
-  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),26000);
+  // REV78: Render-gratisinstansen kan trenge ~25 s på å våkne, og Kartverket kan svare tregt. Serveren fortsetter jobben og deler den
+  // mellom like kall, så ett automatisk nytt forsøk fanger opp resultatet i stedet for å vise feil med en gang.
   let response;
-  try{response=await fetch(url,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});}catch(error){if(error?.name==='AbortError')throw new Error('Dybdekilden brukte for lang tid. Zoom nærmere og trykk Oppdater.');throw error;}finally{clearTimeout(timer);}
+  for(let attempt=0;attempt<2;attempt++){
+    const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),attempt?30000:20000);
+    try{response=await fetch(url,{headers:{Accept:'application/json'},signal:controller.signal,cache:'no-store'});break;}
+    catch(error){if(error?.name==='AbortError'){if(attempt===0)continue;throw new Error('Dybdekilden brukte for lang tid. Zoom nærmere og trykk Oppdater.');}throw error;}
+    finally{clearTimeout(timer);}
+  }
   if(!response.ok){let message='Kunne ikke hente 3D-bunn';try{const j=await response.json();message=j.error||message;}catch{}throw new Error(message);}
   const grid=await response.json();
   if(!grid||!Array.isArray(grid.elevations)||!Array.isArray(grid.depths)||!Number.isFinite(grid.width)||!Number.isFinite(grid.height))throw new Error('3D-bunnen kom tilbake i ugyldig format.');
@@ -2283,7 +2289,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=77.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=78.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
@@ -2316,6 +2322,17 @@ $('sheetTabs')?.addEventListener('click',event=>{const btn=event.target.closest?
 $('results')?.addEventListener('click',event=>{const btn=event.target.closest?.('[data-open-tab]');if(!btn)return;setSheetTab(btn.dataset.openTab);if(window.innerWidth<1000)setSheetState('full');document.querySelector(sheetPrimaryPane[btn.dataset.openTab])?.scrollIntoView({block:'start',behavior:'smooth'});});
 // Et trykk i kartet lukker filterarket, slik at kartet blir synlig igjen.
 document.querySelector('.map-column')?.addEventListener('pointerdown',()=>{const filter=$('filterPanel');if(filter?.open)filter.open=false;});
-$('sheetHandle')?.addEventListener('click',()=>{const order=['peek','half','full'];const now=$('results')?.dataset.sheet||'peek';setSheetState(order[(order.indexOf(now)+1)%order.length]);});
+// REV78: info-arket kan dras opp og ned, men aldri høyere enn kartområdet (aldri over/bak toppbaren).
+(function(){
+  const handle=$('sheetHandle'),aside=$('results');if(!handle||!aside)return;
+  let drag=null,moved=false;
+  const bounds=()=>{const main=aside.parentElement,max=Math.max(120,main.clientHeight-6);return {max,min:Math.min(max,Math.max(80,Math.min(main.clientHeight*.46,420)))};};
+  handle.style.touchAction='none';
+  handle.addEventListener('pointerdown',e=>{if(window.innerWidth>1000)return;const b=bounds();drag={y:e.clientY,h:aside.getBoundingClientRect().height,...b};moved=false;aside.style.transition='none';try{handle.setPointerCapture(e.pointerId);}catch{}});
+  handle.addEventListener('pointermove',e=>{if(!drag)return;const dy=drag.y-e.clientY;if(Math.abs(dy)>4)moved=true;if(!moved)return;aside.style.height=Math.round(Math.max(drag.min,Math.min(drag.max,drag.h+dy)))+'px';});
+  const end=()=>{if(!drag)return;const d=drag;drag=null;aside.style.transition='';if(!moved)return;const h=aside.getBoundingClientRect().height,f=(h-d.min)/Math.max(1,d.max-d.min);aside.style.height='';setSheetState(f<.25?'peek':f<.7?'half':'full');};
+  handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
+  handle.addEventListener('click',()=>{if(moved){moved=false;return;}const order=['peek','half','full'];const now=aside.dataset.sheet||'peek';setSheetState(order[(order.indexOf(now)+1)%order.length]);});
+})();
 (()=>{let stored=null;try{stored=localStorage.getItem(sheetTabKey);}catch{}setSheetTab(sheetTabs.includes(stored)?stored:'sluk',{expand:false});})();
 coastalPanel=window.FisteCoastal.mount({map,isFollowingLive:()=>liveActive,getPoint:()=>liveActive&&livePosition?livePosition:(latestZones.find(z=>z.id===selectedZoneId)?.marker||currentAnalysisBase()),getFreshwater:()=>freshwaterFishTypes.has($('fishType').value)});

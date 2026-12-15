@@ -274,8 +274,9 @@
   .sheet-disclaimer{display:none}
 }
 @media(max-width:1000px){
+  html,body{overflow:hidden;overscroll-behavior:none}
   .app{height:100dvh;min-height:0;overflow:hidden}
-  .app header{padding:.45rem .55rem;gap:.4rem}
+  .app header{padding:.45rem .55rem;gap:.4rem;position:sticky;top:0;z-index:1300;flex:0 0 auto}
   .app header #status{display:none}
   .app header h1 span{display:none}
   .app .filter-panel>summary{padding:.4rem .7rem}
@@ -287,7 +288,8 @@
   .map-notice{display:none}
   #results{position:absolute;left:0;right:0;bottom:0;height:var(--peek);z-index:1100;display:flex;flex-direction:column;gap:.6rem;border-radius:1.1rem 1.1rem 0 0;border:1px solid var(--line);border-bottom:0;overflow:auto;overscroll-behavior:contain;padding:0 .65rem .9rem;box-shadow:0 -12px 32px rgba(0,0,0,.5);transition:height .22s ease}
   #results[data-sheet=half]{height:68%}
-  #results[data-sheet=full]{height:calc(100% - .4rem)}
+  #results[data-sheet=full]{height:calc(100% - .4rem);max-height:calc(100% - .4rem)}
+  #results{max-height:calc(100% - .4rem)}
   .sheet-handle{display:block;position:sticky;top:0;z-index:21;width:100%;min-height:22px;padding:.45rem 0 .3rem;margin:0;background:var(--bg);border:0;border-radius:0;box-shadow:none}
   .sheet-handle span{display:block;width:42px;height:5px;margin:0 auto;border-radius:99px;background:#3c5a54}
   .sheet-tabs{top:22px;margin:0}
