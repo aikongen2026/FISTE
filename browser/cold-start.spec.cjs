@@ -8,11 +8,11 @@ for (let i = 0; i < tile.data.length; i += 4) tile.data.set([58, 98, 116, 255], 
 const tileBody = PNG.sync.write(tile);
 const lat = 59.21, lon = 10.93;
 
-async function routeApp(page, baseURL, { zones = 'ok', health = [] } = {}) {
+async function routeApp(page, baseURL, { zones = 'ok', health = [], healthDown = false } = {}) {
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
     if (url.origin === baseURL) {
-      if (url.pathname === '/api/health') { health.push(Date.now()); return route.fulfill({ json: { ok: true } }); }
+      if (url.pathname === '/api/health') { health.push(Date.now()); if (healthDown) return route.abort(); return route.fulfill({ json: { ok: true } }); }
       if (url.pathname === '/api/zones') {
         if (zones === 'hang') return; // server still waking: never answers during the test
         return route.fulfill({ json: { stats: { fishingMode: url.searchParams.get('fishingMode') }, zones: [{ id: 'z1', name: 'Lagret vik', score: 70, marker: { lat, lon }, breakdown: {} }] } });
@@ -31,10 +31,21 @@ test('shows the last saved points at once while a sleeping server wakes', async 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Lagret vik' })).toBeVisible();
   await page.unrouteAll({ behavior: 'ignoreErrors' });
-  await routeApp(page, baseURL, { zones: 'hang' });
+  await routeApp(page, baseURL, { zones: 'hang', healthDown: true });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lagret vik' })).toBeVisible({ timeout: 4000 });
-  await expect(page.locator('body')).toContainText('Serveren starter etter pause', { timeout: 12000 });
+  await expect(page.locator('body')).toContainText('Serveren starter etter pause', { timeout: 14000 });
+});
+
+test('does not claim the server is starting when it answers but the analysis is slow', async ({ page, baseURL }) => {
+  await routeApp(page, baseURL);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Lagret vik' })).toBeVisible();
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await routeApp(page, baseURL, { zones: 'hang' });
+  await page.reload();
+  await expect(page.locator('body')).toContainText('Henter nye punkter', { timeout: 14000 });
+  await expect(page.locator('body')).not.toContainText('Serveren starter etter pause');
 });
 
 test('keeps the server awake only while the app is open and visible', async ({ page, baseURL }) => {

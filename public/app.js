@@ -2020,7 +2020,18 @@ async function loadZones({ immediate=false }={}) {
     $('zones').setAttribute('aria-busy','true');
     // While the server wakes or works, show the last saved analysis for this area at once.
     if(!latestAnalysis){const saved=readCachedAnalysis();if(saved)applyAnalysisData(saved.data,{cached:true});}
-    const slowNotice=setTimeout(()=>{if(requestId===analysisRequestId&&analysisInFlight)setState('loading',latestAnalysis?'Serveren starter etter pause … viser sist lagrede punkter imens.':'Serveren starter etter pause, det kan ta opptil ett minutt …');},6000);
+    // Only say the server is starting when /api/health really does not answer; a slow analysis on a running server gets a neutral text.
+    let slowNotice=0;
+    const probeServer=async()=>{
+      if(requestId!==analysisRequestId||!analysisInFlight||requestController.signal.aborted)return;
+      let awake=false;
+      try{const r=await fetch('/api/health',{cache:'no-store',signal:AbortSignal.timeout(3500)});awake=r.ok;}catch{}
+      if(requestId!==analysisRequestId||!analysisInFlight||requestController.signal.aborted)return;
+      if(awake)setState('loading',latestAnalysis?'Henter nye punkter … viser sist lagrede imens.':'Henter punkter, første søk i et nytt område kan ta litt tid …');
+      else setState('loading',latestAnalysis?'Serveren starter etter pause … viser sist lagrede punkter imens.':'Serveren starter etter pause, det kan ta opptil ett minutt …');
+      slowNotice=setTimeout(probeServer,5000);
+    };
+    slowNotice=setTimeout(probeServer,6000);
     requestController.signal.addEventListener('abort',()=>clearTimeout(slowNotice));
     try {
       const searchParams = new URLSearchParams({ bbox, zoom:String(Math.max(7,Math.min(18,Math.round(map.getZoom())))), limit:'10' });
