@@ -94,6 +94,19 @@ function searchBoundsForBase(lat,lon,radiusM,zoom=14){
   const lonPad=padding/(111320*Math.max(.2,Math.cos(lat*Math.PI/180)));
   return {west:lon-lonPad,south:lat-latPad,east:lon+lonPad,north:lat+latPad,zoom:radius<=250?16:radius<=500?15:radius<=1000?14:13};
 }
+// Samme utsnitt for nærliggende basepunkt: sentrum rundes av til et rutenett, og utsnittet utvides med ett rutetrinn,
+// så hele radiusen rundt basen alltid dekkes. Kartverket-prøver og kartdata kan da gjenbrukes når punktet flyttes litt.
+// Kandidater utenfor radius rundt selve basen filtreres fortsatt bort senere.
+function snappedSearchBoundsForBase(lat,lon,radiusM){
+  const radius=clamp(Number(radiusM)||0,100,10000);
+  const stepM=clamp(Math.round(radius/4),100,500);
+  const snapLat=Math.round(lat/(stepM/110540))*(stepM/110540);
+  const lonStep=stepM/(111320*Math.max(.2,Math.cos(snapLat*Math.PI/180)));
+  const snapLon=Math.round(lon/lonStep)*lonStep;
+  const padding=Math.max(radius*1.12,350)+stepM;
+  const latPad=padding/110540,lonPad=padding/(111320*Math.max(.2,Math.cos(snapLat*Math.PI/180)));
+  return {west:snapLon-lonPad,south:snapLat-latPad,east:snapLon+lonPad,north:snapLat+latPad,zoom:radius<=250?16:radius<=500?15:radius<=1000?14:13};
+}
 function distanceMeters(aLat,aLon,bLat,bLon){ const R=6371000,toRad=Math.PI/180,dLat=(bLat-aLat)*toRad,dLon=(bLon-aLon)*toRad,sa=Math.sin(dLat/2),so=Math.sin(dLon/2),h=sa*sa+Math.cos(aLat*toRad)*Math.cos(bLat*toRad)*so*so; return 2*R*Math.asin(Math.min(1,Math.sqrt(h))); }
 function normalizeGoal(value='numbers'){ return String(value||'numbers').toLowerCase()==='big'?'big':'numbers'; }
 
@@ -2936,7 +2949,7 @@ async function zonesResponse(res,url,okZones){
       const hasBase=Number.isFinite(baseLat)&&Number.isFinite(baseLon)&&baseLat>=57&&baseLat<=72&&baseLon>=3&&baseLon<=32;
       const hasRadius=hasBase&&Number.isFinite(radiusM)&&radiusM>0;
       // Med aktivt avstandsfilter analyserer vi området rundt basen, ikke et gammelt/tilfeldig kartutsnitt.
-      if(hasRadius) input=searchBoundsForBase(baseLat,baseLon,radiusM,input.zoom);
+      if(hasRadius) input=snappedSearchBoundsForBase(baseLat,baseLon,radiusM);
       const allMode=fishSelection==='all';
       if(!allMode&&isFreshwaterFish(fishSelection)&&(input.east-input.west>0.5||input.north-input.south>0.5)) return send(res,400,{error:'Zoom nærmere vannet for ferskvannsanalyse.'});
       const lat=(input.south+input.north)/2,lon=(input.west+input.east)/2;
@@ -3089,4 +3102,4 @@ function startServer(port=PORT, host=process.env.HOST || undefined) {
   });
 }
 if(require.main===module) startServer();
-module.exports={zoneResponseKey,zoneResponses,nearCoastInfo,polygonMostlyWater,parseOverpassJson,maskShoreCandidates,nearestSolar,measuredConditions,coastalContext,chooseDiverseSeaTrout,seaTroutPhotoTraits,seaTroutColourGroup,eligiblePhotographedLures,rankPhotographedLures,terrainShoreCandidates,shorePointConfirmed,marineForZones,marineSearchCells,verifiedCastSuggestion,generateZones,destinationPoint,solarLightProfile,resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
+module.exports={snappedSearchBoundsForBase,zoneResponseKey,zoneResponses,nearCoastInfo,polygonMostlyWater,parseOverpassJson,maskShoreCandidates,nearestSolar,measuredConditions,coastalContext,chooseDiverseSeaTrout,seaTroutPhotoTraits,seaTroutColourGroup,eligiblePhotographedLures,rankPhotographedLures,terrainShoreCandidates,shorePointConfirmed,marineForZones,marineSearchCells,verifiedCastSuggestion,generateZones,destinationPoint,solarLightProfile,resolveDepthFocus,cached,selectWaterReference,parseBaterodReadings,classifyNationalSeaTroutLayerTitle,flattenArcgisOperationalLayers,arcgisGeometryToGeoJson,nationalSeaTroutFeatures,deriveStrategyProfile,lurePhysicalProfile,absoluteLureMatch,freshwaterRingMetrics,nveLakeQuery,nveLakeQueryAll,nveSurveyQuality,resolveNveDepthContext,nveFeaturesToFreshwaterAreas,fetchNveFreshwaterAreas,deriveIdealLureProfile,colorTagsFromText,selectPhotographedLures,sourceBackedLureChoice,kartverketBathymetryGrid,nveFreshwaterBathymetryGrid,freshwaterDepthOverlay,sampleBathymetryGridDepth,freshwaterStructureFromGrid,geoJsonContainsPoint,inverseDistanceDepth,buildZoneBiteGuide,bathymetryGridPlan,classifyKartverketHeight,lonLatToUtm33,bathymetryRaster,computeScore,computeLiveScore,computeHabitatScore,buildAnalysisConfidence,classifyQuickStructure,classifyDepthProfile,depthProfileAtPoint,fetchMarineHabitatContext,marineHabitatAtPoint,legalStatusForPoint,environmentalScoreAdjustments,moonInfo,deriveMarineSummary,marine,hydrology,boatRamps,validateZoneRequest,createBoundedCache,windExposure,formatReason,recommendLure,lureCatalog,parseDepthFeatureInfo,depthAtPoint,norwegianHour,buildDataQuality,normalizeFishType,normalizeFishSelection,searchBoundsForBase,isFreshwaterFish,isNearOfficialNoFishingZone,parseFreshwaterAreas,freshwaterAtPoint,freshwaterCandidateGrid,freshwaterCoastInfo,polygonMostlyInFreshwater,parseNominatimWater,fetchNominatimWater,fetchFreshwaterAreas,bestFishingTimes,MAX_ZONE_COUNT,MAX_ZONE_CANDIDATES,FISH_TYPES,createServer,startServer,weather,generateZones};
