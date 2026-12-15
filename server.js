@@ -2949,6 +2949,9 @@ async function zonesResponse(res,url,okZones){
         fetchMarineHabitatContext(input).catch(()=>{});
         if(allMode||fishSelection==='sjoorret') marineSearchCells(input).catch(()=>{});
       }
+      // Landfiske: Kartverkets land-/dybdeprøver trenger bare bbox. Start dem nå, parallelt med vær/marine,
+      // i stedet for først når analysen kommer til kantsjekken (cached() slår sammen kallene).
+      if(!freshwater&&fishingMode==='shore') terrainShoreCandidates(input).catch(()=>{});
       const tasks=[weather(lat,lon).then(value=>{current=value;}).catch(()=>{weatherWarning='Værdata er midlertidig utilgjengelig.';})];
       tasks.push(waterStationsForSearch(searchLat,searchLon,freshwater).then(stations=>{waterStations=stations;}));
       const frostId=String(process.env.FROST_CLIENT_ID||'').trim();const frostHeaders=frostId?{'User-Agent':MET_USER_AGENT,Authorization:'Basic '+Buffer.from(frostId+':').toString('base64')}:null;
@@ -2959,11 +2962,14 @@ async function zonesResponse(res,url,okZones){
         tasks.push(nveHydrology(lat,lon).then(value=>{if(value?.available)hydrologyConditions={waterTemp:value.waterTemp?.value??null,waterLevel:value.stage?.value??null,discharge:value.discharge?.value??null,hydrologyStation:value.stationName||null};}).catch(()=>{}));
       }
       await Promise.all(tasks);
+      // Brukeren har flyttet punktet igjen og lukket denne forespørselen: ikke bruk Kartverket/kartfliser på et svar ingen venter på.
+      if(res.destroyed||res.socket?.destroyed) return;
       if(allMode){
         const seaTypes=['sjoorret','makrell','sei'];
         const results=[];
-        // Kjør sekvensielt slik at OSM/flis-cache fra første art gjenbrukes av de neste uten å overbelaste eksterne tjenester.
-        for(const type of seaTypes) results.push(await generateZones(input,current,type,{goal:'numbers',fishingMode,baseLat,baseLon,radiusM,marine:marineConditions,waterStations,observations,moon,limit:12}));
+        // Artene kjøres parallelt. Kartdata (kystlinje, Kartverket-prøver, kartfliser) deles via cached(), som slår sammen like kall,
+        // så ingen kilde belastes mer enn før. Rekkefølgen i results er uendret.
+        results.push(...await Promise.all(seaTypes.map(type=>generateZones(input,current,type,{goal:'numbers',fishingMode,baseLat,baseLon,radiusM,marine:marineConditions,waterStations,observations,moon,limit:12}))));
         const zones=results.flatMap((result,groupIndex)=>result.zones.slice(0,4).map((zone,index)=>({...zone,id:`${seaTypes[groupIndex]}-${zone.id}`,fishType:seaTypes[groupIndex],fishLabel:FISH_TYPES[seaTypes[groupIndex]],speciesRank:index+1}))).sort((a,b)=>b.score-a.score);
         const stats={tested:results.reduce((sum,r)=>sum+(r.stats.tested||0),0),rejected:results.reduce((sum,r)=>sum+(r.stats.rejected||0),0),goal:'numbers',fishingMode,windModelSamples:Math.max(...results.map(r=>r.stats.windModelSamples||0)),shoreMaxM:fishingMode==='shore'?60:null,base:hasBase?{lat:baseLat,lon:baseLon}:null,radiusM:hasRadius?radiusM:null,strictLandmask:true,waterType:'saltwater',waterMaskAvailable:results.every(r=>r.stats.waterMaskAvailable!==false),restrictedWaters:Math.max(...results.map(r=>r.stats.restrictedWaters||0)),hardRestrictionFilter:true,habitatCoveragePercent:Math.max(...results.map(r=>r.stats.habitatCoveragePercent||0)),depthAvailable:zones.filter(z=>Number.isFinite(z.depth?.meters)).length,depthResolutionM:125,generatedAt:new Date().toISOString(),marineSource:marineConditions?.source||null,source:'Flerartsanalyse: sjøørret + makrell + sei · OSM + EMODnet + MET'+(marineConditions?' + '+marineConditions.source:'')+' + marine habitatlag der tilgjengelig'};
         const publicWeather=current?{...current}:null;if(publicWeather) delete publicWeather.hourly;
