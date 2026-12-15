@@ -65,3 +65,16 @@ test('NGU bunntype (REV70): fast kilde og fast lagnavn, gyldig GetMap-URL',()=>{
  const u=new URL(m.mapURL('bottom',m.BOTTOM_LAYER.name,{west:10.98,south:59,east:11.06,north:59.05}));
  assert.equal(u.hostname,'geo.ngu.no');assert.equal(u.searchParams.get('layers'),'Kornstorrelse_Det');assert.equal(u.searchParams.get('width'),'128');
 });
+
+test('REV71: estimert bunntype fra helning og dybde',()=>{
+ const app=fs.readFileSync(path.join(root,'public/app.js'),'utf8');
+ const start=app.indexOf('function bathyBottomEstimate'),end=app.indexOf('function bathyTriangleShade(');
+ assert.ok(start>0&&end>start);
+ const est=vm.runInNewContext('('+app.slice(start,end).trim().replace(/;\s*$/,'')+')',{});
+ const mk=(fn,W=9,H=9)=>{const elevations=Array.from({length:H},(_,r)=>Array.from({length:W},(_,c)=>fn(r,c)));return {grid:{width:W,height:H,elevations},widthM:(W-1)*10,heightM:(H-1)*10};};
+ const flatDeep=mk(()=>-30),steep=mk((r,c)=>-5-c*8),gentle=mk((r,c)=>-6-c*1.2);
+ const v={row:4,col:4};
+ assert.deepEqual(Array.from(est(flatDeep,v)),[112,176,196],'flat og dypt = slam');
+ assert.deepEqual(Array.from(est(steep,v)),[176,130,130],'bratt = fjell/blokk');
+ assert.deepEqual(Array.from(est(gentle,v)),[205,196,120],'slak skråning = sand');
+});

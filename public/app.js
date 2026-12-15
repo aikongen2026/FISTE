@@ -357,7 +357,7 @@ function renderNative3DCanvas(){
   zones.forEach((zone,index)=>{const z=(bathyGridValueAt(scene.grid,zone.marker.lon,zone.marker.lat)??0)+2;const p=bathyProject(scene,{x:scene.frame.xForLon(zone.marker.lon),y:scene.frame.yForLat(zone.marker.lat),z},w,h,nativeThreeDView);nativeThreeDProjectedZones.push({x:p.x,y:p.y,id:zone.id});ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle=threeDFeatureColor(zone);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.font='700 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#09231b';ctx.fillText(String(index+1),p.x,p.y);if(zone.id===selectedZoneId&&Number.isFinite(zone.depth?.meters)){const text=zone.depth.meters.toFixed(1)+' m',width=ctx.measureText(text).width+12;ctx.fillStyle='rgba(6,23,19,.92)';ctx.fillRect(p.x-width/2,p.y-34,width,20);ctx.fillStyle='#fff';ctx.fillText(text,p.x,p.y-24);}});
   const focusPoint=liveActive&&livePosition?{lat:livePosition.lat,lon:livePosition.lon,color:'#38d477',radius:7}:{lat:map.getCenter().lat,lon:map.getCenter().lng,color:'#ef4444',radius:6};
   if(focusPoint.lon>=scene.grid.west&&focusPoint.lon<=scene.grid.east&&focusPoint.lat>=scene.grid.south&&focusPoint.lat<=scene.grid.north){const z=(bathyGridValueAt(scene.grid,focusPoint.lon,focusPoint.lat)??0)+3;const p=bathyProject(scene,{x:scene.frame.xForLon(focusPoint.lon),y:scene.frame.yForLat(focusPoint.lat),z},w,h,nativeThreeDView);ctx.beginPath();ctx.arc(p.x,p.y,focusPoint.radius,0,Math.PI*2);ctx.fillStyle=focusPoint.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
-  ctx.fillStyle='rgba(222,244,234,.92)';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';if($('threeDHud')?.hidden)ctx.fillText(scene.mode==='relief'?'3D skyggerelieff':scene.mode==='bottom'?(scene.overlay?'NGU bunntype (kornstørrelse)':'Bunntype utilgjengelig · grå bunnmodell'):scene.mode==='current'?(scene.overlay?'Norfjords160 · historisk overflatestrøm':'Strømdata utilgjengelig · grå bunnmodell'):'3D dybdekart · dybde i meter',12,12);
+  ctx.fillStyle='rgba(222,244,234,.92)';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';if($('threeDHud')?.hidden)ctx.fillText(scene.mode==='relief'?'3D skyggerelieff':scene.mode==='bottom'?'Bunntype · NGU-kart + estimat':scene.mode==='current'?(scene.overlay?'Norfjords160 · historisk overflatestrøm':'Strømdata utilgjengelig · grå bunnmodell'):'3D dybdekart · dybde i meter',12,12);
   ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(222,244,234,.88)';ctx.fillText(`${scene.grid.waterType==='freshwater'?'NVE':'Kartverket'} · prøver ca. ${scene.grid.sampling||scene.grid.samplingApproxM||'–'} m · kilde ${scene.grid.sourceResolution?scene.grid.sourceResolution+' m':'ukjent'} · høyde ×${scene.verticalExaggeration.toFixed(1)}`,12,h-14);
 }
 function native3DCamera(kind='pitch'){
@@ -519,6 +519,21 @@ async function refineBathymetryGrid(grid,isCurrent,apply){
     apply({...grid,width:plan.width,height:plan.height,elevations,depths,maxDepth:Math.max(maxDepth,0),maxLand,validSea,validLand,sampling:plan.spacingM,samplingApproxM:plan.spacingM,detailLevel:'topobathy',detailShare:Number((realCells/(plan.width*plan.height)).toFixed(2)),dataSource:'Kartverket Topobathy + høydedata'});
   }catch(error){/* behold grovt 3D-bilde */}
 }
+// REV71: NGUs sedimentkart dekker bare deler av kysten. Der det mangler, vises et ESTIMAT fra helning og dybde (ikke en måling).
+function bathyBottomEstimate(scene,v){
+  const g=scene.grid,r=v.row,c=v.col,E=g.elevations,at=(rr,cc)=>{const z=E[Math.max(0,Math.min(g.height-1,rr))]?.[Math.max(0,Math.min(g.width-1,cc))];return Number.isFinite(z)?z:null;};
+  const dxM=Math.max(1,scene.widthM/Math.max(1,g.width-1)),dyM=Math.max(1,scene.heightM/Math.max(1,g.height-1));
+  const zl=at(r,c-1),zr=at(r,c+1),zu=at(r-1,c),zd=at(r+1,c),z0=at(r,c);
+  if(z0===null)return [66,79,83];
+  const gx=zl!==null&&zr!==null?(zr-zl)/(2*dxM):0,gy=zu!==null&&zd!==null?(zd-zu)/(2*dyM):0;
+  const slope=Math.atan(Math.hypot(gx,gy))*180/Math.PI,depth=Math.max(0,-z0);
+  // Dempede farger, i samme fargefamilier som NGU-tegnforklaringen.
+  if(slope>=28)return [176,130,130];            // fjell / stein og blokk
+  if(slope>=14)return [196,150,92];             // grus og stein
+  if(slope>=6||depth<4)return [205,196,120];    // sand / grus
+  if(depth>=12)return [112,176,196];            // slam / leire
+  return [170,196,150];                         // sand med slam
+}
 function bathyTriangleShade(vertices,exaggeration=1){
   const [a,b,c]=vertices;
   const u=[b.x-a.x,b.y-a.y,(b.z-a.z)*exaggeration],v=[c.x-a.x,c.y-a.y,(c.z-a.z)*exaggeration];
@@ -549,6 +564,7 @@ function bathyOverlayColor(scene,t,base){
       }
     }
   }
+  if(mode==='bottom'&&!(pixels&&v&&pixels[(bathyClamp(Math.round(v.row/Math.max(1,scene.grid.height-1)*127),0,127)*128+bathyClamp(Math.round(v.col/Math.max(1,scene.grid.width-1)*127),0,127))*4+3]>=32))neutral=bathyBottomEstimate(scene,v);
   return 'rgb('+neutral.join(',')+')';
 }
 // Smooth visual normals only: original depths and elevations remain unchanged.
@@ -632,14 +648,15 @@ async function loadBathyOverlay(scene,render){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),19000);
     let response,data;try{response=await fetch('/api/bathymetry-overlay?kind='+kind+'&bbox='+encodeURIComponent(bbox)+'&zoom=13',{signal:controller.signal,cache:'no-store'});data=await response.json();}finally{clearTimeout(timer);}
     if(!active())return;
+    if(kind==='bottom'&&response.ok&&!data.available){scene.overlay={kind,pixels:null};if(label)label.textContent='Ingen NGU-bunnkart her. Viser ESTIMERT bunntype fra helning og dybde (mattere farger): rosa = fjell/blokk, oransje = grus/stein, gul = sand, blå = slam. Ikke en måling.';render();return;}
     if(!response.ok||!data.available||typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error(data.reason||'Ingen bekreftet dekning');
     const img=new Image();img.src=data.image;await img.decode();if(!active())return;
     const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,128,128);
     scene.overlay={kind,pixels:ctx.getImageData(0,0,128,128).data};
-    if(label)label.textContent=kind==='bottom'?'NGU · bunnsedimenter (kornstørrelse, detaljert) · gul = sand, oransje = grus, rosa = fjell/stein, blå = slam · mangler i hvit/grå områder · tegnforklaring: geo.ngu.no':kind==='current'?'HI · Norfjords160 · gjennomsnittlig overflatestrøm 2018–2020 · 160 m · ikke sanntid':'Lokalt skyggerelieff + '+data.source+' · '+provenance;
+    if(label)label.textContent=kind==='bottom'?'NGU-bunnkart der det finnes (sterke farger). Resten er ESTIMERT fra helning og dybde (mattere farger). Rosa = fjell/stein, oransje = grus, gul = sand, blå = slam.':kind==='current'?'HI · Norfjords160 · gjennomsnittlig overflatestrøm 2018–2020 · 160 m · ikke sanntid':'Lokalt skyggerelieff + '+data.source+' · '+provenance;
     if(legend&&kind==='current')legend.hidden=false;
     render();
-  }catch(error){if(!active())return;if(label)label.textContent=kind==='bottom'?'Ingen NGU-bunntype i dette utsnittet ('+(error.message||'kilde utilgjengelig')+') · grå bunnmodell':kind==='relief'?'Lokalt skyggerelieff · '+provenance+' · eksternt raster utilgjengelig':'Ingen bekreftet strømdekning: '+(error.message||'kartkilde utilgjengelig')+' · grå bunnmodell uten strømdata';render();}
+  }catch(error){if(!active())return;if(label)label.textContent=kind==='bottom'?(scene.overlay={kind,pixels:null},render(),'NGU-kartet svarte ikke. Viser ESTIMERT bunntype fra helning og dybde (mattere farger). Ikke en måling.'):kind==='relief'?'Lokalt skyggerelieff · '+provenance+' · eksternt raster utilgjengelig':'Ingen bekreftet strømdekning: '+(error.message||'kartkilde utilgjengelig')+' · grå bunnmodell uten strømdata';render();}
 }
 
 function bathyClamp(v,a,b){return Math.max(a,Math.min(b,v));}
