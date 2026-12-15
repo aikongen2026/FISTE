@@ -476,6 +476,15 @@ function bathyDetailPlan(grid,mobile){
   const spacingM=Math.max(widthM/(width-1),heightM/(height-1));
   return {width,height,spacingM:Math.round(spacingM)};
 }
+// Serveren avviser biter bredere enn 0,06 grader. Del derfor rutenettet i nok biter til at hver er smalere enn 0,055 grader og har maks 80 celler per side.
+function bathyDetailJobs(grid,plan,maxSpanDeg=0.055,maxCells=80,maxJobs=12){
+  const nx=Math.max(1,Math.ceil((grid.east-grid.west)/maxSpanDeg),Math.ceil(plan.width/maxCells));
+  const ny=Math.max(1,Math.ceil((grid.north-grid.south)/maxSpanDeg),Math.ceil(plan.height/maxCells));
+  if(nx*ny>maxJobs)return [];
+  const ranges=(n,k)=>Array.from({length:k},(_,i)=>[Math.floor(n*i/k),Math.floor(n*(i+1)/k)-1]).filter(([a,b])=>b>a);
+  const jobs=[];for(const [r0,r1] of ranges(plan.height,ny))for(const [c0,c1] of ranges(plan.width,nx))jobs.push({c0,c1,r0,r1});
+  return jobs;
+}
 async function fetchBathyDetailTile(grid,plan,c0,c1,r0,r1,signal){
   const lon=c=>grid.west+(grid.east-grid.west)*c/(plan.width-1),lat=r=>grid.north-(grid.north-grid.south)*r/(plan.height-1);
   const bbox=[lon(c0),lat(r1),lon(c1),lat(r0)];
@@ -495,8 +504,8 @@ async function refineBathymetryGrid(grid,isCurrent,apply){
     const plan=bathyDetailPlan(grid,mobile);
     if(!(Number(grid.sampling)>0)||plan.spacingM>grid.sampling*.7)return; // ingen merkbar gevinst
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
-    const split=n=>{const h=Math.ceil(n/2);return [[0,h-1],[h,n-1]];};
-    const jobs=[];for(const [r0,r1] of split(plan.height))for(const [c0,c1] of split(plan.width))jobs.push({c0,c1,r0,r1});
+    const jobs=bathyDetailJobs(grid,plan);
+    if(!jobs.length)return; // utsnittet er for stort for detaljbiter: behold grov versjon
     let tiles;
     try{tiles=await Promise.all(jobs.map(j=>fetchBathyDetailTile(grid,plan,j.c0,j.c1,j.r0,j.r1,controller.signal).catch(()=>null)));}finally{clearTimeout(timer);}
     if(!isCurrent())return;
@@ -2216,7 +2225,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=70.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=71.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
