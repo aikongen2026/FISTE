@@ -2894,6 +2894,7 @@ async function optionalBathyRaster(kind,bounds){
     return await cached(key,6*60*60*1000,async()=>{
       const layer=await cached('3d-wms-capabilities:'+kind,24*60*60*1000,async()=>{
         if(kind==='current')return reliefLayers.CURRENT_LAYER;
+        if(kind==='bottom')return reliefLayers.BOTTOM_LAYER;
         const xml=await fetchBuffer(reliefLayers.capabilitiesURL(kind),{'User-Agent':MET_USER_AGENT},8000);
         const selected=reliefLayers.selectLayer(xml.toString('utf8'),kind);
         if(!selected)throw Error('Ingen entydig kartlagsdefinisjon');

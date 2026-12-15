@@ -357,7 +357,7 @@ function renderNative3DCanvas(){
   zones.forEach((zone,index)=>{const z=(bathyGridValueAt(scene.grid,zone.marker.lon,zone.marker.lat)??0)+2;const p=bathyProject(scene,{x:scene.frame.xForLon(zone.marker.lon),y:scene.frame.yForLat(zone.marker.lat),z},w,h,nativeThreeDView);nativeThreeDProjectedZones.push({x:p.x,y:p.y,id:zone.id});ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fillStyle=threeDFeatureColor(zone);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#fff';ctx.stroke();ctx.font='700 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#09231b';ctx.fillText(String(index+1),p.x,p.y);if(zone.id===selectedZoneId&&Number.isFinite(zone.depth?.meters)){const text=zone.depth.meters.toFixed(1)+' m',width=ctx.measureText(text).width+12;ctx.fillStyle='rgba(6,23,19,.92)';ctx.fillRect(p.x-width/2,p.y-34,width,20);ctx.fillStyle='#fff';ctx.fillText(text,p.x,p.y-24);}});
   const focusPoint=liveActive&&livePosition?{lat:livePosition.lat,lon:livePosition.lon,color:'#38d477',radius:7}:{lat:map.getCenter().lat,lon:map.getCenter().lng,color:'#ef4444',radius:6};
   if(focusPoint.lon>=scene.grid.west&&focusPoint.lon<=scene.grid.east&&focusPoint.lat>=scene.grid.south&&focusPoint.lat<=scene.grid.north){const z=(bathyGridValueAt(scene.grid,focusPoint.lon,focusPoint.lat)??0)+3;const p=bathyProject(scene,{x:scene.frame.xForLon(focusPoint.lon),y:scene.frame.yForLat(focusPoint.lat),z},w,h,nativeThreeDView);ctx.beginPath();ctx.arc(p.x,p.y,focusPoint.radius,0,Math.PI*2);ctx.fillStyle=focusPoint.color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
-  ctx.fillStyle='rgba(222,244,234,.92)';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';if($('threeDHud')?.hidden)ctx.fillText(scene.mode==='relief'?'3D skyggerelieff':scene.mode==='current'?(scene.overlay?'Norfjords160 · historisk overflatestrøm':'Strømdata utilgjengelig · grå bunnmodell'):'3D dybdekart · dybde i meter',12,12);
+  ctx.fillStyle='rgba(222,244,234,.92)';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';if($('threeDHud')?.hidden)ctx.fillText(scene.mode==='relief'?'3D skyggerelieff':scene.mode==='bottom'?(scene.overlay?'NGU bunntype (kornstørrelse)':'Bunntype utilgjengelig · grå bunnmodell'):scene.mode==='current'?(scene.overlay?'Norfjords160 · historisk overflatestrøm':'Strømdata utilgjengelig · grå bunnmodell'):'3D dybdekart · dybde i meter',12,12);
   ctx.font='600 11px system-ui,sans-serif';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(222,244,234,.88)';ctx.fillText(`${scene.grid.waterType==='freshwater'?'NVE':'Kartverket'} · prøver ca. ${scene.grid.sampling||scene.grid.samplingApproxM||'–'} m · kilde ${scene.grid.sourceResolution?scene.grid.sourceResolution+' m':'ukjent'} · høyde ×${scene.verticalExaggeration.toFixed(1)}`,12,h-14);
 }
 function native3DCamera(kind='pitch'){
@@ -602,7 +602,7 @@ function bathyPaintContours(ctx,scene,w,h,view){
 }
 function bathyPaintScale(ctx,scene,w,h,view){
   const x=w-22,y=h-36,height=Math.min(125,h*.25),g=ctx.createLinearGradient(0,y-height,0,y);
-  if(scene.mode!=='current'&&scene.mode!=='relief'){
+  if(scene.mode!=='current'&&scene.mode!=='relief'&&scene.mode!=='bottom'){
   for(let i=0;i<=10;i++)g.addColorStop(i/10,bathySeaColor(scene.depthCap*i/10,scene.depthCap,1));
   ctx.fillStyle=g;ctx.fillRect(x-9,y-height,9,height);ctx.strokeStyle='rgba(230,250,255,.5)';ctx.strokeRect(x-9,y-height,9,height);
   ctx.fillStyle='#e7f7ff';ctx.font='600 10px system-ui,sans-serif';ctx.textAlign='right';ctx.textBaseline='middle';
@@ -624,7 +624,8 @@ async function loadBathyOverlay(scene,render){
   const legend=$('threeDCurrentLegend');if(legend)legend.hidden=true;
   if(kind==='none'){if(label)label.textContent=provenance;return;}
   if(kind==='current'&&fresh){if(label)label.textContent='Norfjords160 dekker ikke ferskvann. Grå bunnmodell uten strømdata.';return;}
-  if(label)label.textContent=kind==='relief'?'Lokalt skyggerelieff · '+provenance+(fresh?'':' · henter eventuelt Kartverket-raster …'):'Henter historisk overflatestrøm (2018–2020, 160 m) …';
+  if(kind==='bottom'&&fresh){if(label)label.textContent='NGU bunntype dekker bare saltvann. Grå bunnmodell.';return;}
+  if(label)label.textContent=kind==='bottom'?'Henter NGU bunntype …':kind==='relief'?'Lokalt skyggerelieff · '+provenance+(fresh?'':' · henter eventuelt Kartverket-raster …'):'Henter historisk overflatestrøm (2018–2020, 160 m) …';
   if(fresh)return;
   try{
     const bbox=[g.west,g.south,g.east,g.north].join(',');
@@ -635,10 +636,10 @@ async function loadBathyOverlay(scene,render){
     const img=new Image();img.src=data.image;await img.decode();if(!active())return;
     const canvas=document.createElement('canvas');canvas.width=128;canvas.height=128;const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,128,128);
     scene.overlay={kind,pixels:ctx.getImageData(0,0,128,128).data};
-    if(label)label.textContent=kind==='current'?'HI · Norfjords160 · gjennomsnittlig overflatestrøm 2018–2020 · 160 m · ikke sanntid':'Lokalt skyggerelieff + '+data.source+' · '+provenance;
+    if(label)label.textContent=kind==='bottom'?'NGU · bunnsedimenter (kornstørrelse, detaljert) · gul = sand, oransje = grus, rosa = fjell/stein, blå = slam · mangler i hvit/grå områder · tegnforklaring: geo.ngu.no':kind==='current'?'HI · Norfjords160 · gjennomsnittlig overflatestrøm 2018–2020 · 160 m · ikke sanntid':'Lokalt skyggerelieff + '+data.source+' · '+provenance;
     if(legend&&kind==='current')legend.hidden=false;
     render();
-  }catch(error){if(!active())return;if(label)label.textContent=kind==='relief'?'Lokalt skyggerelieff · '+provenance+' · eksternt raster utilgjengelig':'Ingen bekreftet strømdekning: '+(error.message||'kartkilde utilgjengelig')+' · grå bunnmodell uten strømdata';render();}
+  }catch(error){if(!active())return;if(label)label.textContent=kind==='bottom'?'Ingen NGU-bunntype i dette utsnittet ('+(error.message||'kilde utilgjengelig')+') · grå bunnmodell':kind==='relief'?'Lokalt skyggerelieff · '+provenance+' · eksternt raster utilgjengelig':'Ingen bekreftet strømdekning: '+(error.message||'kartkilde utilgjengelig')+' · grå bunnmodell uten strømdata';render();}
 }
 
 function bathyClamp(v,a,b){return Math.max(a,Math.min(b,v));}

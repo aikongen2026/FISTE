@@ -58,3 +58,10 @@ test('REV58 radius bounds retain base and fit sampling budget',()=>{
  assert.equal(bounds(null,500),null);
  assert.equal(bounds(base,0),null);
 });
+
+test('NGU bunntype (REV70): fast kilde og fast lagnavn, gyldig GetMap-URL',()=>{
+ assert.equal(m.SOURCES.bottom.endpoint,'https://geo.ngu.no/mapserver/MarinBunnsedimenterWMS2');
+ assert.equal(m.BOTTOM_LAYER.name,'Kornstorrelse_Det');
+ const u=new URL(m.mapURL('bottom',m.BOTTOM_LAYER.name,{west:10.98,south:59,east:11.06,north:59.05}));
+ assert.equal(u.hostname,'geo.ngu.no');assert.equal(u.searchParams.get('layers'),'Kornstorrelse_Det');assert.equal(u.searchParams.get('width'),'128');
+});
