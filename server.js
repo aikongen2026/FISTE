@@ -308,8 +308,10 @@ function computeScore(input = {}) {
   return { score: clamp(10 + Object.values(breakdown).reduce((sum, value) => sum + value, 0), 0, 100), breakdown };
 }
 
+// REV74: Intl.DateTimeFormat er dyr å opprette; én delt instans gir samme timetall.
+const OSLO_HOUR_FORMAT=new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hour: '2-digit', hourCycle: 'h23' });
 function norwegianHour(date = new Date()) {
-  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hour: '2-digit', hourCycle: 'h23' }).format(date));
+  return Number(OSLO_HOUR_FORMAT.format(date));
 }
 
 function solarLightProfile({hour,lat,lon,now=new Date(),cloud=50}) {
@@ -625,8 +627,10 @@ function stableLureNumber(text) {
 // REV73: samme tekst blir klassifisert igjen og igjen (hver sone rangerer hele slukkatalogen), så resultatet huskes.
 const colorTagCache=new Map();
 function colorTagsFromText(text='') {
-  const value=String(text||'').toLocaleLowerCase('no-NO');
-  const hit=colorTagCache.get(value);if(hit)return [...hit];
+  const raw=String(text||'');
+  const rawHit=colorTagCache.get(raw);if(rawHit)return [...rawHit]; // toLocaleLowerCase er treg, så ferdig tekst slås opp først
+  const value=raw.toLocaleLowerCase('no-NO');
+  const hit=colorTagCache.get(value);if(hit){colorTagCache.set(raw,hit);return [...hit];}
   const tags=new Set();
   const rules=[
     ['silver',/(sølv|silver|holograf|perlemor|blank|chrome)/],['blue',/(blå|blue)/],['green',/(grønn|green|oliven)/],
@@ -636,7 +640,7 @@ function colorTagsFromText(text='') {
     ['holographic',/(holograf|glitter|flash|perlemor|uv)/],['bright',/(blank|hvit|white|sølv|gul|lime|chartreuse)/]
   ];
   for(const [tag,rx] of rules) if(rx.test(value)) tags.add(tag);
-  const result=[...tags];if(colorTagCache.size>3000)colorTagCache.clear();colorTagCache.set(value,result);return [...result];
+  const result=[...tags];if(colorTagCache.size>3000)colorTagCache.clear();colorTagCache.set(value,result);colorTagCache.set(raw,result);return [...result];
 }
 function effectiveLureTags(item={}) {
   return new Set([...(item.tags||[]),...colorTagsFromText(`${item.color||''} ${item.name||''} ${item.bestConditions||''}`)]);

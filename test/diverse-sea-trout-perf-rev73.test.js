@@ -46,3 +46,14 @@ test('colorTagsFromText gir samme tagger ved gjentatte kall og kan ikke endres u
   const b=colorTagsFromText('Rosa/hvit med sølv prikker');
   assert.ok(!b.includes('x'));assert.ok(b.includes('pink')&&b.includes('silver')&&b.includes('bright'));
 });
+test('norwegianHour gir riktig time i Oslo-tid (sommer- og vintertid)',()=>{
+  const {norwegianHour}=require('../server');
+  assert.equal(norwegianHour(new Date('2026-07-01T10:30:00Z')),12);
+  assert.equal(norwegianHour(new Date('2026-12-15T22:59:00Z')),23);
+  assert.equal(norwegianHour(new Date('2026-12-15T23:00:00Z')),0);
+});
+test('colorTagsFromText gir samme tagger for store og små bokstaver',()=>{
+  const {colorTagsFromText}=require('../server');
+  assert.deepEqual(colorTagsFromText('ROSA/HVIT'),colorTagsFromText('rosa/hvit'));
+  assert.deepEqual(colorTagsFromText('ROSA/HVIT'),colorTagsFromText('ROSA/HVIT'));
+});
