@@ -2092,14 +2092,14 @@ const sheetTabKey='fiste-guiden-sheet-tab-v1';
 const sheetTabs=['sluk','biteguide','punkter','forhold','mer'];
 const sheetPrimaryPane={sluk:'#selectedZone .lure-detail',biteguide:'#selectedZone .bite-guide-detail',punkter:'#topZonesPanel'};
 function openSheetPrimary(tab){const el=sheetPrimaryPane[tab]&&document.querySelector(sheetPrimaryPane[tab]);if(el&&!el.open)el.open=true;}
-function setSheetState(state){const aside=$('results');if(!aside)return;aside.dataset.sheet=state;$('sheetHandle')?.setAttribute('aria-expanded',String(state!=='peek'));}
+function setSheetState(state){const aside=$('results');if(!aside)return;aside.dataset.sheet=state;if(aside.parentElement)aside.parentElement.dataset.sheet=state;$('sheetHandle')?.setAttribute('aria-expanded',String(state!=='peek'&&state!=='min'));}
 function setSheetTab(tab,{expand=true}={}){
   const aside=$('results');if(!aside||!sheetTabs.includes(tab))return;
   aside.dataset.tab=tab;
   document.querySelectorAll('#sheetTabs [data-tab]').forEach(btn=>btn.setAttribute('aria-selected',String(btn.dataset.tab===tab)));
   openSheetPrimary(tab);
   try{localStorage.setItem(sheetTabKey,tab);}catch{}
-  if(expand&&aside.dataset.sheet==='peek')setSheetState('half');
+  if(expand&&(aside.dataset.sheet==='peek'||aside.dataset.sheet==='min'))setSheetState('half');
 }
 function renderSelectedZone(zone){
   const holder=$('selectedZone');if(!holder)return;
@@ -2289,7 +2289,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 window.addEventListener('pageshow',refreshConditionsIfDue);
 window.addEventListener('pagehide',()=>{if(liveWatchId!==null&&navigator.geolocation) navigator.geolocation.clearWatch(liveWatchId); releaseLiveWakeLock();});
 async function loadOwnedLureNames(){try{const response=await fetch('/data/owned-lure-names.json',{cache:'force-cache'});const data=await response.json();$('ownedLures').innerHTML=(data.lures||[]).map(item=>`<option value="${escapeHtml(item.name||item.type||'')}"></option>`).join('');}catch{}}
-if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=79.0', { updateViaCache: 'none' }).catch(() => {}));
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js?v=80.0', { updateViaCache: 'none' }).catch(() => {}));
 loadOwnedLureNames();
 setTimeout(()=>loadNationalSeaTrout({force:true}),250);
 if(savedUiState.fishType&&Object.hasOwn(fishLabels,savedUiState.fishType)) $('fishType').value=savedUiState.fishType;
@@ -2326,13 +2326,24 @@ document.querySelector('.map-column')?.addEventListener('pointerdown',()=>{const
 (function(){
   const handle=$('sheetHandle'),aside=$('results');if(!handle||!aside)return;
   let drag=null,moved=false;
-  const bounds=()=>{const main=aside.parentElement,max=Math.max(120,main.clientHeight-6);return {max,min:Math.min(max,Math.max(80,Math.min(main.clientHeight*.46,420)))};};
+  const bounds=()=>{const main=aside.parentElement,H=main.clientHeight,max=Math.max(120,H-6),tabs=$('sheetTabs'),low=Math.min(max,Math.round(handle.offsetHeight+(tabs?tabs.offsetHeight:44)+6));return {max,min:low,H};};
+  const snaps=b=>({min:b.min,peek:Math.max(b.min,Math.min(b.max,Math.min(b.H*.46,420))),half:Math.max(b.min,Math.min(b.max,b.H*.68)),full:b.max});
   handle.style.touchAction='none';
   handle.addEventListener('pointerdown',e=>{if(window.innerWidth>1000)return;const b=bounds();drag={y:e.clientY,h:aside.getBoundingClientRect().height,...b};moved=false;aside.style.transition='none';try{handle.setPointerCapture(e.pointerId);}catch{}});
   handle.addEventListener('pointermove',e=>{if(!drag)return;const dy=drag.y-e.clientY;if(Math.abs(dy)>4)moved=true;if(!moved)return;aside.style.height=Math.round(Math.max(drag.min,Math.min(drag.max,drag.h+dy)))+'px';});
-  const end=()=>{if(!drag)return;const d=drag;drag=null;aside.style.transition='';if(!moved)return;const h=aside.getBoundingClientRect().height,f=(h-d.min)/Math.max(1,d.max-d.min);aside.style.height='';setSheetState(f<.25?'peek':f<.7?'half':'full');};
+  const end=()=>{if(!drag)return;const d=drag;drag=null;aside.style.transition='';if(!moved)return;const h=aside.getBoundingClientRect().height,sn=snaps(d);let best='peek',bd=1e9;for(const k in sn){const dd=Math.abs(sn[k]-h);if(dd<bd){bd=dd;best=k;}}aside.style.height='';setSheetState(best);};
   handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
-  handle.addEventListener('click',()=>{if(moved){moved=false;return;}const order=['peek','half','full'];const now=aside.dataset.sheet||'peek';setSheetState(order[(order.indexOf(now)+1)%order.length]);});
+  handle.addEventListener('click',()=>{if(moved){moved=false;return;}const order=['min','peek','half','full'];const now=aside.dataset.sheet||'peek';setSheetState(now==='full'?'peek':order[order.indexOf(now)+1]);});
 })();
 (()=>{let stored=null;try{stored=localStorage.getItem(sheetTabKey);}catch{}setSheetTab(sheetTabs.includes(stored)?stored:'sluk',{expand:false});})();
 coastalPanel=window.FisteCoastal.mount({map,isFollowingLive:()=>liveActive,getPoint:()=>liveActive&&livePosition?livePosition:(latestZones.find(z=>z.id===selectedZoneId)?.marker||currentAnalysisBase()),getFreshwater:()=>freshwaterFishTypes.has($('fishType').value)});
+
+// REV80: 3D-panelet kan skjules (mobil) og valget huskes.
+(function(){
+  const hud=$('threeDHud'),btn=$('threeDHudToggle');if(!hud||!btn)return;
+  const key='fiste-guiden-3d-hud-collapsed-v1';
+  const apply=c=>{hud.classList.toggle('collapsed',c);btn.setAttribute('aria-expanded',String(!c));btn.textContent=c?'Vis':'Skjul';try{localStorage.setItem(key,c?'1':'0');}catch{}};
+  let stored=null;try{stored=localStorage.getItem(key);}catch{}
+  apply(stored==='1');
+  btn.addEventListener('click',()=>apply(!hud.classList.contains('collapsed')));
+})();
