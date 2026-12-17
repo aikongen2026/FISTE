@@ -305,3 +305,12 @@
 #results>*{flex-shrink:0}
 .app .filter-panel[open] .actions{width:min(520px,calc(100vw - 1.3rem))}
 @media(min-width:1001px){.app .filter-panel{max-width:min(640px,calc(100vw - 560px - 13.5rem))}.app .filter-panel[open] .actions{width:max(100%,360px)}}
+
+/* REV80: skjulbart 3D-panel og bunnark som kan dras helt ned */
+.three-d-hud #threeDHudToggle{margin-left:auto;order:1}
+.three-d-hud.collapsed>:not(b):not(#threeDHudToggle){display:none!important}
+.three-d-hud.collapsed{right:auto;flex-wrap:nowrap;align-items:center}
+@media(max-width:1000px){
+  #results[data-sheet=min]{height:84px;overflow:hidden}
+  main[data-sheet=min] .map-column{bottom:76px}
+}
