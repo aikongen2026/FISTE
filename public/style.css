@@ -314,3 +314,9 @@
   #results[data-sheet=min]{height:84px;overflow:hidden}
   main[data-sheet=min] .map-column{bottom:76px}
 }
+/* REV81: filterpanelet på mobil skal ligge innenfor skjermbredden (festes til toppbaren, ikke til knappen) */
+@media(max-width:1000px){
+  .app .filter-panel{position:static}
+  .app .filter-panel[open] .actions{left:.55rem;right:.55rem;top:calc(100% + .3rem);width:auto;max-width:none;box-sizing:border-box;max-height:calc(100dvh - 5rem);overflow-y:auto}
+  .app .filter-panel .actions .fish-picker,.app .filter-panel .actions>*{min-width:0;max-width:100%}
+}
